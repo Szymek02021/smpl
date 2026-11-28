@@ -253,14 +253,24 @@ window.SMPL_APP = (function () {
   };
 
   const profileState = {
-    playerId: 'L1_P09',
+    playerId: '',
+    playerRevealed: false,
+    manualReveal: false,
     comparePlayerId: '',
+    compareQuery: '',
+    quickJumpQuery: '',
     explorer: {
       query: '',
+      firstName: '',
+      lastName: '',
+      nickOrClan: '',
+      season: 'ALL',
+      league: 'ALL',
+      ovrTier: 'ALL',
       filter: 'ALL',
       sort: 'OVR',
-      limit: 8,
-      gridExpanded: true
+      limit: 12,
+      gridExpanded: false
     }
   };
 
@@ -284,12 +294,20 @@ window.SMPL_APP = (function () {
     seasonGroup: 'ALL',
     playerName: '',
     search: '',
+    quickUtQuery: '',
+    revealedUtPlayerId: '',
     utExplorer: {
       query: '',
+      firstName: '',
+      lastName: '',
+      nickOrClan: '',
+      season: 'ALL',
+      league: 'ALL',
+      ovrTier: 'ALL',
       filter: 'ALL',
       sort: 'OVR',
-      limit: 24,
-      gridExpanded: true
+      limit: 16,
+      gridExpanded: false
     }
   };
 
@@ -1966,27 +1984,64 @@ window.SMPL_APP = (function () {
     const mount = document.getElementById('smpl-ut-explorer-results-mount');
     if (!mount) return false;
     const state = window.SMPL_DB.getState();
+    const session = window.SMPL_DB.getSession();
+    const inArch = activeTab === 'archive';
     const exp = getActiveUtExplorerObj();
-    const selId = activeTab === 'profile' ? (profileState.playerId || '') : '';
+    const cat = window.SMPL_ENGINE.getUnifiedUtPlayersCatalog(state);
+    const matches = typeof window.SMPL_VIEWS.filterAndSortUtCatalog === 'function'
+      ? window.SMPL_VIEWS.filterAndSortUtCatalog(cat, exp)
+      : cat;
+    const act = typeof window.SMPL_VIEWS.getUtSearchActivity === 'function'
+      ? window.SMPL_VIEWS.getUtSearchActivity(exp)
+      : { hasNameSearch: Boolean(String(exp.query || '').trim()), hasFilterOnly: false, hasAnyActive: Boolean(String(exp.query || '').trim()) };
+
+    const selId = inArch
+      ? (archiveState.revealedUtPlayerId || '')
+      : ((profileState.playerRevealed && profileState.playerId) ? profileState.playerId : '');
     mount.innerHTML = window.SMPL_VIEWS.renderUtCardsExplorerResultsHtml(state, exp, selId);
 
     const statusEl = document.getElementById('smpl-ut-explorer-status');
-    if (statusEl && typeof window.SMPL_ENGINE.getUnifiedUtPlayersCatalog === 'function' && typeof window.SMPL_VIEWS.filterAndSortUtCatalog === 'function') {
-      const cat = window.SMPL_ENGINE.getUnifiedUtPlayersCatalog(state);
-      const cnt = window.SMPL_VIEWS.filterAndSortUtCatalog(cat, exp).length;
-      statusEl.textContent = '🎯 Wyniki: ' + cnt + ' / ' + cat.length + ' graczy';
+    if (statusEl) {
+      statusEl.textContent = act.hasAnyActive
+        ? ('🎯 Wyniki: ' + matches.length + ' / ' + cat.length)
+        : ('📚 Baza: ' + cat.length + ' kart UT');
+    }
+
+    const resetBtn = document.getElementById('smpl-ut-reset-btn');
+    if (resetBtn) {
+      resetBtn.classList.toggle('hidden', !(act.hasAnyActive || exp.gridExpanded));
+    }
+
+    const revealedMount = document.getElementById('smpl-ut-revealed-profile-mount');
+    if (revealedMount && typeof window.SMPL_VIEWS.renderUtRevealedMountHtml === 'function') {
+      if (!inArch && !act.hasNameSearch && !profileState.manualReveal) {
+        profileState.playerRevealed = false;
+      }
+      const containerObj = inArch ? archiveState : profileState;
+      revealedMount.innerHTML = window.SMPL_VIEWS.renderUtRevealedMountHtml(state, containerObj, session, inArch);
     }
     return true;
   }
 
-  function handleUtExplorerInput(val) {
+  function handleUtExplorerField(fieldKey, val) {
     const exp = getActiveUtExplorerObj();
-    exp.query = String(val == null ? '' : val);
-    exp.gridExpanded = true;
-    if (exp.limit < 12) exp.limit = 12;
+    if (!exp || !fieldKey) return;
+    exp[fieldKey] = String(val == null ? '' : val);
+    if (fieldKey !== 'sort') {
+      exp.limit = activeTab === 'archive' ? 16 : 12;
+    }
+    if (activeTab === 'profile' && (fieldKey === 'query' || fieldKey === 'firstName' || fieldKey === 'lastName' || fieldKey === 'nickOrClan')) {
+      if (String(val || '').trim()) {
+        profileState.manualReveal = false;
+      }
+    }
     if (!refreshUtExplorerMountInPlace()) {
       renderAll();
     }
+  }
+
+  function handleUtExplorerInput(val) {
+    handleUtExplorerField('query', val);
   }
 
   function handleUtExplorerKeydown(event) {
@@ -2019,18 +2074,12 @@ window.SMPL_APP = (function () {
   function setUtExplorerFilter(filterId) {
     const exp = getActiveUtExplorerObj();
     exp.filter = filterId || 'ALL';
-    exp.gridExpanded = true;
-    exp.limit = activeTab === 'archive' ? 24 : 12;
+    exp.limit = activeTab === 'archive' ? 16 : 12;
     renderAll();
   }
 
   function setUtExplorerSort(sortId) {
-    const exp = getActiveUtExplorerObj();
-    exp.sort = sortId || 'OVR';
-    exp.gridExpanded = true;
-    if (!refreshUtExplorerMountInPlace()) {
-      renderAll();
-    }
+    handleUtExplorerField('sort', sortId || 'OVR');
   }
 
   function loadMoreUtExplorerCards(step) {
@@ -2045,24 +2094,56 @@ window.SMPL_APP = (function () {
   function toggleUtExplorerGrid(expandBool) {
     const exp = getActiveUtExplorerObj();
     exp.gridExpanded = Boolean(expandBool);
-    renderAll();
+    if (!refreshUtExplorerMountInPlace()) {
+      renderAll();
+    }
   }
 
   function resetUtExplorerFilters() {
     const exp = getActiveUtExplorerObj();
     exp.query = '';
+    exp.firstName = '';
+    exp.lastName = '';
+    exp.nickOrClan = '';
+    exp.season = 'ALL';
+    exp.league = 'ALL';
+    exp.ovrTier = 'ALL';
     exp.filter = 'ALL';
     exp.sort = 'OVR';
-    exp.limit = activeTab === 'archive' ? 24 : 8;
-    exp.gridExpanded = true;
+    exp.limit = activeTab === 'archive' ? 16 : 12;
+    exp.gridExpanded = false;
+    profileState.playerRevealed = false;
+    profileState.manualReveal = false;
+    profileState.playerId = '';
+    profileState.quickJumpQuery = '';
+    profileState.compareQuery = '';
+    profileState.comparePlayerId = '';
+    archiveState.revealedUtPlayerId = '';
     renderAll();
   }
 
   function selectUtExplorerPlayer(playerId) {
     if (!playerId) return;
-    profileState.playerId = String(playerId);
+    const sid = String(playerId);
+    if (activeTab === 'archive' && archiveState.mode === 'UT_SEARCH') {
+      archiveState.revealedUtPlayerId = sid;
+      if (!refreshUtExplorerMountInPlace()) {
+        renderAll();
+      }
+      setTimeout(() => {
+        const anchor = document.getElementById('smpl-ut-active-card-anchor');
+        if (anchor && typeof anchor.scrollIntoView === 'function') {
+          try { anchor.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_e) {}
+        }
+      }, 40);
+      return;
+    }
+    profileState.playerId = sid;
+    profileState.playerRevealed = true;
+    profileState.manualReveal = true;
+    profileState.quickJumpQuery = '';
     const state = window.SMPL_DB.getState();
-    const p = (state.players || []).find((item) => item && item.id === playerId);
+    const p = (state.players || []).find((item) => item && item.id === sid);
     if (p && p.leagueId && p.leagueId !== 'POOL' && p.leagueId !== activeLeague) {
       activeLeague = p.leagueId;
     }
@@ -2074,6 +2155,46 @@ window.SMPL_APP = (function () {
         try { anchor.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_e) {}
       }
     }, 40);
+  }
+
+  function handleUtQuickJumpInput(val) {
+    profileState.quickJumpQuery = String(val == null ? '' : val);
+    const mount = document.getElementById('smpl-profile-quick-jump-results');
+    if (mount && window.SMPL_DB && window.SMPL_VIEWS && typeof window.SMPL_VIEWS.renderUtQuickJumpSuggestionsHtml === 'function') {
+      mount.innerHTML = window.SMPL_VIEWS.renderUtQuickJumpSuggestionsHtml(window.SMPL_DB.getState(), profileState.quickJumpQuery);
+    }
+  }
+
+  function handleUtCompareSearchInput(val) {
+    profileState.compareQuery = String(val == null ? '' : val);
+    const mount = document.getElementById('smpl-ut-compare-results');
+    if (mount && window.SMPL_DB && window.SMPL_VIEWS && typeof window.SMPL_VIEWS.renderUtCompareSearchResultsHtml === 'function') {
+      const selId = profileState.playerId || '';
+      mount.innerHTML = window.SMPL_VIEWS.renderUtCompareSearchResultsHtml(window.SMPL_DB.getState(), selId, profileState.compareQuery);
+    }
+  }
+
+  function handleArchiveQuickUtInput(val) {
+    archiveState.quickUtQuery = String(val == null ? '' : val);
+    const mount = document.getElementById('smpl-archive-quick-ut-results');
+    if (mount && window.SMPL_DB && window.SMPL_VIEWS && typeof window.SMPL_VIEWS.renderUtQuickJumpSuggestionsHtml === 'function') {
+      mount.innerHTML = window.SMPL_VIEWS.renderUtQuickJumpSuggestionsHtml(window.SMPL_DB.getState(), archiveState.quickUtQuery);
+    }
+  }
+
+  function handleArchiveQuickUtSubmit(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    if (!window.SMPL_DB || !window.SMPL_ENGINE || !window.SMPL_VIEWS) return false;
+    const state = window.SMPL_DB.getState();
+    const cat = window.SMPL_ENGINE.getUnifiedUtPlayersCatalog(state);
+    const hits = window.SMPL_VIEWS.filterAndSortUtCatalog(cat, { query: archiveState.quickUtQuery || '' });
+    if (hits && hits.length > 0 && String(archiveState.quickUtQuery || '').trim()) {
+      selectUtExplorerPlayer(hits[0].id);
+    } else {
+      archiveState.mode = 'UT_SEARCH';
+      renderAll();
+    }
+    return false;
   }
 
   function openArchiveUtCard(playerNameOrId) {
@@ -2121,6 +2242,8 @@ window.SMPL_APP = (function () {
 
   function setProfilePlayer(playerId) {
     profileState.playerId = playerId;
+    profileState.playerRevealed = true;
+    profileState.manualReveal = true;
     const state = window.SMPL_DB.getState();
     const p = state.players.find((item) => item.id === playerId);
     if (p && p.leagueId && p.leagueId !== 'POOL' && p.leagueId !== activeLeague) {
@@ -2137,8 +2260,12 @@ window.SMPL_APP = (function () {
     if (p) {
       if (p.leagueId && p.leagueId !== 'POOL') activeLeague = p.leagueId;
       profileState.playerId = p.id;
+      profileState.playerRevealed = true;
+      profileState.manualReveal = true;
     } else if (playerId && String(playerId).indexOf('ARCH::') === 0) {
       profileState.playerId = String(playerId);
+      profileState.playerRevealed = true;
+      profileState.manualReveal = true;
     }
     activeTab = 'profile';
     renderAll();
@@ -13629,6 +13756,7 @@ window.SMPL_APP = (function () {
     setH2HPlayer,
     setProfilePlayer,
     openPlayerProfileTab,
+    handleUtExplorerField,
     handleUtExplorerInput,
     handleUtExplorerKeydown,
     handleUtExplorerSubmit,
@@ -13640,6 +13768,10 @@ window.SMPL_APP = (function () {
     selectUtExplorerPlayer,
     openArchiveUtCard,
     setUtCareerComparePlayer,
+    handleUtQuickJumpInput,
+    handleUtCompareSearchInput,
+    handleArchiveQuickUtInput,
+    handleArchiveQuickUtSubmit,
     handleTrophyVaultSlider,
     handleTrophyVaultScroll,
     stepTrophyVaultScroll,

@@ -1788,15 +1788,47 @@ window.SMPL_VIEWS = (function () {
   }
 
   // =========================================================================
-  // 5. KARTA ZAWODNIKA ULTIMATE TEAM (OVR 75–99) + WYSZUKIWARKA KART ARCHIWUM S1–S55
+  // 5. KARTA ZAWODNIKA ULTIMATE TEAM (OVR 75–99) + STUDIO WYSZUKIWAREK ARCHIWUM S1–S55
   // =========================================================================
+  function foldUtTerm(val) {
+    const clean = String(val === undefined || val === null ? '' : val).trim();
+    if (!clean) return '';
+    return window.SMPL_ENGINE && typeof window.SMPL_ENGINE.foldArchiveSearchText === 'function'
+      ? window.SMPL_ENGINE.foldArchiveSearchText(clean)
+      : foldArchivePl(clean);
+  }
+
+  function getUtSearchActivity(explorerState) {
+    const exp = explorerState || {};
+    const hasNameSearch = Boolean(
+      String(exp.query || '').trim() ||
+      String(exp.firstName || '').trim() ||
+      String(exp.lastName || '').trim() ||
+      String(exp.nickOrClan || '').trim()
+    );
+    const hasFilterOnly = !hasNameSearch && Boolean(
+      (exp.season && String(exp.season) !== 'ALL') ||
+      (exp.league && String(exp.league) !== 'ALL') ||
+      (exp.ovrTier && String(exp.ovrTier) !== 'ALL') ||
+      (exp.filter && String(exp.filter) !== 'ALL')
+    );
+    return {
+      hasNameSearch: hasNameSearch,
+      hasFilterOnly: hasFilterOnly,
+      hasAnyActive: hasNameSearch || hasFilterOnly
+    };
+  }
+
   function filterAndSortUtCatalog(catalog, explorerState) {
     const exp = explorerState || {};
-    const rawQ = String(exp.query || '').trim();
-    const foldedQ = window.SMPL_ENGINE && typeof window.SMPL_ENGINE.foldArchiveSearchText === 'function'
-      ? window.SMPL_ENGINE.foldArchiveSearchText(rawQ)
-      : foldArchivePl(rawQ);
+    const foldedQ = foldUtTerm(exp.query || '');
     const tokens = foldedQ ? foldedQ.split(' ').filter(Boolean) : [];
+    const foldedFname = foldUtTerm(exp.firstName || '');
+    const foldedLname = foldUtTerm(exp.lastName || '');
+    const foldedNick = foldUtTerm(exp.nickOrClan || '');
+    const seasonFilter = (exp.season && String(exp.season) !== 'ALL') ? Number(exp.season) : null;
+    const leagueFilter = (exp.league && String(exp.league) !== 'ALL') ? String(exp.league).toUpperCase() : '';
+    const ovrTier = (exp.ovrTier && String(exp.ovrTier) !== 'ALL') ? String(exp.ovrTier) : '';
     const filterKey = exp.filter || 'ALL';
     const sortKey = exp.sort || 'OVR';
 
@@ -1806,6 +1838,42 @@ window.SMPL_VIEWS = (function () {
       if (filterKey === 'L1' && Number(item.l1Seasons || 0) <= 0 && item.activeLeagueId !== 'L1') return false;
       if (filterKey === 'ACTIVE_ACCOUNT' && !item.hasActiveAccount) return false;
       if (filterKey === 'ARCHIVE_ONLY' && !item.isArchiveOnly) return false;
+
+      if (seasonFilter && (!Array.isArray(item.seasonsPlayed) || item.seasonsPlayed.indexOf(seasonFilter) === -1)) {
+        return false;
+      }
+      if (leagueFilter) {
+        const lgs = Array.isArray(item.leaguesPlayed) ? item.leaguesPlayed : [];
+        if (lgs.indexOf(leagueFilter) === -1 && String(item.activeLeagueId || '').toUpperCase() !== leagueFilter) {
+          return false;
+        }
+      }
+      if (ovrTier) {
+        const ov = Number(item.ovr || 0);
+        if (ovrTier === 'OVR_90' && ov < 90) return false;
+        if (ovrTier === 'OVR_85' && (ov < 85 || ov > 89)) return false;
+        if (ovrTier === 'OVR_80' && (ov < 80 || ov > 84)) return false;
+        if (ovrTier === 'OVR_75' && ov >= 80) return false;
+        if (ovrTier === 'CHAMPIONS' && Number(item.gold || 0) <= 0) return false;
+        if (ovrTier === 'MEDALISTS' && Number(item.medals || 0) <= 0) return false;
+        if (ovrTier === 'VETERANS_20' && Number(item.seasons || 0) < 20) return false;
+      }
+
+      if (foldedFname) {
+        const fn = String(item.firstNameFolded || '');
+        if (fn.indexOf(foldedFname) === -1) return false;
+      }
+      if (foldedLname) {
+        const ln = String(item.lastNameFolded || '');
+        if (ln.indexOf(foldedLname) === -1) return false;
+      }
+      if (foldedNick) {
+        const nk = String(item.nickFolded || '');
+        const cl = String(item.clanFolded || '');
+        if (nk.indexOf(foldedNick) === -1 && cl.indexOf(foldedNick) === -1 && String(item.foldedSearch || '').indexOf(foldedNick) === -1) {
+          return false;
+        }
+      }
       if (tokens.length > 0) {
         for (let i = 0; i < tokens.length; i++) {
           if (item.foldedSearch.indexOf(tokens[i]) === -1) return false;
@@ -1814,7 +1882,13 @@ window.SMPL_VIEWS = (function () {
       return true;
     });
 
+    const typedCombined = [foldedFname, foldedLname].filter(Boolean).join(' ') || foldedQ;
     filtered.sort((a, b) => {
+      if (typedCombined && sortKey === 'OVR') {
+        const aExact = a.fullNameFolded === typedCombined ? 3 : (foldedLname && a.lastNameFolded.indexOf(foldedLname) === 0 ? 2 : (foldedFname && a.firstNameFolded.indexOf(foldedFname) === 0 ? 1 : 0));
+        const bExact = b.fullNameFolded === typedCombined ? 3 : (foldedLname && b.lastNameFolded.indexOf(foldedLname) === 0 ? 2 : (foldedFname && b.firstNameFolded.indexOf(foldedFname) === 0 ? 1 : 0));
+        if (bExact !== aExact) return bExact - aExact;
+      }
       if (sortKey === 'TOTAL_PTS') {
         if (b.totalPts !== a.totalPts) return b.totalPts - a.totalPts;
         return b.ovr - a.ovr;
@@ -1843,23 +1917,55 @@ window.SMPL_VIEWS = (function () {
     return filtered;
   }
 
+  function resolveAutoMatchedExplorerPlayer(matches, explorerState) {
+    const exp = explorerState || {};
+    const act = getUtSearchActivity(exp);
+    if (!act.hasNameSearch || !Array.isArray(matches) || matches.length === 0) return null;
+    if (matches.length === 1) return matches[0];
+    const fq = foldUtTerm(exp.query || '');
+    const fn = foldUtTerm(exp.firstName || '');
+    const ln = foldUtTerm(exp.lastName || '');
+    const combined = (fn && ln) ? (fn + ' ' + ln) : (fq || '');
+    if (combined && matches[0].fullNameFolded === combined) {
+      return matches[0];
+    }
+    return null;
+  }
+
+  function resolveAutoMatchedUtPlayerId(state, explorerState) {
+    const exp = explorerState || {};
+    const act = getUtSearchActivity(exp);
+    if (!act.hasNameSearch) return '';
+    const catalog = (window.SMPL_ENGINE && typeof window.SMPL_ENGINE.getUnifiedUtPlayersCatalog === 'function')
+      ? window.SMPL_ENGINE.getUnifiedUtPlayersCatalog(state)
+      : [];
+    const filtered = filterAndSortUtCatalog(catalog, exp);
+    const matched = resolveAutoMatchedExplorerPlayer(filtered, exp);
+    return (matched && matched.id) ? String(matched.id) : '';
+  }
+
   function renderUtCardsExplorerResultsHtml(state, explorerState, selectedPlayerId) {
     const catalog = (window.SMPL_ENGINE && typeof window.SMPL_ENGINE.getUnifiedUtPlayersCatalog === 'function')
       ? window.SMPL_ENGINE.getUnifiedUtPlayersCatalog(state)
       : [];
     const exp = explorerState || {};
-    const hasQuery = Boolean(String(exp.query || '').trim());
-    const gridExpanded = exp.gridExpanded !== false || hasQuery;
-    const limit = Math.max(8, Number(exp.limit || 12));
+    const act = getUtSearchActivity(exp);
+    const gridExpanded = Boolean(exp.gridExpanded);
     const filtered = filterAndSortUtCatalog(catalog, exp);
-    const visibleItems = gridExpanded ? filtered.slice(0, limit) : [];
+    const limit = Math.max(8, Number(exp.limit || 12));
 
-    if (!gridExpanded) {
+    // Stan 1 (Minimalistyczny domyślny): brak wpisanego imienia/nazwiska i brak filtrów -> zero kart i zero zbędnych danych!
+    if (!act.hasNameSearch && !act.hasFilterOnly && !gridExpanded) {
       return `
-        <div class="mt-3 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
-          <span>📚 Katalog wszystkich <strong>${catalog.length}</strong> kart UT z historii S1–S${state.season || 56} jest zwinięty (wpisz imię wyżej lub rozwiń siatkę kart).</span>
-          <button type="button" onclick="SMPL_APP.toggleUtExplorerGrid(true)" class="px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-400/45 text-amber-200 font-display font-bold uppercase text-[11px]">
-            🎴 Rozwiń siatkę kart (${filtered.length})
+        <div class="smpl-ut-idle-prompt">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-lg flex-shrink-0" aria-hidden="true">🔎</span>
+            <p class="text-xs text-slate-300 m-0 leading-relaxed">
+              Wpisz <strong>imię</strong> lub <strong>nazwisko</strong> w jednej z wyszukiwarek powyżej — szczegółowe dane i Karta UT pojawią się dopiero po wpisaniu szukanego zawodnika (baza: <strong>${catalog.length}</strong> graczy).
+            </p>
+          </div>
+          <button type="button" onclick="SMPL_APP.toggleUtExplorerGrid(true)" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/15 text-amber-200 font-display font-bold uppercase text-[11px] whitespace-nowrap flex-shrink-0">
+            📚 Lista nazwisk (${catalog.length})
           </button>
         </div>
       `;
@@ -1867,17 +1973,56 @@ window.SMPL_VIEWS = (function () {
 
     if (filtered.length === 0) {
       return `
-        <div class="mt-4 p-6 rounded-2xl bg-slate-950/90 border border-white/10 text-center space-y-2">
+        <div class="mt-4 p-5 rounded-2xl bg-slate-950/90 border border-white/10 text-center space-y-2">
           <div class="text-2xl">🔎</div>
-          <div class="font-display font-bold text-sm text-white uppercase">Nie znaleziono zawodnika dla podanego zapytania</div>
-          <p class="text-xs text-slate-400">Sprawdź pisownię imienia lub nazwiska albo wyczyść aktywne filtry wyszukiwarki.</p>
+          <div class="font-display font-bold text-sm text-white uppercase">Brak zawodnika dla wybranych kryteriów</div>
+          <p class="text-xs text-slate-400">Zmień imię, nazwisko, sezon lub wyczyść aktywne filtry wyszukiwarek.</p>
           <button type="button" onclick="SMPL_APP.resetUtExplorerFilters()" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-display font-black text-xs uppercase">
-            Wyczyść wyszukiwanie i pokaż wszystkich (${catalog.length})
+            Wyczyść wszystkie wyszukiwarki
           </button>
         </div>
       `;
     }
 
+    // Stan 2 (Odchudzony): wybrano tylko sezon / ligę / kategorię lub listę alfabetyczną BEZ wpisania imienia lub nazwiska -> lekkie pigułki bez ciężkich statystyk!
+    if (!act.hasNameSearch) {
+      const slimLimit = Math.max(18, Number(exp.limit || 24));
+      const slimItems = filtered.slice(0, slimLimit);
+      const slimRemaining = filtered.length - slimItems.length;
+      return `
+        <div class="mt-3.5 pt-3 border-t border-white/10">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 text-[11px] text-slate-300">
+            <span>👆 Kliknij nazwisko na liście lub wpisz <strong>imię / nazwisko</strong> wyżej, aby odsłonić pełną Kartę UT i historię kariery (${filtered.length} dopasowań).</span>
+            <button type="button" onclick="SMPL_APP.toggleUtExplorerGrid(false)" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-white/15 text-slate-300 font-display font-bold uppercase text-[10px]">
+              ▲ Zwiń listę
+            </button>
+          </div>
+          <div class="smpl-ut-slim-grid">
+            ${slimItems.map((c) => {
+              const safeId = escapeHtml(c.id).replace(/'/g, "\\'");
+              const isSelected = String(c.id) === String(selectedPlayerId || '');
+              return `
+                <button type="button" onclick="SMPL_APP.selectUtExplorerPlayer('${safeId}')" class="smpl-ut-slim-chip ${isSelected ? 'is-selected' : ''}">
+                  <span class="smpl-ut-slim-ovr">${c.ovr}</span>
+                  <span class="min-w-0 flex-1 truncate font-display font-bold text-xs text-white">${escapeHtml(c.name)}</span>
+                  <span class="text-[10px] text-slate-400 font-mono-num flex-shrink-0">${c.hasActiveAccount ? escapeHtml(c.activeLeagueId || 'S56') : escapeHtml(c.eraSpanLabel)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${slimRemaining > 0
+            ? `<div class="mt-3 flex flex-wrap items-center gap-2">
+                 <button type="button" onclick="SMPL_APP.loadMoreUtExplorerCards(30)" class="px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-400/45 text-amber-200 font-display font-bold text-[11px] uppercase">
+                   ➕ Pokaż więcej nazwisk (+${Math.min(30, slimRemaining)})
+                 </button>
+               </div>`
+            : ''}
+        </div>
+      `;
+    }
+
+    // Stan 3: Użytkownik wpisał imię, nazwisko lub nick -> pokazujemy bogate karty wyników!
+    const visibleItems = filtered.slice(0, limit);
     const cardsHtml = visibleItems.map((c, idx) => {
       const safeId = escapeHtml(c.id).replace(/'/g, "\\'");
       const isSelected = String(c.id) === String(selectedPlayerId || '');
@@ -1938,7 +2083,7 @@ window.SMPL_VIEWS = (function () {
         ${cardsHtml}
       </div>
       <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span class="text-slate-400">Wyświetlono <strong class="text-white">${visibleItems.length}</strong> z <strong class="text-amber-300">${filtered.length}</strong> pasujących kart UT. Kliknij kartę, aby otworzyć pełny profil 3D i przebieg kariery S1–S55!</span>
+        <span class="text-slate-400">Wyświetlono <strong class="text-white">${visibleItems.length}</strong> z <strong class="text-amber-300">${filtered.length}</strong> pasujących kart UT. Kliknij kartę, aby otworzyć pełny profil 3D i karierę!</span>
         <div class="flex flex-wrap items-center gap-2">
           ${remaining > 0
             ? `<button type="button" onclick="SMPL_APP.loadMoreUtExplorerCards(24)" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-black text-xs uppercase shadow">
@@ -1950,9 +2095,6 @@ window.SMPL_VIEWS = (function () {
                     </button>`
                  : ''}`
             : ''}
-          <button type="button" onclick="SMPL_APP.toggleUtExplorerGrid(false)" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/15 text-slate-300 font-display font-bold text-xs uppercase">
-            ▲ Zwiń siatkę
-          </button>
         </div>
       </div>
     `;
@@ -1963,103 +2105,209 @@ window.SMPL_VIEWS = (function () {
       ? window.SMPL_ENGINE.getUnifiedUtPlayersCatalog(state)
       : [];
     const exp = Object.assign(
-      { query: '', filter: 'ALL', sort: 'OVR', limit: inArchiveTab ? 24 : 8, gridExpanded: true },
+      {
+        query: '',
+        firstName: '',
+        lastName: '',
+        nickOrClan: '',
+        season: 'ALL',
+        league: 'ALL',
+        ovrTier: 'ALL',
+        filter: 'ALL',
+        sort: 'OVR',
+        limit: inArchiveTab ? 16 : 12,
+        gridExpanded: false
+      },
       explorerState || {}
     );
-    if (inArchiveTab) exp.gridExpanded = true;
 
-    const counts = {
-      ALL: catalog.length,
-      ICONS: catalog.filter((c) => c.cardTier === 'ICON_LEGEND').length,
-      MEDALISTS: catalog.filter((c) => c.medals > 0).length,
-      L1: catalog.filter((c) => c.l1Seasons > 0 || c.activeLeagueId === 'L1').length,
-      ACTIVE_ACCOUNT: catalog.filter((c) => c.hasActiveAccount).length,
-      ARCHIVE_ONLY: catalog.filter((c) => c.isArchiveOnly).length
-    };
+    const act = getUtSearchActivity(exp);
     const filteredCount = filterAndSortUtCatalog(catalog, exp).length;
+    const maxSeason = Number(state.season || 56);
+    const seasonOptions = ['<option value="ALL"' + (exp.season === 'ALL' ? ' selected' : '') + '>Wszystkie sezony (S1–S' + maxSeason + ')</option>'];
+    for (let sn = maxSeason; sn >= 1; sn--) {
+      seasonOptions.push('<option value="' + sn + '"' + (String(exp.season) === String(sn) ? ' selected' : '') + '>Sezon ' + sn + '</option>');
+    }
+    const leagueOpts = [
+      { id: 'ALL', label: 'Wszystkie ligi (L1–L9)' },
+      { id: 'L1', label: 'Ekstraklasa (L1)' },
+      { id: 'L2', label: '2. Liga (L2)' },
+      { id: 'L3', label: '3. Liga (L3)' },
+      { id: 'L4', label: '4. Liga (L4)' },
+      { id: 'L5', label: '5. Liga (L5)' },
+      { id: 'L6', label: '6. Liga (L6)' },
+      { id: 'L7', label: '7. Liga (L7)' },
+      { id: 'L8', label: '8. Liga (L8)' },
+      { id: 'L9', label: '9. Liga (L9)' },
+      { id: 'POOL', label: 'Pula Graczy' }
+    ];
 
     const filters = [
-      { id: 'ALL', label: `🌐 Wszyscy (${counts.ALL})` },
-      { id: 'ICONS', label: `👑 Ikony & Legendy (${counts.ICONS})` },
-      { id: 'MEDALISTS', label: `🏆 Medaliści (${counts.MEDALISTS})` },
-      { id: 'L1', label: `⚡ Ekstraklasa L1 (${counts.L1})` },
-      { id: 'ARCHIVE_ONLY', label: `🏛️ Archiwum / Bez konta (${counts.ARCHIVE_ONLY})` },
-      { id: 'ACTIVE_ACCOUNT', label: `🟢 Konta S${state.season || 56} (${counts.ACTIVE_ACCOUNT})` }
+      { id: 'ALL', label: '🌐 Wszyscy' },
+      { id: 'ICONS', label: '👑 Ikony' },
+      { id: 'MEDALISTS', label: '🏆 Medaliści' },
+      { id: 'L1', label: '⚡ Ekstraklasa L1' },
+      { id: 'ARCHIVE_ONLY', label: '🏛️ Tylko Archiwum' },
+      { id: 'ACTIVE_ACCOUNT', label: '🟢 Konta S' + maxSeason }
     ];
 
     return `
       <section class="smpl-ut-explorer-shell" aria-labelledby="smpl-ut-explorer-heading">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
           <div>
-            <div class="inline-flex flex-wrap items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/45 text-amber-200 text-[11px] font-display font-black uppercase tracking-wider">
-              <span>🎴 BAZA WSZYSTKICH KART UT S1–S${state.season || 56}</span>
-              <span>•</span>
-              <span class="text-emerald-300">${catalog.length} ZAWODNIKÓW (Z KONTEM I BEZ KONTA!)</span>
-            </div>
-            <h2 id="smpl-ut-explorer-heading" class="font-display font-black text-xl sm:text-2xl text-white uppercase mt-2">
-              🔍 Wyszukiwarka Kart Ultimate Team i Karier z Archiwum
+            <h2 id="smpl-ut-explorer-heading" class="font-display font-black text-lg sm:text-xl text-white uppercase leading-tight">
+              🔍 Studio Wyszukiwarek Kart Ultimate Team (S1–S${maxSeason})
             </h2>
-            <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-3xl">
-              Wyszukaj <strong>dowolnego zawodnika z całej historii Score Match Liga (Sezony 1–55)</strong> — nawet jeśli nie gra obecnie i nie posiada założonego konta! Zobaczysz jego dokładną Kartę UT 3D, OVR, medale, przebieg kariery w dywizjach L1–L9 oraz wszystkie historyczne tabele.
+            <p class="text-xs text-slate-300 mt-0.5">
+              Szukaj po <strong>imieniu</strong>, <strong>nazwisku</strong>, <strong>nicku/klanie</strong>, <strong>sezonie</strong>, <strong>dywizji</strong> lub <strong>randze OVR</strong> — pełne dane odsłaniają się po wpisaniu gracza.
             </p>
           </div>
-          <div id="smpl-ut-explorer-status" role="status" aria-live="polite" class="px-3.5 py-2 rounded-xl bg-slate-950/90 border border-emerald-400/40 text-xs font-bold text-emerald-300 self-start lg:self-center whitespace-nowrap">
-            🎯 Wyniki: ${filteredCount} / ${catalog.length} graczy
+          <div id="smpl-ut-explorer-status" role="status" aria-live="polite" class="px-3 py-1.5 rounded-xl bg-slate-950/90 border border-emerald-400/40 text-xs font-bold text-emerald-300 self-start sm:self-center whitespace-nowrap">
+            ${act.hasAnyActive ? `🎯 Wyniki: ${filteredCount} / ${catalog.length}` : `📚 Baza: ${catalog.length} kart UT`}
           </div>
         </div>
 
-        <search aria-label="Wyszukiwarka kart Ultimate Team i historii kariery graczy">
-          <form id="smpl-ut-explorer-form" action="#profile" method="GET" onsubmit="return SMPL_APP.handleUtExplorerSubmit(event)" class="smpl-ut-search-form">
-            <div class="smpl-ut-field-group">
-              <label for="smpl-ut-explorer-q" class="smpl-ut-field-label">Imię, nazwisko, nick lub sezon (np. Michał Wu, Chmielowski, Paziak, S42):</label>
-              <input
-                type="search"
-                id="smpl-ut-explorer-q"
-                name="q"
-                value="${escapeHtml(exp.query || '')}"
-                placeholder="Wpisz imię lub nazwisko dowolnego gracza z historii..."
-                autocomplete="off"
-                autocorrect="off"
-                autocapitalize="none"
-                spellcheck="false"
-                enterkeyhint="search"
-                oninput="SMPL_APP.handleUtExplorerInput(this.value)"
-                onkeydown="SMPL_APP.handleUtExplorerKeydown(event)"
-                class="smpl-ut-search-input"
-              />
+        <search aria-label="Wyszukiwarki kart Ultimate Team po imieniu, nazwisku, nicku, sezonie i lidze">
+          <form id="smpl-ut-explorer-form" action="#profile" method="GET" onsubmit="return SMPL_APP.handleUtExplorerSubmit(event)" class="space-y-3 mt-3.5">
+            <div class="smpl-ut-multisearch-grid">
+              <div class="smpl-ut-field-group">
+                <label for="smpl-ut-explorer-q" class="smpl-ut-field-label">🔍 Imię i nazwisko (szybkie):</label>
+                <input
+                  type="search"
+                  id="smpl-ut-explorer-q"
+                  name="q"
+                  value="${escapeHtml(exp.query || '')}"
+                  placeholder="np. Michał Wu, S42..."
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  enterkeyhint="search"
+                  oninput="SMPL_APP.handleUtExplorerField('query', this.value)"
+                  onkeydown="SMPL_APP.handleUtExplorerKeydown(event)"
+                  class="smpl-ut-search-input"
+                />
+              </div>
+
+              <div class="smpl-ut-field-group">
+                <label for="smpl-ut-explorer-fname" class="smpl-ut-field-label">👤 Samo Imię:</label>
+                <input
+                  type="search"
+                  id="smpl-ut-explorer-fname"
+                  name="firstName"
+                  value="${escapeHtml(exp.firstName || '')}"
+                  placeholder="np. Michał, Kamil..."
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  enterkeyhint="search"
+                  oninput="SMPL_APP.handleUtExplorerField('firstName', this.value)"
+                  onkeydown="SMPL_APP.handleUtExplorerKeydown(event)"
+                  class="smpl-ut-search-input"
+                />
+              </div>
+
+              <div class="smpl-ut-field-group">
+                <label for="smpl-ut-explorer-lname" class="smpl-ut-field-label">🏷️ Samo Nazwisko:</label>
+                <input
+                  type="search"
+                  id="smpl-ut-explorer-lname"
+                  name="lastName"
+                  value="${escapeHtml(exp.lastName || '')}"
+                  placeholder="np. Chmielowski, Wu..."
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  enterkeyhint="search"
+                  oninput="SMPL_APP.handleUtExplorerField('lastName', this.value)"
+                  onkeydown="SMPL_APP.handleUtExplorerKeydown(event)"
+                  class="smpl-ut-search-input"
+                />
+              </div>
+
+              <div class="smpl-ut-field-group">
+                <label for="smpl-ut-explorer-nick" class="smpl-ut-field-label">🎮 @Nick lub Klan:</label>
+                <input
+                  type="search"
+                  id="smpl-ut-explorer-nick"
+                  name="nickOrClan"
+                  value="${escapeHtml(exp.nickOrClan || '')}"
+                  placeholder="np. @nick lub tag klanu..."
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  enterkeyhint="search"
+                  oninput="SMPL_APP.handleUtExplorerField('nickOrClan', this.value)"
+                  onkeydown="SMPL_APP.handleUtExplorerKeydown(event)"
+                  class="smpl-ut-search-input"
+                />
+              </div>
             </div>
 
-            <div class="smpl-ut-field-group">
-              <label for="smpl-ut-explorer-sort" class="smpl-ut-field-label">Sortuj karty według:</label>
-              <select id="smpl-ut-explorer-sort" name="sort" onchange="SMPL_APP.setUtExplorerSort(this.value)" class="smpl-ut-sort-select">
-                <option value="OVR" ${exp.sort === 'OVR' ? 'selected' : ''}>⭐ Ocena OVR (Najwyższa)</option>
-                <option value="TOTAL_PTS" ${exp.sort === 'TOTAL_PTS' ? 'selected' : ''}>🏆 Punkty Kariery (Total)</option>
-                <option value="GOLD" ${exp.sort === 'GOLD' ? 'selected' : ''}>👑 Złote Medale &amp; Podium</option>
-                <option value="SEASONS" ${exp.sort === 'SEASONS' ? 'selected' : ''}>📚 Liczba Sezonów (S1–S55)</option>
-                <option value="MATCHES" ${exp.sort === 'MATCHES' ? 'selected' : ''}>⚽ Rozegrane Mecze</option>
-                <option value="NAME" ${exp.sort === 'NAME' ? 'selected' : ''}>🔤 Alfabetycznie (A–Z)</option>
-              </select>
+            <div class="smpl-ut-multisearch-grid">
+              <div class="smpl-ut-field-group">
+                <label for="smpl-ut-explorer-season" class="smpl-ut-field-label">📅 Sezon (S1–S${maxSeason}):</label>
+                <select id="smpl-ut-explorer-season" name="season" onchange="SMPL_APP.handleUtExplorerField('season', this.value)" class="smpl-ut-sort-select">
+                  ${seasonOptions.join('')}
+                </select>
+              </div>
+
+              <div class="smpl-ut-field-group">
+                <label for="smpl-ut-explorer-league" class="smpl-ut-field-label">🏟️ Dywizja / Liga:</label>
+                <select id="smpl-ut-explorer-league" name="league" onchange="SMPL_APP.handleUtExplorerField('league', this.value)" class="smpl-ut-sort-select">
+                  ${leagueOpts.map((lo) => `<option value="${lo.id}" ${String(exp.league || 'ALL') === lo.id ? 'selected' : ''}>${lo.label}</option>`).join('')}
+                </select>
+              </div>
+
+              <div class="smpl-ut-field-group">
+                <label for="smpl-ut-explorer-ovr" class="smpl-ut-field-label">⭐ Ranga OVR / Tytuły:</label>
+                <select id="smpl-ut-explorer-ovr" name="ovrTier" onchange="SMPL_APP.handleUtExplorerField('ovrTier', this.value)" class="smpl-ut-sort-select">
+                  <option value="ALL" ${(exp.ovrTier || 'ALL') === 'ALL' ? 'selected' : ''}>Wszystkie rangi OVR</option>
+                  <option value="OVR_90" ${exp.ovrTier === 'OVR_90' ? 'selected' : ''}>👑 90+ OVR (Ikony)</option>
+                  <option value="OVR_85" ${exp.ovrTier === 'OVR_85' ? 'selected' : ''}>⚡ 85–89 OVR (Elita)</option>
+                  <option value="OVR_80" ${exp.ovrTier === 'OVR_80' ? 'selected' : ''}>🏅 80–84 OVR (Pro)</option>
+                  <option value="OVR_75" ${exp.ovrTier === 'OVR_75' ? 'selected' : ''}>🛡️ 75–79 OVR (Klasyk)</option>
+                  <option value="CHAMPIONS" ${exp.ovrTier === 'CHAMPIONS' ? 'selected' : ''}>🏆 Tylko Mistrzowie (≥1 Złoto)</option>
+                  <option value="MEDALISTS" ${exp.ovrTier === 'MEDALISTS' ? 'selected' : ''}>🥇 Tylko Medaliści (Podium)</option>
+                  <option value="VETERANS_20" ${exp.ovrTier === 'VETERANS_20' ? 'selected' : ''}>🏛️ Weterani (20+ sezonów)</option>
+                </select>
+              </div>
+
+              <div class="smpl-ut-field-group">
+                <label for="smpl-ut-explorer-sort" class="smpl-ut-field-label">↕️ Sortowanie kart:</label>
+                <select id="smpl-ut-explorer-sort" name="sort" onchange="SMPL_APP.handleUtExplorerField('sort', this.value)" class="smpl-ut-sort-select">
+                  <option value="OVR" ${exp.sort === 'OVR' ? 'selected' : ''}>⭐ Ocena OVR (Najwyższa)</option>
+                  <option value="TOTAL_PTS" ${exp.sort === 'TOTAL_PTS' ? 'selected' : ''}>🏆 Punkty Kariery (Total)</option>
+                  <option value="GOLD" ${exp.sort === 'GOLD' ? 'selected' : ''}>👑 Złote Medale &amp; Podium</option>
+                  <option value="SEASONS" ${exp.sort === 'SEASONS' ? 'selected' : ''}>📚 Liczba Sezonów</option>
+                  <option value="MATCHES" ${exp.sort === 'MATCHES' ? 'selected' : ''}>⚽ Rozegrane Mecze</option>
+                  <option value="NAME" ${exp.sort === 'NAME' ? 'selected' : ''}>🔤 Alfabetycznie (A–Z)</option>
+                </select>
+              </div>
             </div>
 
-            <div class="flex items-center gap-2">
-              <button type="submit" class="btn-league px-4 py-3 rounded-xl font-display font-black text-xs uppercase whitespace-nowrap min-h-[48px]">
-                🎴 Otwórz #1
-              </button>
-              ${exp.query || exp.filter !== 'ALL'
-                ? `<button type="button" onclick="SMPL_APP.resetUtExplorerFilters()" class="px-3.5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/15 text-slate-200 font-display font-bold text-xs uppercase min-h-[48px]">
-                     ✕ Reset
-                   </button>`
-                : ''}
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+              <div class="smpl-ut-filter-bar !mt-0" role="group" aria-label="Szybkie filtry kategorii zawodników">
+                ${filters.map((f) => `
+                  <button type="button" aria-pressed="${exp.filter === f.id ? 'true' : 'false'}" onclick="SMPL_APP.setUtExplorerFilter('${f.id}')" class="smpl-ut-filter-pill ${exp.filter === f.id ? 'is-active' : ''}">
+                    <span>${f.label}</span>
+                  </button>
+                `).join('')}
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button type="submit" class="btn-league px-4 py-2.5 rounded-xl font-display font-black text-xs uppercase whitespace-nowrap min-h-[44px]">
+                  🎴 Otwórz #1
+                </button>
+                <button type="button" id="smpl-ut-reset-btn" onclick="SMPL_APP.resetUtExplorerFilters()" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/15 text-slate-200 font-display font-bold text-xs uppercase min-h-[44px] ${(act.hasAnyActive || exp.gridExpanded) ? '' : 'hidden'}">
+                  ✕ Wyczyść
+                </button>
+              </div>
             </div>
           </form>
-
-          <div class="smpl-ut-filter-bar" role="group" aria-label="Filtry kategorii zawodników">
-            ${filters.map((f) => `
-              <button type="button" aria-pressed="${exp.filter === f.id ? 'true' : 'false'}" onclick="SMPL_APP.setUtExplorerFilter('${f.id}')" class="smpl-ut-filter-pill ${exp.filter === f.id ? 'is-active' : ''}">
-                <span>${f.label}</span>
-              </button>
-            `).join('')}
-          </div>
         </search>
 
         <div id="smpl-ut-explorer-results-mount">
@@ -2069,7 +2317,67 @@ window.SMPL_VIEWS = (function () {
     `;
   }
 
-  function renderDeepArchiveCareerDossierHtml(state, utData, catalog, compareTargetId) {
+  function renderUtQuickJumpSuggestionsHtml(state, qStr) {
+    const clean = foldUtTerm(qStr || '');
+    if (!clean) return '';
+    const catalog = (window.SMPL_ENGINE && typeof window.SMPL_ENGINE.getUnifiedUtPlayersCatalog === 'function')
+      ? window.SMPL_ENGINE.getUnifiedUtPlayersCatalog(state)
+      : [];
+    const tokens = clean.split(' ').filter(Boolean);
+    const matches = catalog.filter((c) => {
+      for (let i = 0; i < tokens.length; i++) {
+        if (c.foldedSearch.indexOf(tokens[i]) === -1) return false;
+      }
+      return true;
+    }).slice(0, 6);
+    if (matches.length === 0) {
+      return '<div class="text-[11px] text-slate-400 py-1">Brak dopasowań dla „' + escapeHtml(qStr) + '”.</div>';
+    }
+    return matches.map((m) => {
+      const safeId = escapeHtml(m.id).replace(/'/g, "\\'");
+      return `
+        <button type="button" onclick="SMPL_APP.selectUtExplorerPlayer('${safeId}')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-amber-400/20 border border-white/15 hover:border-amber-400/60 text-xs text-white font-bold inline-flex items-center gap-1.5 transition">
+          <span class="text-amber-300 font-mono-num">${m.ovr}</span>
+          <span>${escapeHtml(m.name)}</span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  function renderUtCompareSearchResultsHtml(state, currentPlayerId, compareQuery) {
+    const catalog = (window.SMPL_ENGINE && typeof window.SMPL_ENGINE.getUnifiedUtPlayersCatalog === 'function')
+      ? window.SMPL_ENGINE.getUnifiedUtPlayersCatalog(state)
+      : [];
+    const clean = foldUtTerm(compareQuery || '');
+    if (!clean) return '';
+    const tokens = clean.split(' ').filter(Boolean);
+    const hits = catalog.filter((c) => {
+      if (c.id === currentPlayerId) return false;
+      for (let i = 0; i < tokens.length; i++) {
+        if (c.foldedSearch.indexOf(tokens[i]) === -1) return false;
+      }
+      return true;
+    }).slice(0, 8);
+    if (hits.length === 0) {
+      return '<div class="text-[11px] text-slate-400 mt-1.5">Brak rywala o tym imieniu lub nazwisku.</div>';
+    }
+    return `
+      <div class="flex flex-wrap gap-1.5 mt-2">
+        ${hits.map((h) => {
+          const safeId = escapeHtml(h.id).replace(/'/g, "\\'");
+          return `
+            <button type="button" onclick="SMPL_APP.setUtCareerComparePlayer('${safeId}')" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/35 border border-cyan-400/45 text-xs text-white font-bold inline-flex items-center gap-1.5 transition">
+              <span class="text-cyan-300 font-mono-num">${h.ovr}</span>
+              <span>${escapeHtml(h.name)}</span>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function renderDeepArchiveCareerDossierHtml(state, utData, catalog, compareTargetId, opts) {
+    const o = opts || {};
     const cd = utData.careerDossier || {};
     const p = utData.player;
     const allTime = utData.allTime || {};
@@ -2102,6 +2410,10 @@ window.SMPL_VIEWS = (function () {
         )
       : null;
 
+    const compareQueryVal = String(o.compareQuery || '');
+    const openCareerByDefault = Boolean(o.openCareer);
+    const openCompareByDefault = Boolean(o.hasExplicitCompare || compareQueryVal.trim());
+
     const compareHtml = cmpUt
       ? (() => {
           const aAt = utData.allTime || {};
@@ -2116,236 +2428,312 @@ window.SMPL_VIEWS = (function () {
             { lbl: '🏆 Punkty Kariery', a: aAt.total || aAt.points || 0, b: bAt.total || bAt.points || 0 }
           ];
           return `
-            <div class="glass-panel rounded-2xl p-5 sm:p-6 mb-6 border border-cyan-400/35">
-              <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3.5 mb-4 border-b border-white/10">
-                <div>
-                  <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-[10px] font-display font-black uppercase">
-                    ⚔️ PORÓWNYWARKA KART UT &amp; KARIER S1–S55 (NAWET BEZ KONTA!)
-                  </span>
-                  <h3 class="font-display font-black text-base sm:text-lg text-white uppercase mt-1">
-                    ${escapeHtml(p.name)} (${utData.ovr} OVR) vs ${escapeHtml(cmpUt.player.name)} (${cmpUt.ovr} OVR)
-                  </h3>
-                </div>
-                <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-                  <label for="smpl-ut-compare-select" class="text-[11px] font-display font-bold uppercase text-slate-300">Porównaj z:</label>
-                  <select id="smpl-ut-compare-select" onchange="SMPL_APP.setUtCareerComparePlayer(this.value)" class="px-3 py-2 rounded-xl bg-slate-950 border border-cyan-400/50 text-xs text-white font-bold max-w-xs">
-                    ${(catalog || [])
-                      .filter((c) => c.id !== p.id)
-                      .map((c) => `<option value="${escapeHtml(c.id)}" ${c.id === effCompareId ? 'selected' : ''}>[${c.ovr} OVR] ${escapeHtml(c.name)} (${c.seasons} sez. • ${c.hasActiveAccount ? 'Konto' : 'Archiwum'})</option>`)
-                      .join('')}
-                  </select>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="space-y-2 text-xs font-mono-num">
-                  ${cmpRows.map((cr) => {
-                    const nA = cr.numA != null ? Number(cr.numA) : Number(cr.a || 0);
-                    const nB = cr.numB != null ? Number(cr.numB) : Number(cr.b || 0);
-                    return `
-                      <div class="p-2.5 rounded-xl bg-slate-950/85 border border-white/10 grid grid-cols-3 items-center gap-2">
-                        <span class="font-bold ${nA > nB ? 'text-emerald-300' : 'text-white'}">${escapeHtml(String(cr.a))}</span>
-                        <span class="text-[10px] font-sans uppercase text-slate-400 text-center font-bold">${cr.lbl}</span>
-                        <span class="font-bold text-right ${nB > nA ? 'text-emerald-300' : 'text-white'}">${escapeHtml(String(cr.b))}</span>
-                      </div>
-                    `;
-                  }).join('')}
-                </div>
-
-                <div class="p-4 rounded-2xl bg-slate-950/90 border border-white/10 flex flex-col justify-between">
-                  <div>
-                    <div class="font-display font-black text-xs uppercase text-amber-300 mb-2">
-                      🏛️ Wspólne Sezony w Archiwum S1–S55 (${sharedHist && sharedHist.sharedSeasons ? sharedHist.sharedSeasons.length : 0})
+            <details class="smpl-ut-disclosure mb-5" ${openCompareByDefault ? 'open' : ''}>
+              <summary>
+                <span>⚔️ Wyszukiwarka Pojedynku 1v1 — Porównaj Kartę UT: ${escapeHtml(p.name)} (${utData.ovr} OVR) vs ${escapeHtml(cmpUt.player.name)} (${cmpUt.ovr} OVR)</span>
+              </summary>
+              <div class="smpl-ut-disclosure-body">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 pb-3.5 mb-4 border-b border-white/10">
+                  <div class="flex-1 max-w-md">
+                    <label for="smpl-ut-compare-q" class="block text-[10px] font-display font-bold uppercase text-cyan-300 mb-1">🔍 Wyszukaj rywala po imieniu lub nazwisku:</label>
+                    <input
+                      type="search"
+                      id="smpl-ut-compare-q"
+                      name="compareQuery"
+                      value="${escapeHtml(compareQueryVal)}"
+                      placeholder="Wpisz imię/nazwisko rywala do porównania 1v1..."
+                      autocomplete="off"
+                      autocorrect="off"
+                      autocapitalize="none"
+                      spellcheck="false"
+                      oninput="SMPL_APP.handleUtCompareSearchInput(this.value)"
+                      class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-cyan-400/50 text-xs sm:text-sm text-white min-h-[44px]"
+                    />
+                    <div id="smpl-ut-compare-results">
+                      ${renderUtCompareSearchResultsHtml(state, p.id, compareQueryVal)}
                     </div>
-                    ${
-                      sharedHist && sharedHist.sharedSeasons && sharedHist.sharedSeasons.length > 0
-                        ? `
-                          <div class="flex flex-wrap gap-2 mb-3 text-xs font-bold">
-                            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">${escapeHtml(p.name)}: ${sharedHist.higherA}x wyżej</span>
-                            <span class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-200 border border-sky-400/40">${escapeHtml(cmpUt.player.name)}: ${sharedHist.higherB}x wyżej</span>
-                          </div>
-                          <div class="max-h-44 overflow-y-auto space-y-1.5 text-[11px] font-mono-num pr-1">
-                            ${sharedHist.sharedSeasons.slice(0, 10).map((sh) => `
-                              <div class="p-2 rounded-lg bg-slate-900/90 border border-white/5 flex items-center justify-between gap-2">
-                                <span class="font-display font-black text-amber-300">S${sh.season}</span>
-                                <span class="text-slate-200">${escapeHtml(sh.a.leagueId)} #${sh.a.pos} (${sh.a.PKT}p) vs ${escapeHtml(sh.b.leagueId)} #${sh.b.pos} (${sh.b.PKT}p)</span>
-                                <span class="text-[10px] font-bold ${sh.sameLeague ? 'text-emerald-300' : 'text-slate-400'}">${sh.sameLeague ? 'Ta sama liga!' : 'Różne ligi'}</span>
-                              </div>
-                            `).join('')}
-                          </div>
-                        `
-                        : `<p class="text-xs text-slate-400 py-4">Ci zawodnicy grali w innych sezonach historycznych (brak wspólnych edycji w S1–S55), ale powyżej widzisz pełne porównanie ich kart UT i dorobku!</p>`
-                    }
                   </div>
-                  <div class="mt-3 pt-2.5 border-t border-white/10 flex justify-end">
-                    <button type="button" onclick="SMPL_APP.selectUtExplorerPlayer('${escapeHtml(cmpUt.player.id).replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/45 text-cyan-200 font-display font-bold text-[11px] uppercase">
-                      🎴 Przełącz na Kartę: ${escapeHtml(cmpUt.player.name)} →
-                    </button>
+                  <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                    <label for="smpl-ut-compare-select" class="text-[11px] font-display font-bold uppercase text-slate-300">Lub wybierz z listy:</label>
+                    <select id="smpl-ut-compare-select" onchange="SMPL_APP.setUtCareerComparePlayer(this.value)" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-cyan-400/50 text-xs text-white font-bold max-w-xs min-h-[44px]">
+                      ${(catalog || [])
+                        .filter((c) => c.id !== p.id)
+                        .map((c) => `<option value="${escapeHtml(c.id)}" ${c.id === effCompareId ? 'selected' : ''}>[${c.ovr} OVR] ${escapeHtml(c.name)} (${c.seasons} sez.)</option>`)
+                        .join('')}
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div class="space-y-2 text-xs font-mono-num">
+                    ${cmpRows.map((cr) => {
+                      const nA = cr.numA != null ? Number(cr.numA) : Number(cr.a || 0);
+                      const nB = cr.numB != null ? Number(cr.numB) : Number(cr.b || 0);
+                      return `
+                        <div class="p-2.5 rounded-xl bg-slate-950/85 border border-white/10 grid grid-cols-3 items-center gap-2">
+                          <span class="font-bold ${nA > nB ? 'text-emerald-300' : 'text-white'}">${escapeHtml(String(cr.a))}</span>
+                          <span class="text-[10px] font-sans uppercase text-slate-400 text-center font-bold">${cr.lbl}</span>
+                          <span class="font-bold text-right ${nB > nA ? 'text-emerald-300' : 'text-white'}">${escapeHtml(String(cr.b))}</span>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+
+                  <div class="p-4 rounded-2xl bg-slate-950/90 border border-white/10 flex flex-col justify-between">
+                    <div>
+                      <div class="font-display font-black text-xs uppercase text-amber-300 mb-2">
+                        🏛️ Wspólne Sezony w Archiwum S1–S55 (${sharedHist && sharedHist.sharedSeasons ? sharedHist.sharedSeasons.length : 0})
+                      </div>
+                      ${
+                        sharedHist && sharedHist.sharedSeasons && sharedHist.sharedSeasons.length > 0
+                          ? `
+                            <div class="flex flex-wrap gap-2 mb-3 text-xs font-bold">
+                              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-400/40">${escapeHtml(p.name)}: ${sharedHist.higherA}x wyżej</span>
+                              <span class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-200 border border-sky-400/40">${escapeHtml(cmpUt.player.name)}: ${sharedHist.higherB}x wyżej</span>
+                            </div>
+                            <div class="max-h-44 overflow-y-auto space-y-1.5 text-[11px] font-mono-num pr-1">
+                              ${sharedHist.sharedSeasons.slice(0, 10).map((sh) => `
+                                <div class="p-2 rounded-lg bg-slate-900/90 border border-white/5 flex items-center justify-between gap-2">
+                                  <span class="font-display font-black text-amber-300">S${sh.season}</span>
+                                  <span class="text-slate-200">${escapeHtml(sh.a.leagueId)} #${sh.a.pos} (${sh.a.PKT}p) vs ${escapeHtml(sh.b.leagueId)} #${sh.b.pos} (${sh.b.PKT}p)</span>
+                                  <span class="text-[10px] font-bold ${sh.sameLeague ? 'text-emerald-300' : 'text-slate-400'}">${sh.sameLeague ? 'Ta sama liga!' : 'Różne ligi'}</span>
+                                </div>
+                              `).join('')}
+                            </div>
+                          `
+                          : `<p class="text-xs text-slate-400 py-4">Ci zawodnicy grali w innych sezonach historycznych (brak wspólnych edycji w S1–S55), ale powyżej widzisz pełne porównanie ich kart UT i dorobku!</p>`
+                      }
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-white/10 flex justify-end">
+                      <button type="button" onclick="SMPL_APP.selectUtExplorerPlayer('${escapeHtml(cmpUt.player.id).replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/45 text-cyan-200 font-display font-bold text-[11px] uppercase">
+                        🎴 Przełącz na Kartę: ${escapeHtml(cmpUt.player.name)} →
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
+            </details>
           `;
         })()
       : '';
 
     return `
-      <!-- SZCZEGÓŁOWY PRZEKRÓJ KARIERY W ARCHIWUM S1–S55 -->
-      <section class="glass-panel rounded-2xl p-5 sm:p-6 mb-6 border border-amber-400/35" aria-labelledby="smpl-ut-career-dossier-heading">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 mb-4 border-b border-white/10">
-          <div>
-            <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/45 text-amber-300 text-[10px] font-display font-black uppercase">
-              🏛️ KSIĘGA KARIERY ZAWODNIKA • ARCHIWUM S1–S55
-            </span>
-            <h3 id="smpl-ut-career-dossier-heading" class="font-display font-black text-lg sm:text-xl text-white uppercase mt-1">
-              📊 Jak przebiegała kariera: ${escapeHtml(p.name)} (${escapeHtml(cd.eraSpanLabel || '')})
-            </h3>
+      <!-- SZCZEGÓŁOWY PRZEKRÓJ KARIERY W ARCHIWUM S1–S55 (PROGRESYWNE ODSŁANIANIE <details>) -->
+      <details class="smpl-ut-disclosure mb-5" ${openCareerByDefault ? 'open' : ''}>
+        <summary>
+          <span>🏛️ Szczegółowa Księga Kariery S1–S55 (${escapeHtml(cd.eraSpanLabel || '')} • ${recs.length} sezonów i ligi L1–L9)</span>
+        </summary>
+        <div class="smpl-ut-disclosure-body">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b border-white/10">
+            <div class="text-xs text-slate-300">
+              Przekrój występów: <strong class="text-white">${escapeHtml(p.name)}</strong> (${allTime.seasons || recs.length} sezonów)
+            </div>
+            <button type="button" onclick="SMPL_APP.openArchivePlayerCareer('${safeLookupName}')" class="px-3.5 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-400/45 text-amber-200 font-display font-bold text-xs uppercase transition">
+              📚 Otwórz w Tabelach Archiwum →
+            </button>
           </div>
-          <button type="button" onclick="SMPL_APP.openArchivePlayerCareer('${safeLookupName}')" class="px-3.5 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-400/45 text-amber-200 font-display font-bold text-xs uppercase transition">
-            📚 Otwórz w Tabelach Archiwum →
-          </button>
-        </div>
 
-        <!-- 6 Kart Analitycznych Kariery -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-5">
-          <div class="p-3.5 rounded-xl bg-slate-950/90 border border-white/10">
-            <div class="text-[10px] font-display uppercase text-slate-400 font-bold">⏳ Lata / Era w SMPL</div>
-            <div class="font-display font-black text-base text-white mt-0.5">${escapeHtml(cd.eraSpanLabel || '-')}</div>
-            <div class="text-[11px] text-emerald-300 mt-0.5">${allTime.seasons || recs.length} sez. łącznie • ${allTime.l1Seasons || 0} sez. w Ekstraklasie (L1)</div>
-          </div>
-          <div class="p-3.5 rounded-xl bg-slate-950/90 border border-amber-400/35">
-            <div class="text-[10px] font-display uppercase text-amber-300 font-bold">🌟 Życiowy Sezon (Peak)</div>
-            <div class="font-display font-black text-base text-amber-300 mt-0.5">
-              ${bs ? `Sezon ${bs.seasonNumber} • ${escapeHtml(bs.leagueLabel)} (#${bs.pos})` : escapeHtml(allTime.bestPos || '-')}
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-5">
+            <div class="p-3.5 rounded-xl bg-slate-950/90 border border-white/10">
+              <div class="text-[10px] font-display uppercase text-slate-400 font-bold">⏳ Lata / Era w SMPL</div>
+              <div class="font-display font-black text-base text-white mt-0.5">${escapeHtml(cd.eraSpanLabel || '-')}</div>
+              <div class="text-[11px] text-emerald-300 mt-0.5">${allTime.seasons || recs.length} sez. łącznie • ${allTime.l1Seasons || 0} sez. w Ekstraklasie (L1)</div>
             </div>
-            <div class="text-[11px] text-slate-300 mt-0.5">
-              ${bs ? `${bs.PKT} PKT • ${bs.M}M (${bs.W}W-${bs.R}R-${bs.P}P) • Bramki ${bs.BZ}:${bs.BS}` : 'Dane z rankingu wszech czasów'}
-            </div>
-          </div>
-          <div class="p-3.5 rounded-xl bg-slate-950/90 border border-white/10">
-            <div class="text-[10px] font-display uppercase text-slate-400 font-bold">⚽ Rekord Strzelecki w Sezonie</div>
-            <div class="font-display font-black text-base text-amber-200 mt-0.5">
-              ${hgs ? `⚽ ${hgs.BZ} bramek (Sezon ${hgs.seasonNumber})` : `⚽ ${allTime.gf || 0} goli w karierze`}
-            </div>
-            <div class="text-[11px] text-slate-300 mt-0.5">
-              ${hgs ? `${escapeHtml(hgs.leagueLabel)} • #${hgs.pos} miejsce (${hgs.M} meczów)` : `Średnio ${cd.avgGoalsPerMatch} gola / mecz`}
-            </div>
-          </div>
-          <div class="p-3.5 rounded-xl bg-slate-950/90 border border-white/10">
-            <div class="text-[10px] font-display uppercase text-slate-400 font-bold">🧱 Najlepsza Defensywa Sezonu</div>
-            <div class="font-display font-black text-base text-emerald-300 mt-0.5">
-              ${bds ? `${bds.BS} straconych w ${bds.M}M (S${bds.seasonNumber})` : `Śr. ${cd.avgConcededPerMatch} str. / mecz`}
-            </div>
-            <div class="text-[11px] text-slate-300 mt-0.5">
-              ${bds ? `${escapeHtml(bds.leagueLabel)} • śr. ${(bds.BS / bds.M).toFixed(2)} gola/mecz` : `Łączny bilans bramek: ${allTime.gf || 0}:${allTime.ga || 0}`}
-            </div>
-          </div>
-          <div class="p-3.5 rounded-xl bg-slate-950/90 border border-white/10">
-            <div class="text-[10px] font-display uppercase text-slate-400 font-bold">📐 Średnie Karierowe na Mecz</div>
-            <div class="font-display font-black text-base text-sky-300 mt-0.5">${cd.avgPtsPerMatch} PKT / mecz</div>
-            <div class="text-[11px] text-slate-300 mt-0.5">⚽ ${cd.avgGoalsPerMatch} strz./M • 🛡️ ${cd.avgConcededPerMatch} strac./M • Win ${allTime.winPct || 0}%</div>
-          </div>
-          <div class="p-3.5 rounded-xl bg-slate-950/90 border border-white/10">
-            <div class="text-[10px] font-display uppercase text-slate-400 font-bold">🏅 Pozycja w Historii SMPL</div>
-            <div class="font-display font-black text-base text-white mt-0.5">
-              Kariera L1–L9: <span class="text-amber-300">${cd.careerRank ? '#' + cd.careerRank : '-'}</span>
-            </div>
-            <div class="text-[11px] text-slate-300 mt-0.5">
-              All-Time Ekstraklasa: <strong class="text-emerald-300">${cd.l1Rank ? '#' + cd.l1Rank : 'poza L1'}</strong> • Medale: 👑${allTime.gold || 0} 🥈${allTime.silver || 0} 🥉${allTime.bronze || 0}
-            </div>
-          </div>
-        </div>
-
-        ${
-          divs.length > 0
-            ? `
-              <!-- Podział Kariery na Poszczególne Ligi L1–L9 -->
-              <div class="mb-5">
-                <div class="text-xs font-display font-black uppercase text-cyan-300 mb-2.5">
-                  🏟️ Szczebel po Szczeblu — Występy w Poszczególnych Dywizjach (L1–L9):
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 font-mono-num text-xs">
-                  ${divs.map((dv) => `
-                    <div class="p-3 rounded-xl bg-slate-950/85 border ${dv.leagueId === 'L1' ? 'border-amber-400/45' : 'border-white/10'} flex items-center justify-between gap-2">
-                      <div>
-                        <div class="font-display font-black text-white">${escapeHtml(dv.leagueLabel)}</div>
-                        <div class="text-[11px] text-slate-400">${dv.seasons} sez. • ${dv.matches}M (${dv.wins}W-${dv.draws}R-${dv.losses}P)</div>
-                      </div>
-                      <div class="text-right">
-                        <div class="font-display font-black text-amber-300">${dv.pkt} PKT</div>
-                        <div class="text-[10px] text-emerald-300">Najw. #${dv.bestPos}${dv.titles > 0 ? ` • 👑${dv.titles}x` : (dv.podiums > 0 ? ` • 🏅${dv.podiums}x` : '')}</div>
-                      </div>
-                    </div>
-                  `).join('')}
-                </div>
+            <div class="p-3.5 rounded-xl bg-slate-950/90 border border-amber-400/35">
+              <div class="text-[10px] font-display uppercase text-amber-300 font-bold">🌟 Życiowy Sezon (Peak)</div>
+              <div class="font-display font-black text-base text-amber-300 mt-0.5">
+                ${bs ? `Sezon ${bs.seasonNumber} • ${escapeHtml(bs.leagueLabel)} (#${bs.pos})` : escapeHtml(allTime.bestPos || '-')}
               </div>
-            `
-            : ''
-        }
-
-        ${
-          recs.length > 0
-            ? `
-              <!-- Responsywna Tabela Sezon po Sezonie (zgodna z responsive-table: sticky + @container mobile cards) -->
-              <div>
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                  <h4 id="smpl-ut-career-table-heading" class="text-xs sm:text-sm font-display font-black uppercase text-amber-300">
-                    📜 Wszystkie Zapisane Sezony Zawodnika (${recs.length} sezonów — kliknij wiersz, aby otworzyć pełną tabelę sezonu)
-                  </h4>
-                  <span class="text-[11px] text-slate-400">Kompletne dane z oficjalnych tabel S1–S55</span>
-                </div>
-                <div tabindex="0" role="region" aria-labelledby="smpl-ut-career-table-heading" class="smpl-career-table-region">
-                  <table class="smpl-career-resp-table font-mono-num">
-                    <thead>
-                      <tr>
-                        <th scope="col">Sezon</th>
-                        <th scope="col">Dywizja</th>
-                        <th scope="col">Miejsce</th>
-                        <th scope="col">Mecze</th>
-                        <th scope="col">Bilans W-R-P</th>
-                        <th scope="col">Bramki</th>
-                        <th scope="col">Punkty</th>
-                        <th scope="col">Tytuł / Uwagi</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      ${recs.map((rc) => {
-                        const posBadge = rc.inProgress
-                          ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-400/35 text-amber-300 font-bold">⏳ #${rc.pos}</span>`
-                          : rc.pos === 1
-                          ? `<span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 font-black">👑 #1</span>`
-                          : rc.pos === 2
-                          ? `<span class="px-1.5 py-0.5 rounded bg-slate-300/20 text-slate-200 font-black">🥈 #2</span>`
-                          : rc.pos === 3
-                          ? `<span class="px-1.5 py-0.5 rounded bg-amber-700/25 text-amber-400 font-black">🥉 #3</span>`
-                          : `<span class="text-slate-200 font-bold">#${rc.pos}</span>`;
-                        return `
-                          <tr onclick="SMPL_APP.setArchiveMode('SEASONS'); SMPL_APP.setArchiveSeason(${rc.seasonNumber}); SMPL_APP.setArchiveLeague('${rc.leagueId}'); SMPL_APP.switchTab('archive');" class="cursor-pointer transition">
-                            <th scope="row">Sezon ${rc.seasonNumber}${rc.inProgress ? ' <span class="text-[10px] text-amber-300 font-normal">(w trakcie)</span>' : ''}</th>
-                            <td class="font-sans font-bold text-white">${escapeHtml(rc.leagueLabel)}</td>
-                            <td>${posBadge}</td>
-                            <td class="text-slate-300">${rc.M}</td>
-                            <td><span class="text-emerald-400 font-bold">${rc.W}W</span>-<span class="text-amber-300">${rc.R}R</span>-<span class="text-rose-400">${rc.P}P</span></td>
-                            <td class="text-slate-200">${rc.BZ}:${rc.BS} <span class="${rc.diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}">(${rc.diff >= 0 ? '+' + rc.diff : rc.diff})</span></td>
-                            <td class="font-display font-black text-amber-300">${rc.PKT} PKT</td>
-                            <td class="font-sans text-xs text-amber-200 font-semibold">${escapeHtml(rc.note || (rc.pos === 1 && !rc.inProgress ? 'Mistrz dywizji' : '—'))}</td>
-                          </tr>
-                        `;
-                      }).join('')}
-                    </tbody>
-                  </table>
-                </div>
+              <div class="text-[11px] text-slate-300 mt-0.5">
+                ${bs ? `${bs.PKT} PKT • ${bs.M}M (${bs.W}W-${bs.R}R-${bs.P}P) • Bramki ${bs.BZ}:${bs.BS}` : 'Dane z rankingu wszech czasów'}
               </div>
-            `
-            : ''
-        }
-      </section>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-950/90 border border-white/10">
+              <div class="text-[10px] font-display uppercase text-slate-400 font-bold">⚽ Rekord Strzelecki w Sezonie</div>
+              <div class="font-display font-black text-base text-amber-200 mt-0.5">
+                ${hgs ? `⚽ ${hgs.BZ} bramek (Sezon ${hgs.seasonNumber})` : `⚽ ${allTime.gf || 0} goli w karierze`}
+              </div>
+              <div class="text-[11px] text-slate-300 mt-0.5">
+                ${hgs ? `${escapeHtml(hgs.leagueLabel)} • #${hgs.pos} miejsce (${hgs.M} meczów)` : `Średnio ${cd.avgGoalsPerMatch} gola / mecz`}
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-950/90 border border-white/10">
+              <div class="text-[10px] font-display uppercase text-slate-400 font-bold">🧱 Najlepsza Defensywa Sezonu</div>
+              <div class="font-display font-black text-base text-emerald-300 mt-0.5">
+                ${bds ? `${bds.BS} straconych w ${bds.M}M (S${bds.seasonNumber})` : `Śr. ${cd.avgConcededPerMatch} str. / mecz`}
+              </div>
+              <div class="text-[11px] text-slate-300 mt-0.5">
+                ${bds ? `${escapeHtml(bds.leagueLabel)} • śr. ${(bds.BS / bds.M).toFixed(2)} gola/mecz` : `Łączny bilans bramek: ${allTime.gf || 0}:${allTime.ga || 0}`}
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-950/90 border border-white/10">
+              <div class="text-[10px] font-display uppercase text-slate-400 font-bold">📐 Średnie Karierowe na Mecz</div>
+              <div class="font-display font-black text-base text-sky-300 mt-0.5">${cd.avgPtsPerMatch} PKT / mecz</div>
+              <div class="text-[11px] text-slate-300 mt-0.5">⚽ ${cd.avgGoalsPerMatch} strz./M • 🛡️ ${cd.avgConcededPerMatch} strac./M • Win ${allTime.winPct || 0}%</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-950/90 border border-white/10">
+              <div class="text-[10px] font-display uppercase text-slate-400 font-bold">🏅 Pozycja w Historii SMPL</div>
+              <div class="font-display font-black text-base text-white mt-0.5">
+                Kariera L1–L9: <span class="text-amber-300">${cd.careerRank ? '#' + cd.careerRank : '-'}</span>
+              </div>
+              <div class="text-[11px] text-slate-300 mt-0.5">
+                All-Time Ekstraklasa: <strong class="text-emerald-300">${cd.l1Rank ? '#' + cd.l1Rank : 'poza L1'}</strong> • Medale: 👑${allTime.gold || 0} 🥈${allTime.silver || 0} 🥉${allTime.bronze || 0}
+              </div>
+            </div>
+          </div>
+
+          ${
+            divs.length > 0
+              ? `
+                <div class="mb-5">
+                  <div class="text-xs font-display font-black uppercase text-cyan-300 mb-2.5">
+                    🏟️ Szczebel po Szczeblu — Występy w Poszczególnych Dywizjach (L1–L9):
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 font-mono-num text-xs">
+                    ${divs.map((dv) => `
+                      <div class="p-3 rounded-xl bg-slate-950/85 border ${dv.leagueId === 'L1' ? 'border-amber-400/45' : 'border-white/10'} flex items-center justify-between gap-2">
+                        <div>
+                          <div class="font-display font-black text-white">${escapeHtml(dv.leagueLabel)}</div>
+                          <div class="text-[11px] text-slate-400">${dv.seasons} sez. • ${dv.matches}M (${dv.wins}W-${dv.draws}R-${dv.losses}P)</div>
+                        </div>
+                        <div class="text-right">
+                          <div class="font-display font-black text-amber-300">${dv.pkt} PKT</div>
+                          <div class="text-[10px] text-emerald-300">Najw. #${dv.bestPos}${dv.titles > 0 ? ` • 👑${dv.titles}x` : (dv.podiums > 0 ? ` • 🏅${dv.podiums}x` : '')}</div>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `
+              : ''
+          }
+
+          ${
+            recs.length > 0
+              ? `
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <h4 id="smpl-ut-career-table-heading" class="text-xs sm:text-sm font-display font-black uppercase text-amber-300">
+                      📜 Wszystkie Zapisane Sezony Zawodnika (${recs.length} sezonów — kliknij wiersz, aby otworzyć pełną tabelę sezonu)
+                    </h4>
+                    <span class="text-[11px] text-slate-400">Kompletne dane z oficjalnych tabel S1–S55</span>
+                  </div>
+                  <div tabindex="0" role="region" aria-labelledby="smpl-ut-career-table-heading" class="smpl-career-table-region">
+                    <table class="smpl-career-resp-table font-mono-num">
+                      <thead>
+                        <tr>
+                          <th scope="col">Sezon</th>
+                          <th scope="col">Dywizja</th>
+                          <th scope="col">Miejsce</th>
+                          <th scope="col">Mecze</th>
+                          <th scope="col">Bilans W-R-P</th>
+                          <th scope="col">Bramki</th>
+                          <th scope="col">Punkty</th>
+                          <th scope="col">Tytuł / Uwagi</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        ${recs.map((rc) => {
+                          const posBadge = rc.inProgress
+                            ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-400/35 text-amber-300 font-bold">⏳ #${rc.pos}</span>`
+                            : rc.pos === 1
+                            ? `<span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 font-black">👑 #1</span>`
+                            : rc.pos === 2
+                            ? `<span class="px-1.5 py-0.5 rounded bg-slate-300/20 text-slate-200 font-black">🥈 #2</span>`
+                            : rc.pos === 3
+                            ? `<span class="px-1.5 py-0.5 rounded bg-amber-700/25 text-amber-400 font-black">🥉 #3</span>`
+                            : `<span class="text-slate-200 font-bold">#${rc.pos}</span>`;
+                          return `
+                            <tr onclick="SMPL_APP.setArchiveMode('SEASONS'); SMPL_APP.setArchiveSeason(${rc.seasonNumber}); SMPL_APP.setArchiveLeague('${rc.leagueId}'); SMPL_APP.switchTab('archive');" class="cursor-pointer transition">
+                              <th scope="row">Sezon ${rc.seasonNumber}${rc.inProgress ? ' <span class="text-[10px] text-amber-300 font-normal">(w trakcie)</span>' : ''}</th>
+                              <td class="font-sans font-bold text-white">${escapeHtml(rc.leagueLabel)}</td>
+                              <td>${posBadge}</td>
+                              <td class="text-slate-300">${rc.M}</td>
+                              <td><span class="text-emerald-400 font-bold">${rc.W}W</span>-<span class="text-amber-300">${rc.R}R</span>-<span class="text-rose-400">${rc.P}P</span></td>
+                              <td class="text-slate-200">${rc.BZ}:${rc.BS} <span class="${rc.diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}">(${rc.diff >= 0 ? '+' + rc.diff : rc.diff})</span></td>
+                              <td class="font-display font-black text-amber-300">${rc.PKT} PKT</td>
+                              <td class="font-sans text-xs text-amber-200 font-semibold">${escapeHtml(rc.note || (rc.pos === 1 && !rc.inProgress ? 'Mistrz dywizji' : '—'))}</td>
+                            </tr>
+                          `;
+                        }).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              `
+              : ''
+          }
+        </div>
+      </details>
 
       ${compareHtml}
     `;
   }
 
-  function renderPlayerProfileUTView(state, profileState, session) {
+  function renderOwnPoolBannerHtml(state, session) {
+    const isAdmin = Boolean(window.SMPL_DB ? window.SMPL_DB.isStrictAdminSession(session) : (session && session.isAdminAuthenticated && session.linkMode !== 'PUBLIC'));
+    const ownPoolReg = (!isAdmin && session && !session.isGuest && session.isPlayerAuthenticated && !session.activePlayerId && session.activeRegId)
+      ? ((state.registrations || []).find((r) => r && r.id === session.activeRegId) || null)
+      : null;
+    if (!ownPoolReg) return '';
+    const winInfo = (window.SMPL_DB && typeof window.SMPL_DB.getSeasonJoinWindowInfo === 'function')
+      ? window.SMPL_DB.getSeasonJoinWindowInfo(state)
+      : { isOpen: false, phase: 'NOT_STARTED', allowedLeagues: [] };
+    const enabledLeagues = Object.keys(state.leagues || {}).filter(
+      (id) => !(state.portalSettings && Array.isArray(state.portalSettings.disabledLeagues) && state.portalSettings.disabledLeagues.includes(id))
+    );
+    const joinableLeagues = (winInfo.allowedLeagues && winInfo.allowedLeagues.length > 0)
+      ? enabledLeagues.filter((id) => winInfo.allowedLeagues.includes(id))
+      : enabledLeagues;
+    const opAvatar = ownPoolReg.avatar || (window.SMPL_MEDIA ? window.SMPL_MEDIA.generatePlayerAvatar(ownPoolReg.name, ownPoolReg.nick, 8) : '');
+    const opBio = ownPoolReg.bio ? String(ownPoolReg.bio).trim() : '';
+    const opS55 = (window.SMPL_DB && typeof window.SMPL_DB.findPlayerS55Record === 'function')
+      ? window.SMPL_DB.findPlayerS55Record(state, ownPoolReg)
+      : null;
+    return `
+      <div class="glass-panel-league rounded-2xl p-4 sm:p-5 mb-6 border border-emerald-400/40 bg-emerald-950/35 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5 min-w-0">
+          ${opAvatar ? `<img src="${opAvatar}" class="w-14 h-14 rounded-full object-cover border-2 border-emerald-400 flex-shrink-0" alt="${escapeHtml(ownPoolReg.name)}"/>` : ''}
+          <div class="min-w-0">
+            <div class="text-[10px] font-display font-black uppercase text-emerald-300">✅ TWOJE KONTO W PULI GRACZY (${escapeHtml(ownPoolReg.status === 'APPROVED_POOL' ? 'GOTOWE DO LIGI' : 'OCZEKUJĄCE')})</div>
+            <div class="font-display font-black text-base text-white truncate">${escapeHtml(ownPoolReg.name)} <span class="text-amber-300 text-xs">@${escapeHtml(ownPoolReg.nick)}</span></div>
+            ${
+              opS55 && opS55.M > 0
+                ? `<div class="mt-1.5 inline-flex flex-wrap items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/40 text-[11px] font-semibold text-amber-200">
+                     <span>⏳ Twój obecny wynik w S55 (${escapeHtml(opS55.leagueLabel)}):</span>
+                     <strong class="text-white">#${opS55.pos} • ${opS55.PKT} pkt</strong>
+                     <span class="text-slate-300">(${opS55.M}M: ${opS55.W}W-${opS55.R}R-${opS55.P}P • ${opS55.BZ}:${opS55.BS} • 🧤 ${opS55.cs})</span>
+                   </div>`
+                : ''
+            }
+            ${
+              opBio
+                ? `<div class="text-xs text-slate-200 italic mt-0.5 break-words">📝 „${escapeHtml(opBio)}”</div>`
+                : `<div class="text-[11px] text-slate-400 mt-0.5">Nie ustawiłeś jeszcze swojego Bio — kliknij przycisk obok, aby spersonalizować awatar i opis!</div>`
+            }
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+          <button type="button" onclick="SMPL_APP.openEditOwnProfileModal()" class="px-3.5 py-2 rounded-xl bg-blue-600/35 hover:bg-blue-600/50 text-blue-100 border border-blue-400/50 font-display font-black text-xs uppercase shadow">
+            🎨 Edytuj Awatar i Bio
+          </button>
+          ${
+            ownPoolReg.status === 'APPROVED_POOL' && winInfo.isOpen && joinableLeagues.length > 0
+              ? `<select id="profile-pool-join-league-top" class="px-2.5 py-2 rounded-xl bg-slate-950 border border-emerald-400/50 text-xs text-white font-bold">
+                   ${joinableLeagues.map((lg) => `<option value="${lg}">${lg}</option>`).join('')}
+                 </select>
+                 <button type="button" onclick="SMPL_APP.handlePlayerJoinLeague(document.getElementById('profile-pool-join-league-top').value)" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-black text-xs uppercase shadow-lg">
+                   ⚡ Dołącz do ligi
+                 </button>`
+              : ''
+          }
+        </div>
+      </div>
+    `;
+  }
+
+  function renderRevealedUtCardContentHtml(state, selectedId, profileState, session, options) {
+    const opts = options || {};
     const isAdmin = Boolean(window.SMPL_DB ? window.SMPL_DB.isStrictAdminSession(session) : (session && session.isAdminAuthenticated && session.linkMode !== 'PUBLIC'));
     const winInfo = (window.SMPL_DB && typeof window.SMPL_DB.getSeasonJoinWindowInfo === 'function')
       ? window.SMPL_DB.getSeasonJoinWindowInfo(state)
@@ -2358,21 +2746,8 @@ window.SMPL_VIEWS = (function () {
       ? window.SMPL_ENGINE.getUnifiedUtPlayersCatalog(state)
       : [];
 
-    const reqId = profileState && profileState.playerId ? String(profileState.playerId) : '';
-    const hasReqInActive = reqId && state.players.some((p) => p.id === reqId);
-    const hasReqInArchive = reqId && reqId.indexOf('ARCH::') === 0;
-
-    const selectedId =
-      (hasReqInActive || hasReqInArchive)
-        ? reqId
-        : (session && session.activePlayerId && state.players.some((p) => p.id === session.activePlayerId))
-        ? session.activePlayerId
-        : (myAdminPlayer && myAdminPlayer.id)
-        || (state.players[0] && state.players[0].id)
-        || (unifiedCatalog[0] && unifiedCatalog[0].id)
-        || null;
-
-    const utData = selectedId ? window.SMPL_ENGINE.calculatePlayerUTCard(state, selectedId) : null;
+    const reqId = selectedId ? String(selectedId) : '';
+    const utData = reqId && window.SMPL_ENGINE ? window.SMPL_ENGINE.calculatePlayerUTCard(state, reqId) : null;
     if (!utData) {
       const enabledLeagues = Object.keys(state.leagues || {}).filter(
         (id) => !(state.portalSettings && Array.isArray(state.portalSettings.disabledLeagues) && state.portalSettings.disabledLeagues.includes(id))
@@ -2499,61 +2874,9 @@ window.SMPL_VIEWS = (function () {
         ? 'from-blue-500/30 via-indigo-950/50 to-slate-950 border-blue-400 shadow-blue-500/20'
         : 'from-amber-600/25 via-slate-900 to-slate-950 border-amber-500/60 shadow-amber-500/10';
 
-    const ownPoolReg = (!isAdmin && session && !session.isGuest && session.isPlayerAuthenticated && !session.activePlayerId && session.activeRegId)
-      ? ((state.registrations || []).find((r) => r && r.id === session.activeRegId) || null)
-      : null;
-    const ownPoolBannerHtml = ownPoolReg
-      ? (() => {
-          const opAvatar = ownPoolReg.avatar || (window.SMPL_MEDIA ? window.SMPL_MEDIA.generatePlayerAvatar(ownPoolReg.name, ownPoolReg.nick, 8) : '');
-          const opBio = ownPoolReg.bio ? String(ownPoolReg.bio).trim() : '';
-          const opS55 = (window.SMPL_DB && typeof window.SMPL_DB.findPlayerS55Record === 'function')
-            ? window.SMPL_DB.findPlayerS55Record(state, ownPoolReg)
-            : null;
-          return `
-            <div class="glass-panel-league rounded-2xl p-4 sm:p-5 mb-6 border border-emerald-400/40 bg-emerald-950/35 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div class="flex items-center gap-3.5 min-w-0">
-                ${opAvatar ? `<img src="${opAvatar}" class="w-14 h-14 rounded-full object-cover border-2 border-emerald-400 flex-shrink-0" alt="${escapeHtml(ownPoolReg.name)}"/>` : ''}
-                <div class="min-w-0">
-                  <div class="text-[10px] font-display font-black uppercase text-emerald-300">✅ TWOJE KONTO W PULI GRACZY (${escapeHtml(ownPoolReg.status === 'APPROVED_POOL' ? 'GOTOWE DO LIGI' : 'OCZEKUJĄCE')})</div>
-                  <div class="font-display font-black text-base text-white truncate">${escapeHtml(ownPoolReg.name)} <span class="text-amber-300 text-xs">@${escapeHtml(ownPoolReg.nick)}</span></div>
-                  ${
-                    opS55 && opS55.M > 0
-                      ? `<div class="mt-1.5 inline-flex flex-wrap items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/40 text-[11px] font-semibold text-amber-200">
-                           <span>⏳ Twój obecny wynik w S55 (${escapeHtml(opS55.leagueLabel)}):</span>
-                           <strong class="text-white">#${opS55.pos} • ${opS55.PKT} pkt</strong>
-                           <span class="text-slate-300">(${opS55.M}M: ${opS55.W}W-${opS55.R}R-${opS55.P}P • ${opS55.BZ}:${opS55.BS} • 🧤 ${opS55.cs})</span>
-                         </div>`
-                      : ''
-                  }
-                  ${
-                    opBio
-                      ? `<div class="text-xs text-slate-200 italic mt-0.5 break-words">📝 „${escapeHtml(opBio)}”</div>`
-                      : `<div class="text-[11px] text-slate-400 mt-0.5">Nie ustawiłeś jeszcze swojego Bio — kliknij przycisk obok, aby spersonalizować awatar i opis!</div>`
-                  }
-                </div>
-              </div>
-              <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
-                <button type="button" onclick="SMPL_APP.openEditOwnProfileModal()" class="px-3.5 py-2 rounded-xl bg-blue-600/35 hover:bg-blue-600/50 text-blue-100 border border-blue-400/50 font-display font-black text-xs uppercase shadow">
-                  🎨 Edytuj Awatar i Bio
-                </button>
-                ${
-                  ownPoolReg.status === 'APPROVED_POOL' && winInfo.isOpen && joinableLeagues.length > 0
-                    ? `<select id="profile-pool-join-league-top" class="px-2.5 py-2 rounded-xl bg-slate-950 border border-emerald-400/50 text-xs text-white font-bold">
-                         ${joinableLeagues.map((lg) => `<option value="${lg}">${lg}</option>`).join('')}
-                       </select>
-                       <button type="button" onclick="SMPL_APP.handlePlayerJoinLeague(document.getElementById('profile-pool-join-league-top').value)" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-black text-xs uppercase shadow-lg">
-                         ⚡ Dołącz do ligi
-                       </button>`
-                    : ''
-                }
-              </div>
-            </div>
-          `;
-        })()
-      : '';
-
     const safePidJs = escapeHtml(p.id).replace(/'/g, "\\'");
     const safeArchNameJs = escapeHtml(p.historicalArchiveName || p.name).replace(/'/g, "\\'");
+    const quickJumpQ = profileState && profileState.quickJumpQuery ? String(profileState.quickJumpQuery) : '';
     const archiveHeritageBannerHtml = isArchOnly
       ? `
         <div class="glass-panel rounded-2xl p-4 sm:p-5 mb-6 border border-amber-400/50 bg-gradient-to-r from-amber-500/15 via-slate-950/90 to-emerald-950/35 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -2564,11 +2887,8 @@ window.SMPL_VIEWS = (function () {
               <span class="text-emerald-300">GRACZ BEZ AKTYWNEGO KONTA W SEZONIE ${state.season || 56}</span>
             </div>
             <div class="font-display font-black text-base sm:text-lg text-white mt-1">
-              ${escapeHtml(p.name)} — pełna historia kariery (${escapeHtml(cd.eraSpanLabel || 'S1–S55')} • ${allTime.seasons || 1} sez. • ${allTime.matches || 0} meczów)
+              ${escapeHtml(p.name)} — historia kariery (${escapeHtml(cd.eraSpanLabel || 'S1–S55')} • ${allTime.seasons || 1} sez. • ${allTime.matches || 0} meczów)
             </div>
-            <p class="text-xs text-slate-300 mt-0.5 leading-relaxed">
-              Ta Karta Ultimate Team (<strong>${utData.ovr} OVR</strong>) i księga kariery zostały wygenerowane automatycznie z oficjalnych archiwów ligowych S1–S55. Możesz sprawdzić każdy sezon tego gracza nawet wtedy, gdy nie posiada konta w obecnym sezonie!
-            </p>
           </div>
           <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
             <button type="button" onclick="SMPL_APP.openArchivePlayerCareer('${safeArchNameJs}')" class="px-3.5 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-400/50 text-amber-200 font-display font-black text-xs uppercase">
@@ -2585,8 +2905,6 @@ window.SMPL_VIEWS = (function () {
       : '';
 
     return `
-      ${ownPoolBannerHtml}
-      ${renderUtCardsExplorerSectionHtml(state, profileState && profileState.explorer, p.id, false)}
       <div id="smpl-ut-active-card-anchor"></div>
       ${archiveHeritageBannerHtml}
       ${window.SMPL_RANKS ? window.SMPL_RANKS.profileRankPanelHtml(p, state) : ''}
@@ -2595,20 +2913,25 @@ window.SMPL_VIEWS = (function () {
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
             <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs font-display font-bold uppercase tracking-wider">
-              🎴 ${isArchOnly ? 'ARCHIWALNA KARTA ZAWODNIKA ULTIMATE TEAM (S1–S55)' : 'KARTA ZAWODNIKA ULTIMATE TEAM ⚡ &amp; GABLOTA TROFEÓW'}
+              🎴 ${isArchOnly ? 'ARCHIWALNA KARTA ZAWODNIKA ULTIMATE TEAM' : 'KARTA ZAWODNIKA ULTIMATE TEAM ⚡ &amp; GABLOTA TROFEÓW'}
             </span>
             <h2 class="font-display font-black text-xl sm:text-2xl text-white uppercase mt-2">
-              ${escapeHtml(p.name)} — Karta UT (${utData.ovr} OVR), Kariera (S1–S55) i Trofea
+              ${escapeHtml(p.name)} — ${utData.ovr} OVR
             </h2>
             <p class="text-xs text-slate-300 mt-1">
-              System automatycznie przelicza ocenę ogólną <strong>OVR (75–99)</strong>, wylicza <strong>Styl Gry</strong>, <strong>Szczyt Kariery</strong> oraz zbiera wszystkie medale i puchary na profilu każdego zawodnika w historii SMPL!
+              Wyświetlona karta 3D i gablota trofeów. Rozwiń sekcje poniżej tylko wtedy, gdy chcesz przejrzeć pełne tabele sezonów lub wykresy.
             </p>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex flex-wrap items-end gap-2.5">
             <div>
-              <label for="smpl-profile-quick-select" class="block text-[10px] font-display uppercase text-slate-400 font-bold mb-1">Szybki wybór z listy (${unifiedCatalog.length} graczy):</label>
-              <select id="smpl-profile-quick-select" onchange="SMPL_APP.setProfilePlayer(this.value)" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-amber-400/50 text-xs sm:text-sm text-white font-bold focus:outline-none max-w-[290px]">
+              <label for="smpl-profile-quick-search" class="block text-[10px] font-display uppercase text-emerald-300 font-bold mb-1">🔎 Szybki skok (wpisz imię/nazwisko):</label>
+              <input id="smpl-profile-quick-search" type="search" value="${escapeHtml(quickJumpQ)}" oninput="SMPL_APP.handleUtQuickJumpInput(this.value)" placeholder="Szukaj gracza..." autocomplete="off" class="px-3 py-2 rounded-xl bg-slate-950 border border-emerald-400/45 text-xs sm:text-sm text-white font-semibold focus:outline-none focus:border-emerald-300 w-[210px] sm:w-[240px]" />
+              <div id="smpl-profile-quick-jump-results" class="flex flex-wrap gap-1.5 mt-1.5">${quickJumpQ ? renderUtQuickJumpSuggestionsHtml(state, quickJumpQ) : ''}</div>
+            </div>
+            <div>
+              <label for="smpl-profile-quick-select" class="block text-[10px] font-display uppercase text-slate-400 font-bold mb-1">Lista (${unifiedCatalog.length} graczy):</label>
+              <select id="smpl-profile-quick-select" onchange="SMPL_APP.setProfilePlayer(this.value)" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-amber-400/50 text-xs sm:text-sm text-white font-bold focus:outline-none max-w-[260px]">
                 ${playerOptions}
               </select>
             </div>
@@ -3156,84 +3479,188 @@ window.SMPL_VIEWS = (function () {
         </div>
       </div>
 
-      ${renderDeepArchiveCareerDossierHtml(state, utData, unifiedCatalog, profileState && profileState.comparePlayerId)}
+      ${renderDeepArchiveCareerDossierHtml(state, utData, unifiedCatalog, profileState && profileState.comparePlayerId, {
+        openCareer: opts.openCareer !== undefined ? Boolean(opts.openCareer) : false,
+        compareQuery: profileState && profileState.compareQuery,
+        hasExplicitCompare: Boolean(profileState && profileState.comparePlayerId)
+      })}
 
-      <!-- KAMIENIE MILOWE & TRAJEKTORIA KARIERY S1-S55 -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
-        <div class="lg:col-span-6 glass-panel rounded-2xl p-5 border border-white/10">
-          <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-white/10">
-            <h3 class="font-display font-black text-sm sm:text-base uppercase text-amber-300">
-              🏅 Kamienie Milowe &amp; Odznaki (${utAchievements.unlockedCount}/${utAchievements.totalCount})
-            </h3>
-            <span class="text-[11px] font-display uppercase tracking-wider text-amber-200/80">Hardcore Wyzwania SMPL</span>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-            ${(utAchievements.items || []).map((ac) => {
-              const pct = Math.max(0, Math.min(100, Number(ac.pct != null ? ac.pct : (ac.done ? 100 : 0))));
-              const isMythic = ac.tier === 'MYTHIC';
-              const isLegend = ac.tier === 'LEGEND';
-              const tierLabel = isMythic ? 'MITYCZNY' : (isLegend ? 'LEGENDA' : (ac.tier === 'ELITA' ? 'ELITA' : (ac.tier === 'WETERAN' ? 'WETERAN' : 'SEZON')));
-              const tierCls = isMythic
-                ? 'bg-purple-500/20 text-purple-300 border-purple-400/40'
-                : isLegend
-                ? 'bg-amber-500/20 text-amber-300 border-amber-400/40'
-                : ac.tier === 'ELITA'
-                ? 'bg-sky-500/20 text-sky-300 border-sky-400/40'
-                : ac.tier === 'WETERAN'
-                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35'
-                : 'bg-slate-800/80 text-slate-300 border-white/15';
-              const barBg = ac.done
-                ? 'linear-gradient(90deg, #10b981, #34d399)'
-                : isMythic
-                ? 'linear-gradient(90deg, #9333ea, #c084fc)'
-                : isLegend
-                ? 'linear-gradient(90deg, #d97706, #fbbf24)'
-                : 'linear-gradient(90deg, #0284c7, #38bdf8)';
-              return `
-                <div class="p-2.5 rounded-xl border flex flex-col justify-between ${ac.done ? (isMythic ? 'bg-purple-500/15 border-purple-400/55 text-white' : 'bg-amber-500/15 border-amber-400/50 text-white') : 'bg-slate-950/75 border-white/10 text-slate-400'}">
-                  <div>
-                    <div class="flex items-center justify-between gap-1 text-[11px] font-display font-bold leading-tight">
-                      <span>${ac.icon} ${escapeHtml(ac.title)}</span>
-                      <span>${ac.done ? '✅' : '🔒'}</span>
+      <!-- KAMIENIE MILOWE & TRAJEKTORIA KARIERY S1-S55 (domyślnie zwinięte dla minimalizmu) -->
+      <details class="smpl-ut-disclosure mb-6">
+        <summary>
+          <span>🏅 Kamienie Milowe (${utAchievements.unlockedCount}/${utAchievements.totalCount}) &amp; 📈 Wykres Trajektorii Kariery SVG (${utTrajectory.points.length} sez.)</span>
+        </summary>
+        <div class="smpl-ut-disclosure-body">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-6 glass-panel rounded-2xl p-5 border border-white/10">
+              <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-white/10">
+                <h3 class="font-display font-black text-sm sm:text-base uppercase text-amber-300">
+                  🏅 Kamienie Milowe &amp; Odznaki (${utAchievements.unlockedCount}/${utAchievements.totalCount})
+                </h3>
+                <span class="text-[11px] font-display uppercase tracking-wider text-amber-200/80">Hardcore Wyzwania SMPL</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                ${(utAchievements.items || []).map((ac) => {
+                  const pct = Math.max(0, Math.min(100, Number(ac.pct != null ? ac.pct : (ac.done ? 100 : 0))));
+                  const isMythic = ac.tier === 'MYTHIC';
+                  const isLegend = ac.tier === 'LEGEND';
+                  const tierLabel = isMythic ? 'MITYCZNY' : (isLegend ? 'LEGENDA' : (ac.tier === 'ELITA' ? 'ELITA' : (ac.tier === 'WETERAN' ? 'WETERAN' : 'SEZON')));
+                  const tierCls = isMythic
+                    ? 'bg-purple-500/20 text-purple-300 border-purple-400/40'
+                    : isLegend
+                    ? 'bg-amber-500/20 text-amber-300 border-amber-400/40'
+                    : ac.tier === 'ELITA'
+                    ? 'bg-sky-500/20 text-sky-300 border-sky-400/40'
+                    : ac.tier === 'WETERAN'
+                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/35'
+                    : 'bg-slate-800/80 text-slate-300 border-white/15';
+                  const barBg = ac.done
+                    ? 'linear-gradient(90deg, #10b981, #34d399)'
+                    : isMythic
+                    ? 'linear-gradient(90deg, #9333ea, #c084fc)'
+                    : isLegend
+                    ? 'linear-gradient(90deg, #d97706, #fbbf24)'
+                    : 'linear-gradient(90deg, #0284c7, #38bdf8)';
+                  return `
+                    <div class="p-2.5 rounded-xl border flex flex-col justify-between ${ac.done ? (isMythic ? 'bg-purple-500/15 border-purple-400/55 text-white' : 'bg-amber-500/15 border-amber-400/50 text-white') : 'bg-slate-950/75 border-white/10 text-slate-400'}">
+                      <div>
+                        <div class="flex items-center justify-between gap-1 text-[11px] font-display font-bold leading-tight">
+                          <span>${ac.icon} ${escapeHtml(ac.title)}</span>
+                          <span>${ac.done ? '✅' : '🔒'}</span>
+                        </div>
+                        <div class="mt-1">
+                          <span class="inline-block px-1.5 py-0.5 rounded text-[9px] font-display font-black uppercase tracking-wider border ${tierCls}">${tierLabel}</span>
+                        </div>
+                        <div class="text-[10px] mt-1 leading-snug ${ac.done ? 'text-slate-200' : 'text-slate-400'}">${escapeHtml(ac.desc)}</div>
+                      </div>
+                      <div class="mt-2">
+                        <div class="flex items-center justify-between gap-1 text-[10px] font-mono-num ${ac.done ? 'text-emerald-300 font-bold' : 'text-slate-300'}">
+                          <span class="truncate">${escapeHtml(ac.progress || '')}</span>
+                          <span class="shrink-0">${pct}%</span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-slate-800/90 overflow-hidden mt-1">
+                          <div class="h-full rounded-full" style="width: ${pct}%; background: ${barBg};"></div>
+                        </div>
+                      </div>
                     </div>
-                    <div class="mt-1">
-                      <span class="inline-block px-1.5 py-0.5 rounded text-[9px] font-display font-black uppercase tracking-wider border ${tierCls}">${tierLabel}</span>
-                    </div>
-                    <div class="text-[10px] mt-1 leading-snug ${ac.done ? 'text-slate-200' : 'text-slate-400'}">${escapeHtml(ac.desc)}</div>
-                  </div>
-                  <div class="mt-2">
-                    <div class="flex items-center justify-between gap-1 text-[10px] font-mono-num ${ac.done ? 'text-emerald-300 font-bold' : 'text-slate-300'}">
-                      <span class="truncate">${escapeHtml(ac.progress || '')}</span>
-                      <span class="shrink-0">${pct}%</span>
-                    </div>
-                    <div class="w-full h-1.5 rounded-full bg-slate-800/90 overflow-hidden mt-1">
-                      <div class="h-full rounded-full" style="width: ${pct}%; background: ${barBg};"></div>
-                    </div>
-                  </div>
-                </div>
-              `;
-            }).join('')}
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 glass-panel rounded-2xl p-5 border border-white/10">
+              <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-white/10">
+                <h3 class="font-display font-black text-sm sm:text-base uppercase text-blue-300">
+                  📈 Trajektoria Kariery S1–S55 (${utTrajectory.points.length} sezonów)
+                </h3>
+                <span class="text-xs text-slate-400">Wszystkie ligi L1–L9</span>
+              </div>
+              ${
+                utTrajectory.points.length > 0 && window.SMPL_STUDIO && typeof window.SMPL_STUDIO.renderCareerTrajectorySvg === 'function'
+                  ? `<div class="smpl-career-chart-wrap p-3">
+                       ${window.SMPL_STUDIO.renderCareerTrajectorySvg(utTrajectory.points)}
+                     </div>
+                     <div class="text-[11px] text-slate-400 mt-2">
+                       Kliknij „Archiwum S1–S55 → Kariera Zawodnika”, aby przejrzeć pełną tabelę wszystkich ${utTrajectory.points.length} historycznych sezonów.
+                     </div>`
+                  : `<div class="p-6 text-center text-xs text-slate-400">Brak archiwalnych sezonów S1–S55 powiązanych z tym profilem (debiutant lub profil wymaga powiązania historycznego w Panelu Admina).</div>`
+              }
+            </div>
           </div>
         </div>
+      </details>
+    `;
+  }
 
-        <div class="lg:col-span-6 glass-panel rounded-2xl p-5 border border-white/10">
-          <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-white/10">
-            <h3 class="font-display font-black text-sm sm:text-base uppercase text-blue-300">
-              📈 Trajektoria Kariery S1–S55 (${utTrajectory.points.length} sezonów)
-            </h3>
-            <span class="text-xs text-slate-400">Wszystkie ligi L1–L9</span>
-          </div>
-          ${
-            utTrajectory.points.length > 0 && window.SMPL_STUDIO && typeof window.SMPL_STUDIO.renderCareerTrajectorySvg === 'function'
-              ? `<div class="smpl-career-chart-wrap p-3">
-                   ${window.SMPL_STUDIO.renderCareerTrajectorySvg(utTrajectory.points)}
-                 </div>
-                 <div class="text-[11px] text-slate-400 mt-2">
-                   Kliknij „Archiwum S1–S55 → Kariera Zawodnika”, aby przejrzeć pełną tabelę wszystkich ${utTrajectory.points.length} historycznych sezonów.
-                 </div>`
-              : `<div class="p-6 text-center text-xs text-slate-400">Brak archiwalnych sezonów S1–S55 powiązanych z tym profilem (debiutant lub profil wymaga powiązania historycznego w Panelu Admina).</div>`
-          }
+  function renderUtRevealedMountHtml(state, containerState, session, inArchiveTab) {
+    const isArch = Boolean(inArchiveTab);
+    const st = containerState || {};
+    const exp = isArch ? (st.utExplorer || {}) : (st.explorer || {});
+    const activity = getUtSearchActivity(exp);
+
+    if (isArch) {
+      const explicitId = st.revealedUtPlayerId ? String(st.revealedUtPlayerId) : '';
+      const targetId = explicitId || (activity.hasAnyActive ? resolveAutoMatchedUtPlayerId(state, exp) : '');
+      if (!targetId) return '';
+      return `
+        <div class="mt-5">
+          ${renderRevealedUtCardContentHtml(state, targetId, {
+            comparePlayerId: st.comparePlayerId || '',
+            compareQuery: st.compareQuery || '',
+            quickJumpQuery: st.quickUtQuery || ''
+          }, session, { inArchive: true, openCareer: true })}
         </div>
+      `;
+    }
+
+    const explicitRevealed = Boolean(st.playerRevealed && st.playerId);
+    const autoMatchedId = (!explicitRevealed && activity.hasAnyActive) ? resolveAutoMatchedUtPlayerId(state, exp) : '';
+    if (explicitRevealed || autoMatchedId) {
+      const targetId = explicitRevealed ? String(st.playerId) : autoMatchedId;
+      return renderRevealedUtCardContentHtml(state, targetId, st, session, { inArchive: false, openCareer: false });
+    }
+
+    const isAdmin = Boolean(window.SMPL_DB ? window.SMPL_DB.isStrictAdminSession(session) : (session && session.isAdminAuthenticated && session.linkMode !== 'PUBLIC'));
+    const myAdminPlayer = isAdmin && window.SMPL_DB && typeof window.SMPL_DB.findPlayerForAdmin === 'function'
+      ? window.SMPL_DB.findPlayerForAdmin(session.adminId, state)
+      : null;
+    const ownId = (session && session.activePlayerId && (state.players || []).some((pl) => pl.id === session.activePlayerId))
+      ? session.activePlayerId
+      : (myAdminPlayer && myAdminPlayer.id ? myAdminPlayer.id : '');
+
+    if (ownId) {
+      return renderRevealedUtCardContentHtml(state, ownId, st, session, { inArchive: false, openCareer: false });
+    }
+
+    const catalog = (window.SMPL_ENGINE && typeof window.SMPL_ENGINE.getUnifiedUtPlayersCatalog === 'function')
+      ? window.SMPL_ENGINE.getUnifiedUtPlayersCatalog(state)
+      : [];
+    const exampleTargets = ['Michał Wu', 'Szymon Komenda', 'Łukasz Chmielowski'];
+    const samplePills = exampleTargets
+      .map((nameTarget) => {
+        const foldedTarget = foldUtTerm(nameTarget);
+        return catalog.find((c) => c && (c.fullNameFolded === foldedTarget || foldUtTerm(c.name) === foldedTarget)) || null;
+      })
+      .filter(Boolean);
+    const fallbackPills = samplePills.length > 0 ? samplePills : catalog.slice(0, 3);
+
+    return `
+      <div class="glass-panel rounded-2xl p-6 sm:p-8 text-center border border-emerald-400/25 bg-slate-950/60">
+        <div class="text-3xl mb-2">🛡️ 🎴</div>
+        <h3 class="font-display font-black text-base sm:text-lg text-white uppercase">
+          Widok Minimalistyczny — Karta UT ukryta do czasu wyszukania
+        </h3>
+        <p class="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto mt-1.5 leading-relaxed">
+          Domyślnie nie ładujemy ciężkich statystyk i pełnych profili obcych graczy. Wpisz <strong>imię</strong> lub <strong>nazwisko</strong> w wyszukiwarce powyżej (albo wybierz filtr sezonu/ligi), aby odsłonić Kartę UT 3D, trofea i karierę S1–S55.
+        </p>
+        ${
+          fallbackPills.length > 0
+            ? `<div class="flex flex-wrap items-center justify-center gap-2 mt-4">
+                 <span class="text-[11px] font-display uppercase tracking-wider text-slate-400 font-bold">Przykładowe karty:</span>
+                 ${fallbackPills.map((c) => {
+                   const jsId = escapeHtml(c.id).replace(/'/g, "\\'");
+                   return `<button type="button" onclick="SMPL_APP.selectUtExplorerPlayer('${jsId}', false)" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-xs font-display font-bold transition">${escapeHtml(c.name)} (${c.ovr} OVR)</button>`;
+                 }).join('')}
+               </div>`
+            : ''
+        }
+      </div>
+    `;
+  }
+
+  function renderPlayerProfileUTView(state, profileState, session) {
+    const st = profileState || {};
+    const exp = st.explorer || {};
+    const activity = getUtSearchActivity(exp);
+    const ownPoolBannerHtml = renderOwnPoolBannerHtml(state, session);
+    const autoId = (!st.playerRevealed && activity.hasAnyActive) ? resolveAutoMatchedUtPlayerId(state, exp) : '';
+    const highlightedId = (st.playerRevealed && st.playerId) ? st.playerId : (autoId || '');
+
+    return `
+      ${ownPoolBannerHtml}
+      ${renderUtCardsExplorerSectionHtml(state, exp, highlightedId, false)}
+      <div id="smpl-ut-revealed-profile-mount">
+        ${renderUtRevealedMountHtml(state, st, session, false)}
       </div>
     `;
   }
@@ -3932,8 +4359,47 @@ window.SMPL_VIEWS = (function () {
       </div>
 
       ${
+        mode !== 'UT_SEARCH'
+          ? `
+            <search aria-label="Szybkie przejście do Karty UT gracza z Archiwum" class="mb-4">
+              <form action="#archive" method="GET" onsubmit="return SMPL_APP.handleArchiveQuickUtSubmit(event)" class="glass-panel rounded-2xl p-3.5 sm:p-4 border border-amber-400/35 flex flex-col md:flex-row md:items-end justify-between gap-3">
+                <div class="flex-1 min-w-0">
+                  <label for="smpl-archive-quick-ut-q" class="block text-[10px] font-display font-black uppercase text-amber-300 mb-1">
+                    🎴 Szybka Wyszukiwarka Kart UT (wpisz imię lub nazwisko z tabeli obok):
+                  </label>
+                  <input
+                    type="search"
+                    id="smpl-archive-quick-ut-q"
+                    name="archQuickUt"
+                    value="${escapeHtml((archiveState && archiveState.quickUtQuery) || '')}"
+                    placeholder="Wpisz imię lub nazwisko (np. Michał Wu, Paziak)..."
+                    autocomplete="off"
+                    autocorrect="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    oninput="SMPL_APP.handleArchiveQuickUtInput(this.value)"
+                    class="smpl-ut-search-input !min-h-[44px]"
+                  />
+                </div>
+                <div class="flex items-center gap-2 flex-shrink-0">
+                  <button type="submit" class="btn-league px-3.5 py-2.5 rounded-xl font-display font-black text-xs uppercase min-h-[44px]">🎴 Pokaż Kartę UT</button>
+                  <button type="button" onclick="SMPL_APP.setArchiveMode('UT_SEARCH')" class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/15 text-amber-200 font-display font-bold text-xs uppercase min-h-[44px]">🔍 Wszystkie wyszukiwarki</button>
+                </div>
+              </form>
+              <div id="smpl-archive-quick-ut-results" class="flex flex-wrap gap-1.5 mt-2">${renderUtQuickJumpSuggestionsHtml(state, (archiveState && archiveState.quickUtQuery) || '')}</div>
+            </search>
+          `
+          : ''
+      }
+
+      ${
         mode === 'UT_SEARCH'
-          ? renderUtCardsExplorerSectionHtml(state, archiveState && archiveState.utExplorer, '', true)
+          ? `
+            ${renderUtCardsExplorerSectionHtml(state, archiveState && archiveState.utExplorer, (archiveState && archiveState.revealedUtPlayerId) || '', true)}
+            <div id="smpl-ut-revealed-profile-mount" class="mt-5">
+              ${renderUtRevealedMountHtml(state, archiveState, session, true)}
+            </div>
+          `
           : mode === 'ALL_TIME'
           ? renderArchivePointsRankingCard({
               title: `👑 Oficjalny Ranking Wszech Czasów Ekstraklasy (${filteredAllTime.length} Legend L1)`,
@@ -6673,6 +7139,10 @@ window.SMPL_VIEWS = (function () {
     renderScheduleView,
     renderH2HView,
     renderPlayerProfileUTView,
+    renderUtRevealedMountHtml,
+    renderUtQuickJumpSuggestionsHtml,
+    renderUtCompareSearchResultsHtml,
+    getUtSearchActivity,
     filterAndSortUtCatalog,
     renderUtCardsExplorerResultsHtml,
     renderGoldenBallView,

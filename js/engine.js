@@ -1503,9 +1503,38 @@ window.SMPL_ENGINE = (function () {
       const at = ut.allTime || {};
       const cd = ut.careerDossier || {};
       const bs = cd.bestSeason;
+      const nameParts = String(p.name || '').trim().split(/\s+/).filter(Boolean);
+      const firstNameRaw = nameParts[0] || '';
+      const lastNameRaw = nameParts.length > 1 ? nameParts.slice(1).join(' ') : '';
+      const seasonNumsMap = {};
+      const curSeasonNum = Number(s.season || 56);
+      if (p.active !== false && p.leagueId && p.leagueId !== 'POOL') {
+        seasonNumsMap[curSeasonNum] = true;
+      }
+      (cd.seasonRecords || []).forEach(function (rc) {
+        if (rc && rc.seasonNumber) seasonNumsMap[Number(rc.seasonNumber)] = true;
+      });
+      const seasonsPlayedArr = Object.keys(seasonNumsMap).map(function (n) { return Number(n); }).sort(function (a, b) { return b - a; });
+      const leaguesMap = {};
+      if (p.leagueId && /^L\d+$/i.test(String(p.leagueId))) leaguesMap[String(p.leagueId).toUpperCase()] = true;
+      if (p.leagueId === 'POOL') leaguesMap.POOL = true;
+      (cd.divisionsBreakdown || []).forEach(function (dv) {
+        if (dv && dv.leagueId) leaguesMap[String(dv.leagueId).toUpperCase()] = true;
+      });
+      const leaguesPlayedArr = Object.keys(leaguesMap);
+
       items.push({
         id: p.id,
         name: p.name,
+        firstName: firstNameRaw,
+        lastName: lastNameRaw,
+        firstNameFolded: foldArchiveSearchText(firstNameRaw),
+        lastNameFolded: foldArchiveSearchText(lastNameRaw),
+        fullNameFolded: fn,
+        nickFolded: foldArchiveSearchText(p.nick || ''),
+        clanFolded: foldArchiveSearchText([p.clanName || '', p.clanTag || ''].join(' ')),
+        seasonsPlayed: seasonsPlayedArr,
+        leaguesPlayed: leaguesPlayedArr,
         nick: p.nick || '',
         foldedSearch: foldArchiveSearchText([p.name, p.nick || '', p.historicalArchiveName || '', p.clanName || '', p.clanTag || ''].join(' ')),
         hasActiveAccount: true,
@@ -1548,9 +1577,33 @@ window.SMPL_ENGINE = (function () {
       if (!ut) return;
       const at = ut.allTime || {};
       const bs = doss.bestSeason;
+      const nameParts = String(doss.name || '').trim().split(/\s+/).filter(Boolean);
+      const firstNameRaw = nameParts[0] || '';
+      const lastNameRaw = nameParts.length > 1 ? nameParts.slice(1).join(' ') : '';
+      const seasonNumsMap = {};
+      (doss.seasonRecords || []).forEach(function (rc) {
+        if (rc && rc.seasonNumber) seasonNumsMap[Number(rc.seasonNumber)] = true;
+      });
+      const seasonsPlayedArr = Object.keys(seasonNumsMap).map(function (n) { return Number(n); }).sort(function (a, b) { return b - a; });
+      const leaguesMap = {};
+      (doss.divisionsBreakdown || []).forEach(function (dv) {
+        if (dv && dv.leagueId) leaguesMap[String(dv.leagueId).toUpperCase()] = true;
+      });
+      if (doss.peakLeagueId) leaguesMap[String(doss.peakLeagueId).toUpperCase()] = true;
+      const leaguesPlayedArr = Object.keys(leaguesMap);
+
       items.push({
         id: archId,
         name: doss.name,
+        firstName: firstNameRaw,
+        lastName: lastNameRaw,
+        firstNameFolded: foldArchiveSearchText(firstNameRaw),
+        lastNameFolded: foldArchiveSearchText(lastNameRaw),
+        fullNameFolded: doss.folded,
+        nickFolded: '',
+        clanFolded: '',
+        seasonsPlayed: seasonsPlayedArr,
+        leaguesPlayed: leaguesPlayedArr,
         nick: 'Archiwum ' + doss.eraSpanLabel,
         foldedSearch: doss.folded + ' archiwum ' + foldArchiveSearchText(doss.eraSpanLabel) + ' ' + foldArchiveSearchText(doss.peakLeagueId || ''),
         hasActiveAccount: false,
@@ -2762,6 +2815,7 @@ window.SMPL_ENGINE = (function () {
     calculatePlayerUTCard: calculatePlayerUTCard,
     sanitizeAndDedupeSeasonTrophies: sanitizeAndDedupeSeasonTrophies,
     foldArchiveSearchText: foldArchiveSearchText,
+    foldUtSearchText: foldArchiveSearchText,
     resolvePlayerOrArchiveEntity: resolvePlayerOrArchiveEntity,
     findArchiveDossierByName: findArchiveDossierByName,
     getUnifiedUtPlayersCatalog: getUnifiedUtPlayersCatalog,

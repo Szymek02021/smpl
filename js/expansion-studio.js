@@ -3151,6 +3151,21 @@ window.SMPL_STUDIO = (function () {
    */
   var BUILTIN_PLAYER_UPDATES = [
     {
+      id: 'BUILTIN_V2_23',
+      version: 'V2.23',
+      date: '2026-11-28',
+      category: 'ULEPSZENIE',
+      title: 'Studio Wyszukiwarek Kart UT (Imię, Nazwisko, Nick, Sezon, Liga, OVR) + Czystszy Układ!',
+      summary: 'Dodaliśmy dedykowany zestaw wyszukiwarek do Kart Ultimate Team i uprościliśmy ekran startowy — zanim nie wpiszesz imienia lub nazwiska, widzisz wyłącznie czysty, przejrzysty panel bez zalewu tabel i statystyk.',
+      highlights: [
+        'Szukaj dokładnie tym, co pamiętasz: osobne pola na „Imię i nazwisko (szybkie)”, „Samo Imię”, „Samo Nazwisko”, „@Nick lub Klan”, a także filtry po konkretnym Sezonie (S1–S56), Dywizji (L1–L9) oraz Randze OVR / Tytułach.',
+        'Gdy włączysz zakładkę Karta UT, nie przytłacza Cię ściana danych — dopiero wpisanie imienia lub nazwiska odsłania pełną Kartę UT 3D, gablotę trofeów oraz zwijaną Księgę Kariery S1–S55.',
+        'Dodaliśmy też szybkie wyszukiwarki po imieniu/nazwisku przy samej Karcie UT, w Pojedynku 1v1 oraz nad tabelami w zakładce Archiwum S1–S55.'
+      ],
+      author: 'Szymon Komenda & Zespół SMPL',
+      isBuiltin: true
+    },
+    {
       id: 'BUILTIN_V2_22',
       version: 'V2.22',
       date: '2026-11-27',

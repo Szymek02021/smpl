@@ -3658,6 +3658,185 @@ html[data-smpl-theme="dawn"] .smpl-career-table-region {
   cursor: pointer;
 }
 
+/* ==========================================================================
+   MULTI-SEARCH STUDIO KART UT + PROGRESYWNE ODSŁANIANIE (v80 / Update V2.23)
+   ========================================================================== */
+.smpl-ut-multisearch-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.7rem;
+}
+
+@media (min-width: 640px) {
+  .smpl-ut-multisearch-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .smpl-ut-multisearch-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.smpl-ut-idle-prompt {
+  margin-block-start: 0.85rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 0.95rem;
+  background: rgba(2, 6, 23, 0.78);
+  border: 1px dashed rgba(250, 204, 21, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+@media (min-width: 640px) {
+  .smpl-ut-idle-prompt {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.smpl-ut-slim-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+}
+
+@media (min-width: 560px) {
+  .smpl-ut-slim-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .smpl-ut-slim-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.smpl-ut-slim-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.48rem 0.72rem;
+  border-radius: 0.85rem;
+  background: rgba(9, 16, 32, 0.9);
+  border: 1px solid rgba(250, 204, 21, 0.28);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.smpl-ut-slim-chip:hover,
+.smpl-ut-slim-chip.is-selected {
+  background: rgba(30, 41, 59, 0.95);
+  border-color: #34d399;
+}
+
+.smpl-ut-slim-chip:focus-visible {
+  outline: 2.5px solid #34d399;
+  outline-offset: 2px;
+}
+
+.smpl-ut-slim-ovr {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  padding: 0.14rem 0.35rem;
+  border-radius: 0.5rem;
+  background: rgba(250, 204, 21, 0.18);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 0.75rem;
+  color: #fde047;
+  flex-shrink: 0;
+}
+
+/* Natywny akordeon <details class="smpl-ut-disclosure"> zgodny z guidance accordion */
+.smpl-ut-disclosure {
+  border-radius: 1.2rem;
+  background: rgba(9, 15, 32, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+  overflow: hidden;
+}
+
+.smpl-ut-disclosure > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.65ch;
+  padding: 0.9rem 1.1rem;
+  cursor: pointer;
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #fde68a;
+  background: rgba(15, 23, 42, 0.72);
+  user-select: none;
+  transition: background-color 0.16s ease;
+}
+
+.smpl-ut-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.smpl-ut-disclosure > summary::before {
+  content: "";
+  inline-size: 0.6rem;
+  block-size: 0.6rem;
+  flex-shrink: 0;
+  border-inline-end: 2.2px solid currentColor;
+  border-block-end: 2.2px solid currentColor;
+  transform: rotate(-45deg);
+  margin-inline-end: 0.25rem;
+}
+
+.smpl-ut-disclosure[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .smpl-ut-disclosure > summary::before {
+    transition: transform 0.2s ease;
+  }
+}
+
+.smpl-ut-disclosure > summary:hover {
+  background: rgba(30, 41, 59, 0.9);
+}
+
+.smpl-ut-disclosure > summary:focus-visible {
+  outline: 2.5px solid #34d399;
+  outline-offset: -2px;
+}
+
+.smpl-ut-disclosure-body {
+  padding: 1rem 1.1rem 1.15rem;
+  border-block-start: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+html.light .smpl-ut-disclosure,
+html[data-smpl-theme="light"] .smpl-ut-disclosure,
+html[data-smpl-theme="dawn"] .smpl-ut-disclosure,
+html.light .smpl-ut-idle-prompt,
+html[data-smpl-theme="light"] .smpl-ut-idle-prompt,
+html[data-smpl-theme="dawn"] .smpl-ut-idle-prompt,
+html.light .smpl-ut-slim-chip,
+html[data-smpl-theme="light"] .smpl-ut-slim-chip,
+html[data-smpl-theme="dawn"] .smpl-ut-slim-chip {
+  color: #f8fafc !important;
+}
+
 
 
 

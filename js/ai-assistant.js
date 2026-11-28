@@ -291,10 +291,10 @@ window.SMPL_AI = (function () {
     {
       id: 'KB_ARCHIVE_UT_EXPLORER',
       category: 'Karty UT & Archiwum',
-      title: 'Jak wyszukać Kartę UT i historię kariery dowolnego gracza z Archiwum S1–S55 (nawet bez konta)?',
-      keywords: ['karta', 'ut', 'wyszukiwarka', 'archiwum', 'historia', 'kariera', 'ovr', 'legenda', 'szukaj', 'dawniej', 'konto'],
-      learnedPhrases: ['jak zobaczyc karte ut gracza bez konta', 'gdzie sprawdzic kariere zawodnika z archiwum', 'wyszukiwarka kart ut', 'jak gral zawodnik w starych sezonach'],
-      answer: 'Wejdź w zakładkę **„🎴 Karta UT”** albo **„🏛️ Archiwum S1–S55 → 🎴 Wyszukiwarka Kart UT”**! Wpisz imię lub nazwisko dowolnego spośród **377 zawodników z historii ligi (Sezony 1–55)** — nawet jeśli gracz nie ma założonego konta w obecnym sezonie, od razu zobaczysz jego **Kartę Ultimate Team 3D (OVR, 6 atrybutów, rangi)**, gablotę medali, życiowy sezon, rozkład występów w ligach L1–L9, porównanie 1v1 z innym graczem oraz pobierzesz jego kartę jako **PNG**!'
+      title: 'Jak wyszukać Kartę UT po imieniu, nazwisku, nicku, sezonie lub lidze (nawet bez konta)?',
+      keywords: ['karta', 'ut', 'wyszukiwarka', 'archiwum', 'historia', 'kariera', 'ovr', 'legenda', 'szukaj', 'dawniej', 'konto', 'imie', 'nazwisko', 'sezon', 'liga'],
+      learnedPhrases: ['jak zobaczyc karte ut gracza bez konta', 'gdzie sprawdzic kariere zawodnika z archiwum', 'wyszukiwarka kart ut', 'jak gral zawodnik w starych sezonach', 'szukaj po imieniu albo nazwisku'],
+      answer: 'Wejdź w zakładkę **„🎴 Karta UT”** albo **„🏛️ Archiwum S1–S55 → 🎴 Wyszukiwarka Kart UT”**! Masz tam **7 wyszukiwarek**: po samym imieniu, po samym nazwisku, szybkim haśle, @nicku/klanie, sezonie (S1–S56), dywizji (L1–L9) i randze OVR. Ekran startowy jest celowo minimalistyczny — wpisz imię lub nazwisko dowolnego spośród **377 zawodników**, a od razu odsłoni się jego **Karta UT 3D**, trofea, **Księga Kariery S1–S55** i **Pojedynek 1v1**!'
     },
     {
       id: 'KB_SECURITY_SHIELD',
