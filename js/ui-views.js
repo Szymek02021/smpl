@@ -1958,14 +1958,14 @@ window.SMPL_VIEWS = (function () {
     if (!act.hasNameSearch && !act.hasFilterOnly && !gridExpanded) {
       return `
         <div class="smpl-ut-idle-prompt">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="text-lg flex-shrink-0" aria-hidden="true">🔎</span>
-            <p class="text-xs text-slate-300 m-0 leading-relaxed">
-              Wpisz <strong>imię</strong> lub <strong>nazwisko</strong> w jednej z wyszukiwarek powyżej — szczegółowe dane i Karta UT pojawią się dopiero po wpisaniu szukanego zawodnika (baza: <strong>${catalog.length}</strong> graczy).
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="text-sm flex-shrink-0" aria-hidden="true">🔎</span>
+            <p class="text-[11px] sm:text-xs text-slate-300 m-0 leading-snug truncate">
+              Baza: <strong>${catalog.length}</strong> graczy <span class="hidden sm:inline">— wpisz imię lub nazwisko powyżej</span>
             </p>
           </div>
-          <button type="button" onclick="SMPL_APP.toggleUtExplorerGrid(true)" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/15 text-amber-200 font-display font-bold uppercase text-[11px] whitespace-nowrap flex-shrink-0">
-            📚 Lista nazwisk (${catalog.length})
+          <button type="button" onclick="SMPL_APP.toggleUtExplorerGrid(true)" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-white/15 text-amber-200 font-display font-bold uppercase text-[10px] sm:text-[11px] whitespace-nowrap flex-shrink-0">
+            📚 Lista (${catalog.length})
           </button>
         </div>
       `;
@@ -2116,13 +2116,24 @@ window.SMPL_VIEWS = (function () {
         filter: 'ALL',
         sort: 'OVR',
         limit: inArchiveTab ? 16 : 12,
-        gridExpanded: false
+        gridExpanded: false,
+        panelOpen: false,
+        advOpen: false
       },
       explorerState || {}
     );
 
     const act = getUtSearchActivity(exp);
     const filteredCount = filterAndSortUtCatalog(catalog, exp).length;
+    const isPanelOpen = Boolean(exp.panelOpen);
+    const hasAdvActive = Boolean(
+      String(exp.nickOrClan || '').trim() ||
+      (exp.season && String(exp.season) !== 'ALL') ||
+      (exp.league && String(exp.league) !== 'ALL') ||
+      (exp.ovrTier && String(exp.ovrTier) !== 'ALL') ||
+      (exp.filter && String(exp.filter) !== 'ALL') ||
+      (exp.sort && String(exp.sort) !== 'OVR')
+    );
     const maxSeason = Number(state.season || 56);
     const seasonOptions = ['<option value="ALL"' + (exp.season === 'ALL' ? ' selected' : '') + '>Wszystkie sezony (S1–S' + maxSeason + ')</option>'];
     for (let sn = maxSeason; sn >= 1; sn--) {
@@ -2152,168 +2163,178 @@ window.SMPL_VIEWS = (function () {
     ];
 
     return `
-      <section class="smpl-ut-explorer-shell" aria-labelledby="smpl-ut-explorer-heading">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-          <div>
-            <h2 id="smpl-ut-explorer-heading" class="font-display font-black text-lg sm:text-xl text-white uppercase leading-tight">
-              🔍 Studio Wyszukiwarek Kart Ultimate Team (S1–S${maxSeason})
-            </h2>
-            <p class="text-xs text-slate-300 mt-0.5">
-              Szukaj po <strong>imieniu</strong>, <strong>nazwisku</strong>, <strong>nicku/klanie</strong>, <strong>sezonie</strong>, <strong>dywizji</strong> lub <strong>randze OVR</strong> — pełne dane odsłaniają się po wpisaniu gracza.
+      <details id="smpl-ut-explorer-details" class="smpl-ut-disclosure smpl-ut-explorer-drawer" ${isPanelOpen ? 'open' : ''} ontoggle="SMPL_APP.handleUtExplorerPanelToggle(this.open)">
+        <summary class="smpl-ut-explorer-summary">
+          <span class="min-w-0 truncate">🔍 Wyszukiwarka Kart UT (S1–S${maxSeason})</span>
+          <span class="smpl-ut-summary-meta">
+            <span id="smpl-ut-explorer-status" role="status" aria-live="polite" class="smpl-ut-status-pill">${act.hasAnyActive ? ('🎯 ' + filteredCount + '/' + catalog.length) : ('📚 ' + catalog.length + ' kart')}</span>
+            <span class="smpl-ut-summary-toggle-txt">Rozwiń / Zwiń</span>
+          </span>
+        </summary>
+        <div class="smpl-ut-disclosure-body smpl-ut-explorer-body">
+          <div class="flex items-center justify-end sm:justify-between gap-2 mb-1.5">
+            <p class="hidden sm:block text-xs text-slate-300 m-0 min-w-0">
+              Wpisz <strong>imię</strong> lub <strong>nazwisko</strong> — pełna karta UT i tabele pojawią się u góry.
             </p>
+            <button type="button" id="smpl-ut-collapse-top-btn" onclick="SMPL_APP.setUtExplorerPanelOpen(false)" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-white/15 text-[10px] sm:text-[11px] font-display font-bold uppercase text-amber-200 flex-shrink-0">
+              ▲ Zwiń wyszukiwarkę
+            </button>
           </div>
-          <div id="smpl-ut-explorer-status" role="status" aria-live="polite" class="px-3 py-1.5 rounded-xl bg-slate-950/90 border border-emerald-400/40 text-xs font-bold text-emerald-300 self-start sm:self-center whitespace-nowrap">
-            ${act.hasAnyActive ? `🎯 Wyniki: ${filteredCount} / ${catalog.length}` : `📚 Baza: ${catalog.length} kart UT`}
-          </div>
-        </div>
 
-        <search aria-label="Wyszukiwarki kart Ultimate Team po imieniu, nazwisku, nicku, sezonie i lidze">
-          <form id="smpl-ut-explorer-form" action="#profile" method="GET" onsubmit="return SMPL_APP.handleUtExplorerSubmit(event)" class="space-y-3 mt-3.5">
-            <div class="smpl-ut-multisearch-grid">
-              <div class="smpl-ut-field-group">
-                <label for="smpl-ut-explorer-q" class="smpl-ut-field-label">🔍 Imię i nazwisko (szybkie):</label>
-                <input
-                  type="search"
-                  id="smpl-ut-explorer-q"
-                  name="q"
-                  value="${escapeHtml(exp.query || '')}"
-                  placeholder="np. Michał Wu, S42..."
-                  autocomplete="off"
-                  autocorrect="off"
-                  autocapitalize="none"
-                  spellcheck="false"
-                  enterkeyhint="search"
-                  oninput="SMPL_APP.handleUtExplorerField('query', this.value)"
-                  onkeydown="SMPL_APP.handleUtExplorerKeydown(event)"
-                  class="smpl-ut-search-input"
-                />
+          <search aria-label="Wyszukiwarki kart Ultimate Team po imieniu, nazwisku, nicku, sezonie i lidze">
+            <form id="smpl-ut-explorer-form" action="#profile" method="GET" onsubmit="return SMPL_APP.handleUtExplorerSubmit(event)" class="space-y-2.5">
+              <div class="smpl-ut-primary-grid">
+                <div class="smpl-ut-field-group">
+                  <label for="smpl-ut-explorer-q" class="smpl-ut-field-label">🔍 Imię i nazwisko:</label>
+                  <input
+                    type="search"
+                    id="smpl-ut-explorer-q"
+                    name="q"
+                    value="${escapeHtml(exp.query || '')}"
+                    placeholder="np. Michał Wu, S42..."
+                    autocomplete="off"
+                    autocorrect="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    enterkeyhint="search"
+                    oninput="SMPL_APP.handleUtExplorerField('query', this.value)"
+                    onkeydown="SMPL_APP.handleUtExplorerKeydown(event)"
+                    class="smpl-ut-search-input"
+                  />
+                </div>
+
+                <div class="smpl-ut-field-group">
+                  <label for="smpl-ut-explorer-fname" class="smpl-ut-field-label">👤 Imię:</label>
+                  <input
+                    type="search"
+                    id="smpl-ut-explorer-fname"
+                    name="firstName"
+                    value="${escapeHtml(exp.firstName || '')}"
+                    placeholder="np. Michał"
+                    autocomplete="off"
+                    autocorrect="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    enterkeyhint="search"
+                    oninput="SMPL_APP.handleUtExplorerField('firstName', this.value)"
+                    onkeydown="SMPL_APP.handleUtExplorerKeydown(event)"
+                    class="smpl-ut-search-input"
+                  />
+                </div>
+
+                <div class="smpl-ut-field-group">
+                  <label for="smpl-ut-explorer-lname" class="smpl-ut-field-label">🏷️ Nazwisko:</label>
+                  <input
+                    type="search"
+                    id="smpl-ut-explorer-lname"
+                    name="lastName"
+                    value="${escapeHtml(exp.lastName || '')}"
+                    placeholder="np. Wu"
+                    autocomplete="off"
+                    autocorrect="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    enterkeyhint="search"
+                    oninput="SMPL_APP.handleUtExplorerField('lastName', this.value)"
+                    onkeydown="SMPL_APP.handleUtExplorerKeydown(event)"
+                    class="smpl-ut-search-input"
+                  />
+                </div>
               </div>
 
-              <div class="smpl-ut-field-group">
-                <label for="smpl-ut-explorer-fname" class="smpl-ut-field-label">👤 Samo Imię:</label>
-                <input
-                  type="search"
-                  id="smpl-ut-explorer-fname"
-                  name="firstName"
-                  value="${escapeHtml(exp.firstName || '')}"
-                  placeholder="np. Michał, Kamil..."
-                  autocomplete="off"
-                  autocorrect="off"
-                  autocapitalize="none"
-                  spellcheck="false"
-                  enterkeyhint="search"
-                  oninput="SMPL_APP.handleUtExplorerField('firstName', this.value)"
-                  onkeydown="SMPL_APP.handleUtExplorerKeydown(event)"
-                  class="smpl-ut-search-input"
-                />
-              </div>
+              <details id="smpl-ut-adv-filters-details" class="smpl-ut-adv-subdrawer" ${(hasAdvActive || exp.advOpen) ? 'open' : ''} ontoggle="SMPL_APP.handleUtExplorerAdvToggle(this.open)">
+                <summary><span>⚙️ Więcej filtrów: @Nick, Sezon, Liga, OVR, Kategorie</span></summary>
+                <div class="smpl-ut-adv-body space-y-2.5">
+                  <div class="smpl-ut-adv-grid">
+                    <div class="smpl-ut-field-group">
+                      <label for="smpl-ut-explorer-nick" class="smpl-ut-field-label">🎮 @Nick / Klan:</label>
+                      <input
+                        type="search"
+                        id="smpl-ut-explorer-nick"
+                        name="nickOrClan"
+                        value="${escapeHtml(exp.nickOrClan || '')}"
+                        placeholder="np. @nick..."
+                        autocomplete="off"
+                        autocorrect="off"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        enterkeyhint="search"
+                        oninput="SMPL_APP.handleUtExplorerField('nickOrClan', this.value)"
+                        onkeydown="SMPL_APP.handleUtExplorerKeydown(event)"
+                        class="smpl-ut-search-input"
+                      />
+                    </div>
 
-              <div class="smpl-ut-field-group">
-                <label for="smpl-ut-explorer-lname" class="smpl-ut-field-label">🏷️ Samo Nazwisko:</label>
-                <input
-                  type="search"
-                  id="smpl-ut-explorer-lname"
-                  name="lastName"
-                  value="${escapeHtml(exp.lastName || '')}"
-                  placeholder="np. Chmielowski, Wu..."
-                  autocomplete="off"
-                  autocorrect="off"
-                  autocapitalize="none"
-                  spellcheck="false"
-                  enterkeyhint="search"
-                  oninput="SMPL_APP.handleUtExplorerField('lastName', this.value)"
-                  onkeydown="SMPL_APP.handleUtExplorerKeydown(event)"
-                  class="smpl-ut-search-input"
-                />
-              </div>
+                    <div class="smpl-ut-field-group">
+                      <label for="smpl-ut-explorer-season" class="smpl-ut-field-label">📅 Sezon:</label>
+                      <select id="smpl-ut-explorer-season" name="season" onchange="SMPL_APP.handleUtExplorerField('season', this.value)" class="smpl-ut-sort-select">
+                        ${seasonOptions.join('')}
+                      </select>
+                    </div>
 
-              <div class="smpl-ut-field-group">
-                <label for="smpl-ut-explorer-nick" class="smpl-ut-field-label">🎮 @Nick lub Klan:</label>
-                <input
-                  type="search"
-                  id="smpl-ut-explorer-nick"
-                  name="nickOrClan"
-                  value="${escapeHtml(exp.nickOrClan || '')}"
-                  placeholder="np. @nick lub tag klanu..."
-                  autocomplete="off"
-                  autocorrect="off"
-                  autocapitalize="none"
-                  spellcheck="false"
-                  enterkeyhint="search"
-                  oninput="SMPL_APP.handleUtExplorerField('nickOrClan', this.value)"
-                  onkeydown="SMPL_APP.handleUtExplorerKeydown(event)"
-                  class="smpl-ut-search-input"
-                />
-              </div>
-            </div>
+                    <div class="smpl-ut-field-group">
+                      <label for="smpl-ut-explorer-league" class="smpl-ut-field-label">🏟️ Liga:</label>
+                      <select id="smpl-ut-explorer-league" name="league" onchange="SMPL_APP.handleUtExplorerField('league', this.value)" class="smpl-ut-sort-select">
+                        ${leagueOpts.map((lo) => `<option value="${lo.id}" ${String(exp.league || 'ALL') === lo.id ? 'selected' : ''}>${lo.label}</option>`).join('')}
+                      </select>
+                    </div>
 
-            <div class="smpl-ut-multisearch-grid">
-              <div class="smpl-ut-field-group">
-                <label for="smpl-ut-explorer-season" class="smpl-ut-field-label">📅 Sezon (S1–S${maxSeason}):</label>
-                <select id="smpl-ut-explorer-season" name="season" onchange="SMPL_APP.handleUtExplorerField('season', this.value)" class="smpl-ut-sort-select">
-                  ${seasonOptions.join('')}
-                </select>
-              </div>
+                    <div class="smpl-ut-field-group">
+                      <label for="smpl-ut-explorer-ovr" class="smpl-ut-field-label">⭐ OVR / Tytuły:</label>
+                      <select id="smpl-ut-explorer-ovr" name="ovrTier" onchange="SMPL_APP.handleUtExplorerField('ovrTier', this.value)" class="smpl-ut-sort-select">
+                        <option value="ALL" ${(exp.ovrTier || 'ALL') === 'ALL' ? 'selected' : ''}>Wszystkie rangi OVR</option>
+                        <option value="OVR_90" ${exp.ovrTier === 'OVR_90' ? 'selected' : ''}>👑 90+ OVR (Ikony)</option>
+                        <option value="OVR_85" ${exp.ovrTier === 'OVR_85' ? 'selected' : ''}>⚡ 85–89 OVR (Elita)</option>
+                        <option value="OVR_80" ${exp.ovrTier === 'OVR_80' ? 'selected' : ''}>🏅 80–84 OVR (Pro)</option>
+                        <option value="OVR_75" ${exp.ovrTier === 'OVR_75' ? 'selected' : ''}>🛡️ 75–79 OVR (Klasyk)</option>
+                        <option value="CHAMPIONS" ${exp.ovrTier === 'CHAMPIONS' ? 'selected' : ''}>🏆 Tylko Mistrzowie (≥1 Złoto)</option>
+                        <option value="MEDALISTS" ${exp.ovrTier === 'MEDALISTS' ? 'selected' : ''}>🥇 Tylko Medaliści (Podium)</option>
+                        <option value="VETERANS_20" ${exp.ovrTier === 'VETERANS_20' ? 'selected' : ''}>🏛️ Weterani (20+ sezonów)</option>
+                      </select>
+                    </div>
 
-              <div class="smpl-ut-field-group">
-                <label for="smpl-ut-explorer-league" class="smpl-ut-field-label">🏟️ Dywizja / Liga:</label>
-                <select id="smpl-ut-explorer-league" name="league" onchange="SMPL_APP.handleUtExplorerField('league', this.value)" class="smpl-ut-sort-select">
-                  ${leagueOpts.map((lo) => `<option value="${lo.id}" ${String(exp.league || 'ALL') === lo.id ? 'selected' : ''}>${lo.label}</option>`).join('')}
-                </select>
-              </div>
+                    <div class="smpl-ut-field-group">
+                      <label for="smpl-ut-explorer-sort" class="smpl-ut-field-label">↕️ Sortowanie:</label>
+                      <select id="smpl-ut-explorer-sort" name="sort" onchange="SMPL_APP.handleUtExplorerField('sort', this.value)" class="smpl-ut-sort-select">
+                        <option value="OVR" ${exp.sort === 'OVR' ? 'selected' : ''}>⭐ Ocena OVR (Najwyższa)</option>
+                        <option value="TOTAL_PTS" ${exp.sort === 'TOTAL_PTS' ? 'selected' : ''}>🏆 Punkty Kariery (Total)</option>
+                        <option value="GOLD" ${exp.sort === 'GOLD' ? 'selected' : ''}>👑 Złote Medale &amp; Podium</option>
+                        <option value="SEASONS" ${exp.sort === 'SEASONS' ? 'selected' : ''}>📚 Liczba Sezonów</option>
+                        <option value="MATCHES" ${exp.sort === 'MATCHES' ? 'selected' : ''}>⚽ Rozegrane Mecze</option>
+                        <option value="NAME" ${exp.sort === 'NAME' ? 'selected' : ''}>🔤 Alfabetycznie (A–Z)</option>
+                      </select>
+                    </div>
+                  </div>
 
-              <div class="smpl-ut-field-group">
-                <label for="smpl-ut-explorer-ovr" class="smpl-ut-field-label">⭐ Ranga OVR / Tytuły:</label>
-                <select id="smpl-ut-explorer-ovr" name="ovrTier" onchange="SMPL_APP.handleUtExplorerField('ovrTier', this.value)" class="smpl-ut-sort-select">
-                  <option value="ALL" ${(exp.ovrTier || 'ALL') === 'ALL' ? 'selected' : ''}>Wszystkie rangi OVR</option>
-                  <option value="OVR_90" ${exp.ovrTier === 'OVR_90' ? 'selected' : ''}>👑 90+ OVR (Ikony)</option>
-                  <option value="OVR_85" ${exp.ovrTier === 'OVR_85' ? 'selected' : ''}>⚡ 85–89 OVR (Elita)</option>
-                  <option value="OVR_80" ${exp.ovrTier === 'OVR_80' ? 'selected' : ''}>🏅 80–84 OVR (Pro)</option>
-                  <option value="OVR_75" ${exp.ovrTier === 'OVR_75' ? 'selected' : ''}>🛡️ 75–79 OVR (Klasyk)</option>
-                  <option value="CHAMPIONS" ${exp.ovrTier === 'CHAMPIONS' ? 'selected' : ''}>🏆 Tylko Mistrzowie (≥1 Złoto)</option>
-                  <option value="MEDALISTS" ${exp.ovrTier === 'MEDALISTS' ? 'selected' : ''}>🥇 Tylko Medaliści (Podium)</option>
-                  <option value="VETERANS_20" ${exp.ovrTier === 'VETERANS_20' ? 'selected' : ''}>🏛️ Weterani (20+ sezonów)</option>
-                </select>
-              </div>
+                  <div class="smpl-ut-filter-bar !mt-0" role="group" aria-label="Szybkie filtry kategorii zawodników">
+                    ${filters.map((f) => `
+                      <button type="button" aria-pressed="${exp.filter === f.id ? 'true' : 'false'}" onclick="SMPL_APP.setUtExplorerFilter('${f.id}')" class="smpl-ut-filter-pill ${exp.filter === f.id ? 'is-active' : ''}">
+                        <span>${f.label}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              </details>
 
-              <div class="smpl-ut-field-group">
-                <label for="smpl-ut-explorer-sort" class="smpl-ut-field-label">↕️ Sortowanie kart:</label>
-                <select id="smpl-ut-explorer-sort" name="sort" onchange="SMPL_APP.handleUtExplorerField('sort', this.value)" class="smpl-ut-sort-select">
-                  <option value="OVR" ${exp.sort === 'OVR' ? 'selected' : ''}>⭐ Ocena OVR (Najwyższa)</option>
-                  <option value="TOTAL_PTS" ${exp.sort === 'TOTAL_PTS' ? 'selected' : ''}>🏆 Punkty Kariery (Total)</option>
-                  <option value="GOLD" ${exp.sort === 'GOLD' ? 'selected' : ''}>👑 Złote Medale &amp; Podium</option>
-                  <option value="SEASONS" ${exp.sort === 'SEASONS' ? 'selected' : ''}>📚 Liczba Sezonów</option>
-                  <option value="MATCHES" ${exp.sort === 'MATCHES' ? 'selected' : ''}>⚽ Rozegrane Mecze</option>
-                  <option value="NAME" ${exp.sort === 'NAME' ? 'selected' : ''}>🔤 Alfabetycznie (A–Z)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-              <div class="smpl-ut-filter-bar !mt-0" role="group" aria-label="Szybkie filtry kategorii zawodników">
-                ${filters.map((f) => `
-                  <button type="button" aria-pressed="${exp.filter === f.id ? 'true' : 'false'}" onclick="SMPL_APP.setUtExplorerFilter('${f.id}')" class="smpl-ut-filter-pill ${exp.filter === f.id ? 'is-active' : ''}">
-                    <span>${f.label}</span>
-                  </button>
-                `).join('')}
-              </div>
-
-              <div class="flex items-center gap-2">
-                <button type="submit" class="btn-league px-4 py-2.5 rounded-xl font-display font-black text-xs uppercase whitespace-nowrap min-h-[44px]">
+              <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                <button type="submit" class="btn-league px-3.5 py-2 rounded-xl font-display font-black text-xs uppercase whitespace-nowrap min-h-[40px]">
                   🎴 Otwórz #1
                 </button>
-                <button type="button" id="smpl-ut-reset-btn" onclick="SMPL_APP.resetUtExplorerFilters()" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/15 text-slate-200 font-display font-bold text-xs uppercase min-h-[44px] ${(act.hasAnyActive || exp.gridExpanded) ? '' : 'hidden'}">
+                <button type="button" id="smpl-ut-reset-btn" onclick="SMPL_APP.resetUtExplorerFilters()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/15 text-slate-200 font-display font-bold text-xs uppercase min-h-[40px] ${(act.hasAnyActive || exp.gridExpanded) ? '' : 'hidden'}">
                   ✕ Wyczyść
                 </button>
+                <button type="button" id="smpl-ut-collapse-bottom-btn" onclick="SMPL_APP.setUtExplorerPanelOpen(false)" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-amber-400/35 text-amber-200 font-display font-bold text-xs uppercase min-h-[40px] ml-auto">
+                  ▲ Zwiń
+                </button>
               </div>
-            </div>
-          </form>
-        </search>
+            </form>
+          </search>
 
-        <div id="smpl-ut-explorer-results-mount">
-          ${renderUtCardsExplorerResultsHtml(state, exp, selectedPlayerId)}
+          <div id="smpl-ut-explorer-results-mount">
+            ${renderUtCardsExplorerResultsHtml(state, exp, selectedPlayerId)}
+          </div>
         </div>
-      </section>
+      </details>
     `;
   }
 
@@ -2924,17 +2945,20 @@ window.SMPL_VIEWS = (function () {
           </div>
 
           <div class="flex flex-wrap items-end gap-2.5">
-            <div>
+            <div class="hidden md:block">
               <label for="smpl-profile-quick-search" class="block text-[10px] font-display uppercase text-emerald-300 font-bold mb-1">🔎 Szybki skok (wpisz imię/nazwisko):</label>
               <input id="smpl-profile-quick-search" type="search" value="${escapeHtml(quickJumpQ)}" oninput="SMPL_APP.handleUtQuickJumpInput(this.value)" placeholder="Szukaj gracza..." autocomplete="off" class="px-3 py-2 rounded-xl bg-slate-950 border border-emerald-400/45 text-xs sm:text-sm text-white font-semibold focus:outline-none focus:border-emerald-300 w-[210px] sm:w-[240px]" />
               <div id="smpl-profile-quick-jump-results" class="flex flex-wrap gap-1.5 mt-1.5">${quickJumpQ ? renderUtQuickJumpSuggestionsHtml(state, quickJumpQ) : ''}</div>
             </div>
-            <div>
+            <div class="hidden md:block">
               <label for="smpl-profile-quick-select" class="block text-[10px] font-display uppercase text-slate-400 font-bold mb-1">Lista (${unifiedCatalog.length} graczy):</label>
               <select id="smpl-profile-quick-select" onchange="SMPL_APP.setProfilePlayer(this.value)" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-amber-400/50 text-xs sm:text-sm text-white font-bold focus:outline-none max-w-[260px]">
                 ${playerOptions}
               </select>
             </div>
+            <button type="button" onclick="SMPL_APP.openAndScrollToUtExplorer()" class="px-3 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/45 text-amber-200 font-display font-black text-xs uppercase self-end transition">
+              🔍 Szukaj innego gracza ↓
+            </button>
             ${!isArchOnly
               ? `<button type="button" onclick="SMPL_APP.openMessengerForPlayer('${safePidJs}')" class="px-3.5 py-2.5 rounded-xl bg-sky-600/30 hover:bg-sky-600/50 text-sky-200 border border-sky-400/40 font-display font-black text-xs uppercase self-end transition flex items-center gap-1.5 shadow">💬 Napisz na Messengerze</button>`
               : ''}
@@ -3625,21 +3649,26 @@ window.SMPL_VIEWS = (function () {
     const fallbackPills = samplePills.length > 0 ? samplePills : catalog.slice(0, 3);
 
     return `
-      <div class="glass-panel rounded-2xl p-6 sm:p-8 text-center border border-emerald-400/25 bg-slate-950/60">
+      <div class="glass-panel rounded-2xl p-5 sm:p-8 text-center border border-emerald-400/25 bg-slate-950/60">
         <div class="text-3xl mb-2">🛡️ 🎴</div>
         <h3 class="font-display font-black text-base sm:text-lg text-white uppercase">
           Widok Minimalistyczny — Karta UT ukryta do czasu wyszukania
         </h3>
         <p class="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto mt-1.5 leading-relaxed">
-          Domyślnie nie ładujemy ciężkich statystyk i pełnych profili obcych graczy. Wpisz <strong>imię</strong> lub <strong>nazwisko</strong> w wyszukiwarce powyżej (albo wybierz filtr sezonu/ligi), aby odsłonić Kartę UT 3D, trofea i karierę S1–S55.
+          Domyślnie nie ładujemy ciężkich statystyk obcych graczy. Wybierz kartę poniżej albo rozwiń kompaktową wyszukiwarkę <strong>na samym dole strony</strong>.
         </p>
+        <div class="mt-3">
+          <button type="button" onclick="SMPL_APP.openAndScrollToUtExplorer()" class="btn-league px-4 py-2 rounded-xl font-display font-black text-xs uppercase shadow-lg">
+            🔍 Otwórz wyszukiwarkę na dole ↓
+          </button>
+        </div>
         ${
           fallbackPills.length > 0
             ? `<div class="flex flex-wrap items-center justify-center gap-2 mt-4">
                  <span class="text-[11px] font-display uppercase tracking-wider text-slate-400 font-bold">Przykładowe karty:</span>
                  ${fallbackPills.map((c) => {
                    const jsId = escapeHtml(c.id).replace(/'/g, "\\'");
-                   return `<button type="button" onclick="SMPL_APP.selectUtExplorerPlayer('${jsId}', false)" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-xs font-display font-bold transition">${escapeHtml(c.name)} (${c.ovr} OVR)</button>`;
+                   return `<button type="button" onclick="SMPL_APP.selectUtExplorerPlayer('${jsId}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-xs font-display font-bold transition">${escapeHtml(c.name)} (${c.ovr} OVR)</button>`;
                  }).join('')}
                </div>`
             : ''
@@ -3658,9 +3687,11 @@ window.SMPL_VIEWS = (function () {
 
     return `
       ${ownPoolBannerHtml}
-      ${renderUtCardsExplorerSectionHtml(state, exp, highlightedId, false)}
       <div id="smpl-ut-revealed-profile-mount">
         ${renderUtRevealedMountHtml(state, st, session, false)}
+      </div>
+      <div id="smpl-ut-explorer-bottom-wrap" class="mt-6">
+        ${renderUtCardsExplorerSectionHtml(state, exp, highlightedId, false)}
       </div>
     `;
   }
@@ -4359,45 +4390,13 @@ window.SMPL_VIEWS = (function () {
       </div>
 
       ${
-        mode !== 'UT_SEARCH'
-          ? `
-            <search aria-label="Szybkie przejście do Karty UT gracza z Archiwum" class="mb-4">
-              <form action="#archive" method="GET" onsubmit="return SMPL_APP.handleArchiveQuickUtSubmit(event)" class="glass-panel rounded-2xl p-3.5 sm:p-4 border border-amber-400/35 flex flex-col md:flex-row md:items-end justify-between gap-3">
-                <div class="flex-1 min-w-0">
-                  <label for="smpl-archive-quick-ut-q" class="block text-[10px] font-display font-black uppercase text-amber-300 mb-1">
-                    🎴 Szybka Wyszukiwarka Kart UT (wpisz imię lub nazwisko z tabeli obok):
-                  </label>
-                  <input
-                    type="search"
-                    id="smpl-archive-quick-ut-q"
-                    name="archQuickUt"
-                    value="${escapeHtml((archiveState && archiveState.quickUtQuery) || '')}"
-                    placeholder="Wpisz imię lub nazwisko (np. Michał Wu, Paziak)..."
-                    autocomplete="off"
-                    autocorrect="off"
-                    autocapitalize="none"
-                    spellcheck="false"
-                    oninput="SMPL_APP.handleArchiveQuickUtInput(this.value)"
-                    class="smpl-ut-search-input !min-h-[44px]"
-                  />
-                </div>
-                <div class="flex items-center gap-2 flex-shrink-0">
-                  <button type="submit" class="btn-league px-3.5 py-2.5 rounded-xl font-display font-black text-xs uppercase min-h-[44px]">🎴 Pokaż Kartę UT</button>
-                  <button type="button" onclick="SMPL_APP.setArchiveMode('UT_SEARCH')" class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/15 text-amber-200 font-display font-bold text-xs uppercase min-h-[44px]">🔍 Wszystkie wyszukiwarki</button>
-                </div>
-              </form>
-              <div id="smpl-archive-quick-ut-results" class="flex flex-wrap gap-1.5 mt-2">${renderUtQuickJumpSuggestionsHtml(state, (archiveState && archiveState.quickUtQuery) || '')}</div>
-            </search>
-          `
-          : ''
-      }
-
-      ${
         mode === 'UT_SEARCH'
           ? `
-            ${renderUtCardsExplorerSectionHtml(state, archiveState && archiveState.utExplorer, (archiveState && archiveState.revealedUtPlayerId) || '', true)}
-            <div id="smpl-ut-revealed-profile-mount" class="mt-5">
+            <div id="smpl-ut-revealed-profile-mount" class="mb-5">
               ${renderUtRevealedMountHtml(state, archiveState, session, true)}
+            </div>
+            <div id="smpl-ut-explorer-bottom-wrap">
+              ${renderUtCardsExplorerSectionHtml(state, archiveState && archiveState.utExplorer, (archiveState && archiveState.revealedUtPlayerId) || '', true)}
             </div>
           `
           : mode === 'ALL_TIME'
@@ -4777,6 +4776,49 @@ window.SMPL_VIEWS = (function () {
               }
             </div>
           `
+      }
+
+      ${
+        mode !== 'UT_SEARCH'
+          ? `
+            <details id="smpl-archive-ut-bottom-drawer" class="smpl-ut-disclosure smpl-ut-explorer-drawer mt-6" ${(archiveState && archiveState.quickUtOpen) ? 'open' : ''} ontoggle="SMPL_APP.handleArchiveQuickUtToggle(this.open)">
+              <summary class="smpl-ut-explorer-summary">
+                <span class="min-w-0 truncate">🎴 Szybka Wyszukiwarka Kart UT z Archiwum</span>
+                <span class="smpl-ut-summary-meta">
+                  <span class="smpl-ut-summary-toggle-txt">Rozwiń / Zwiń</span>
+                </span>
+              </summary>
+              <div class="smpl-ut-disclosure-body smpl-ut-explorer-body">
+                <search aria-label="Szybkie przejście do Karty UT gracza z Archiwum">
+                  <form action="#archive" method="GET" onsubmit="return SMPL_APP.handleArchiveQuickUtSubmit(event)" class="flex flex-col sm:flex-row sm:items-end gap-2.5">
+                    <div class="flex-1 min-w-0">
+                      <label for="smpl-archive-quick-ut-q" class="smpl-ut-field-label mb-1 block">🎴 Imię lub nazwisko gracza z Archiwum:</label>
+                      <input
+                        type="search"
+                        id="smpl-archive-quick-ut-q"
+                        name="archQuickUt"
+                        value="${escapeHtml((archiveState && archiveState.quickUtQuery) || '')}"
+                        placeholder="np. Michał Wu, Paziak..."
+                        autocomplete="off"
+                        autocorrect="off"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        oninput="SMPL_APP.handleArchiveQuickUtInput(this.value)"
+                        class="smpl-ut-search-input"
+                      />
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <button type="submit" class="btn-league px-3.5 py-2 rounded-xl font-display font-black text-xs uppercase min-h-[40px]">🎴 Pokaż Kartę</button>
+                      <button type="button" onclick="SMPL_APP.setArchiveMode('UT_SEARCH')" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/15 text-amber-200 font-display font-bold text-xs uppercase min-h-[40px]">🔍 Pełna wyszukiwarka</button>
+                      <button type="button" onclick="SMPL_APP.setArchiveQuickUtOpen(false)" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-400/35 text-amber-200 font-display font-bold text-xs uppercase min-h-[40px]">▲ Zwiń</button>
+                    </div>
+                  </form>
+                  <div id="smpl-archive-quick-ut-results" class="flex flex-wrap gap-1.5 mt-2">${renderUtQuickJumpSuggestionsHtml(state, (archiveState && archiveState.quickUtQuery) || '')}</div>
+                </search>
+              </div>
+            </details>
+          `
+          : ''
       }
     `;
   }

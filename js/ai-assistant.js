@@ -294,7 +294,7 @@ window.SMPL_AI = (function () {
       title: 'Jak wyszukać Kartę UT po imieniu, nazwisku, nicku, sezonie lub lidze (nawet bez konta)?',
       keywords: ['karta', 'ut', 'wyszukiwarka', 'archiwum', 'historia', 'kariera', 'ovr', 'legenda', 'szukaj', 'dawniej', 'konto', 'imie', 'nazwisko', 'sezon', 'liga'],
       learnedPhrases: ['jak zobaczyc karte ut gracza bez konta', 'gdzie sprawdzic kariere zawodnika z archiwum', 'wyszukiwarka kart ut', 'jak gral zawodnik w starych sezonach', 'szukaj po imieniu albo nazwisku'],
-      answer: 'Wejdź w zakładkę **„🎴 Karta UT”** albo **„🏛️ Archiwum S1–S55 → 🎴 Wyszukiwarka Kart UT”**! Masz tam **7 wyszukiwarek**: po samym imieniu, po samym nazwisku, szybkim haśle, @nicku/klanie, sezonie (S1–S56), dywizji (L1–L9) i randze OVR. Ekran startowy jest celowo minimalistyczny — wpisz imię lub nazwisko dowolnego spośród **377 zawodników**, a od razu odsłoni się jego **Karta UT 3D**, trofea, **Księga Kariery S1–S55** i **Pojedynek 1v1**!'
+      answer: 'Wejdź w zakładkę **„🎴 Karta UT”** albo **„🏛️ Archiwum S1–S55 → 🎴 Wyszukiwarka Kart UT”**! Kompaktowa, zwijana wyszukiwarka znajduje się **na samym dole strony** (żeby na telefonie nie zasłaniać Karty UT 3D ani tabel). Masz tam pola na **imię i nazwisko**, **@nick/klan**, **sezon (S1–S56)**, **dywizję (L1–L9)** oraz **rangę OVR**, a w każdej chwili możesz ją zwinąć przyciskiem **„▲ Zwiń”**!'
     },
     {
       id: 'KB_SECURITY_SHIELD',

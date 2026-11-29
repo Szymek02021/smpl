@@ -3151,6 +3151,21 @@ window.SMPL_STUDIO = (function () {
    */
   var BUILTIN_PLAYER_UPDATES = [
     {
+      id: 'BUILTIN_V2_24',
+      version: 'V2.24',
+      date: '2026-11-29',
+      category: 'ULEPSZENIE',
+      title: 'Kompaktowa Zwijana Wyszukiwarka Kart UT na Samym Dole (Wygoda na Telefonach)!',
+      summary: 'Przenieśliśmy wyszukiwarki Kart Ultimate Team na sam dół zakładek Karta UT oraz Archiwum i zamknęliśmy je w lekkiej, zwijanej belce — na smartfonie karta 3D i tabele są teraz od razu na górze ekranu!',
+      highlights: [
+        'Wyszukiwarka Kart UT startuje domyślnie zwinięta (~46 px wysokości) na samym dole strony — możesz ją w dowolnym momencie rozwinąć jednym kliknięciem i równie szybko zwinąć przyciskiem „▲ Zwiń wyszukiwarkę”.',
+        'Na telefonach pola „Imię” i „Nazwisko” stoją obok siebie, zaawansowane filtry (@Nick, Sezon, Liga, OVR, Kategorie) chowają się w dodatkowym mini-akordeonie, a po wyborze karty wyszukiwarka zwija się automatycznie.',
+        'Zakładka Archiwum S1–S55 wyświetla od razu tabelę sezonu na górze, a zwijaną szybką wyszukiwarkę Kart UT ma dyskretnie przypiętą na samym dole.'
+      ],
+      author: 'Szymon Komenda & Zespół SMPL',
+      isBuiltin: true
+    },
+    {
       id: 'BUILTIN_V2_23',
       version: 'V2.23',
       date: '2026-11-28',

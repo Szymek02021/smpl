@@ -270,7 +270,9 @@ window.SMPL_APP = (function () {
       filter: 'ALL',
       sort: 'OVR',
       limit: 12,
-      gridExpanded: false
+      gridExpanded: false,
+      panelOpen: false,
+      advOpen: false
     }
   };
 
@@ -295,6 +297,7 @@ window.SMPL_APP = (function () {
     playerName: '',
     search: '',
     quickUtQuery: '',
+    quickUtOpen: false,
     revealedUtPlayerId: '',
     utExplorer: {
       query: '',
@@ -307,7 +310,9 @@ window.SMPL_APP = (function () {
       filter: 'ALL',
       sort: 'OVR',
       limit: 16,
-      gridExpanded: false
+      gridExpanded: false,
+      panelOpen: false,
+      advOpen: false
     }
   };
 
@@ -2003,8 +2008,8 @@ window.SMPL_APP = (function () {
     const statusEl = document.getElementById('smpl-ut-explorer-status');
     if (statusEl) {
       statusEl.textContent = act.hasAnyActive
-        ? ('🎯 Wyniki: ' + matches.length + ' / ' + cat.length)
-        : ('📚 Baza: ' + cat.length + ' kart UT');
+        ? ('🎯 ' + matches.length + '/' + cat.length)
+        : ('📚 ' + cat.length + ' kart');
     }
 
     const resetBtn = document.getElementById('smpl-ut-reset-btn');
@@ -2099,6 +2104,49 @@ window.SMPL_APP = (function () {
     }
   }
 
+  function handleUtExplorerPanelToggle(isOpen) {
+    const exp = getActiveUtExplorerObj();
+    if (exp) exp.panelOpen = Boolean(isOpen);
+  }
+
+  function handleUtExplorerAdvToggle(isOpen) {
+    const exp = getActiveUtExplorerObj();
+    if (exp) exp.advOpen = Boolean(isOpen);
+  }
+
+  function setUtExplorerPanelOpen(isOpen) {
+    const exp = getActiveUtExplorerObj();
+    if (exp) exp.panelOpen = Boolean(isOpen);
+    const det = document.getElementById('smpl-ut-explorer-details');
+    if (det) det.open = Boolean(isOpen);
+  }
+
+  function openAndScrollToUtExplorer() {
+    const exp = getActiveUtExplorerObj();
+    if (exp) exp.panelOpen = true;
+    const det = document.getElementById('smpl-ut-explorer-details');
+    if (det) {
+      det.open = true;
+      try { det.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_e) {}
+    }
+    setTimeout(() => {
+      const inp = document.getElementById('smpl-ut-explorer-q');
+      if (inp && typeof inp.focus === 'function') {
+        try { inp.focus({ preventScroll: true }); } catch (_e2) { try { inp.focus(); } catch (_e3) {} }
+      }
+    }, 120);
+  }
+
+  function handleArchiveQuickUtToggle(isOpen) {
+    archiveState.quickUtOpen = Boolean(isOpen);
+  }
+
+  function setArchiveQuickUtOpen(isOpen) {
+    archiveState.quickUtOpen = Boolean(isOpen);
+    const det = document.getElementById('smpl-archive-ut-bottom-drawer');
+    if (det) det.open = Boolean(isOpen);
+  }
+
   function resetUtExplorerFilters() {
     const exp = getActiveUtExplorerObj();
     exp.query = '';
@@ -2112,6 +2160,7 @@ window.SMPL_APP = (function () {
     exp.sort = 'OVR';
     exp.limit = activeTab === 'archive' ? 16 : 12;
     exp.gridExpanded = false;
+    exp.advOpen = false;
     profileState.playerRevealed = false;
     profileState.manualReveal = false;
     profileState.playerId = '';
@@ -2125,8 +2174,14 @@ window.SMPL_APP = (function () {
   function selectUtExplorerPlayer(playerId) {
     if (!playerId) return;
     const sid = String(playerId);
+    const isMobileViewport = typeof window !== 'undefined' && window.innerWidth < 768;
     if (activeTab === 'archive' && archiveState.mode === 'UT_SEARCH') {
       archiveState.revealedUtPlayerId = sid;
+      if (isMobileViewport) {
+        archiveState.utExplorer.panelOpen = false;
+        const det = document.getElementById('smpl-ut-explorer-details');
+        if (det) det.open = false;
+      }
       if (!refreshUtExplorerMountInPlace()) {
         renderAll();
       }
@@ -2142,6 +2197,9 @@ window.SMPL_APP = (function () {
     profileState.playerRevealed = true;
     profileState.manualReveal = true;
     profileState.quickJumpQuery = '';
+    if (isMobileViewport) {
+      profileState.explorer.panelOpen = false;
+    }
     const state = window.SMPL_DB.getState();
     const p = (state.players || []).find((item) => item && item.id === sid);
     if (p && p.leagueId && p.leagueId !== 'POOL' && p.leagueId !== activeLeague) {
@@ -3773,6 +3831,9 @@ window.SMPL_APP = (function () {
   // =========================================================================
   function setArchiveMode(mode) {
     archiveState.mode = mode;
+    if (mode === 'UT_SEARCH') {
+      archiveState.utExplorer.panelOpen = true;
+    }
     renderAll();
   }
 
@@ -13764,6 +13825,12 @@ window.SMPL_APP = (function () {
     setUtExplorerSort,
     loadMoreUtExplorerCards,
     toggleUtExplorerGrid,
+    handleUtExplorerPanelToggle,
+    handleUtExplorerAdvToggle,
+    setUtExplorerPanelOpen,
+    openAndScrollToUtExplorer,
+    handleArchiveQuickUtToggle,
+    setArchiveQuickUtOpen,
     resetUtExplorerFilters,
     selectUtExplorerPlayer,
     openArchiveUtCard,
