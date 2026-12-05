@@ -9068,6 +9068,7 @@ window.SMPL_APP = (function () {
     const annTextEl = document.getElementById('master-cfg-announce-text');
     const maintActiveEl = document.getElementById('master-cfg-maint-active');
     const maintMsgEl = document.getElementById('master-cfg-maint-msg');
+    const s55HiddenEl = document.getElementById('master-cfg-s55-main-hidden');
 
     try {
       window.SMPL_DB.masterUpdatePortalSettings(
@@ -9082,7 +9083,8 @@ window.SMPL_APP = (function () {
           announcementActive: annActiveEl ? Boolean(annActiveEl.checked) : false,
           announcementText: annTextEl ? annTextEl.value : '',
           maintenanceMode: maintActiveEl ? Boolean(maintActiveEl.checked) : undefined,
-          maintenanceMessage: maintMsgEl ? maintMsgEl.value : undefined
+          maintenanceMessage: maintMsgEl ? maintMsgEl.value : undefined,
+          s55FinaleMainHidden: s55HiddenEl ? Boolean(s55HiddenEl.checked) : undefined
         },
         session.adminName || 'Szymon Komenda'
       );
@@ -10961,6 +10963,23 @@ window.SMPL_APP = (function () {
       renderAll();
     } catch (err) {
       showToast((err && err.message) || 'Błąd zmiany trybu technicznego.', 'error');
+    }
+  }
+
+  function adminToggleS55FinaleMainPanel(hidden) {
+    try {
+      const nextHidden = Boolean(hidden);
+      window.SMPL_DB.setS55FinaleMainHidden(nextHidden, getCurrentAdminDisplayName());
+      const chkEl = typeof document !== 'undefined' ? document.getElementById('master-cfg-s55-main-hidden') : null;
+      if (chkEl) chkEl.checked = nextHidden;
+      showToast(
+        nextHidden
+          ? '🙈 Ukryto panel Podsumowania Sezonu 55 na stronie głównej dla wszystkich graczy!'
+          : '👁️ Włączono panel Podsumowania Sezonu 55 na stronie głównej!'
+      );
+      renderAll();
+    } catch (err) {
+      showToast((err && err.message) || 'Tylko Administrator może ukryć lub włączyć ten panel.', 'error');
     }
   }
 
@@ -14014,6 +14033,7 @@ window.SMPL_APP = (function () {
     masterDeleteCustomRank,
     masterAssignRankSubmit,
     masterSavePortalSettingsSubmit,
+    adminToggleS55FinaleMainPanel,
     masterHandleClanLogoFile,
     masterResetClanForm,
     masterEditClan,

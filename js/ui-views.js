@@ -31,9 +31,25 @@ window.SMPL_VIEWS = (function () {
       .trim();
   }
 
-  function renderSeason55GrandFinaleHubHtml(state, isCompact) {
+  function renderSeason55GrandFinaleHubHtml(state, isCompact, isAdmin) {
     const rep = window.SMPL_ARCHIVE_DATA && window.SMPL_ARCHIVE_DATA.SEASON_55_FINALE_REPORT;
     if (!rep) return '';
+
+    const isMainHidden = Boolean(state && state.portalSettings && state.portalSettings.s55FinaleMainHidden);
+    if (isCompact && isMainHidden) {
+      if (!isAdmin) return '';
+      return `
+        <div id="smpl-s55-admin-hidden-bar" class="glass-panel rounded-2xl p-3.5 sm:px-5 mb-4 border border-amber-400/40 bg-slate-950/90 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/45 font-display font-black text-[10px] uppercase">🙈 UKRYTE NA GŁÓWNEJ (TYLKO ADMIN WIDZI TEN PASEK)</span>
+            <span class="text-slate-200 font-semibold">Podsumowanie Sezonu 55 zostało wyłączone na stronie głównej — gracze i goście go tutaj nie widzą (pozostaje dostępne w Archiwum S55).</span>
+          </div>
+          <button id="smpl-s55-admin-restore-btn" type="button" onclick="SMPL_APP.adminToggleS55FinaleMainPanel(false)" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-black text-[11px] uppercase shadow transition">
+            👁️ Włącz z powrotem na głównej
+          </button>
+        </div>
+      `;
+    }
 
     const uid = isCompact ? 'standings' : 'archive';
     const activeByFold = {};
@@ -107,6 +123,11 @@ window.SMPL_VIEWS = (function () {
               isCompact
                 ? `<button type="button" onclick="SMPL_APP.switchGlobalSeason('ARCHIVE_55')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-400/45 font-display font-bold text-xs uppercase transition">🏛️ Pełne Tabele S55 →</button>`
                 : `<button type="button" onclick="SMPL_APP.switchGlobalSeason('ALL_TIME')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-400/45 font-display font-bold text-xs uppercase transition">👑 Tabela Wszech Czasów S1–S55</button>`
+            }
+            ${
+              isCompact && isAdmin
+                ? `<button id="smpl-s55-admin-hide-btn" type="button" onclick="SMPL_APP.adminToggleS55FinaleMainPanel(true)" class="px-3.5 py-2 rounded-xl bg-rose-600/25 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-400/55 font-display font-black text-xs uppercase shadow transition" title="Wyłącznie dla Administratora: wyłącza panel podsumowania Sezonu 55 na stronie głównej dla wszystkich graczy i gości">🙈 Wyłącz na głównej (Admin)</button>`
+                : ''
             }
           </div>
         </div>
@@ -662,7 +683,7 @@ window.SMPL_VIEWS = (function () {
       ${seasonActionStripHtml}
       ${
         playedMatches.length === 0
-          ? `${renderSeason55GrandFinaleHubHtml(state, true)}
+          ? `${renderSeason55GrandFinaleHubHtml(state, true, isAdmin)}
              <div class="glass-panel rounded-2xl p-4 sm:px-5 mb-5 border border-amber-400/35 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                <div class="space-y-1">
                  <div class="flex items-center gap-2 flex-wrap">

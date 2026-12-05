@@ -4624,6 +4624,85 @@ if ($method === 'POST') {
         exit;
     }
 
+    // Akcja 2d-s55-summary: Atomowe ukrycie / włączenie panelu Podsumowania Sezonu 55 na stronie głównej — WYŁĄCZNIE ADMIN (?action=admin_set_s55_summary_visibility)
+    if ($action === 'admin_set_s55_summary_visibility') {
+        $lockFp = smpl_lock_db($dataDir);
+        $prevDb = smpl_read_db($dbFile, $backupFile);
+        $adminTokenInfo = smpl_validate_admin_token($tokenFile, $prevDb);
+        if ($adminTokenInfo === null) {
+            smpl_unlock_db($lockFp);
+            http_response_code(401);
+            echo json_encode(array(
+                'ok' => false,
+                'code' => 'ADMIN_TOKEN_EXPIRED',
+                'error' => 'Tylko zalogowany Administrator może włączać lub ukrywać panel podsumowania sezonu na stronie głównej.'
+            ), JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+        if (!is_array($prevDb) || !isset($prevDb['players']) || !is_array($prevDb['players'])) {
+            smpl_unlock_db($lockFp);
+            http_response_code(400);
+            echo json_encode(array('ok' => false, 'error' => 'Baza danych SMPL na serwerze jest pusta lub uszkodzona.'));
+            exit;
+        }
+        $body = @json_decode((string)$input, true);
+        if (!is_array($body)) $body = array();
+        if (!isset($prevDb['portalSettings']) || !is_array($prevDb['portalSettings'])) {
+            $prevDb['portalSettings'] = array();
+        }
+        $hidden = !empty($body['hidden']);
+        $admName = isset($adminTokenInfo['adminName']) && $adminTokenInfo['adminName'] ? (string)$adminTokenInfo['adminName'] : 'Szymon Komenda';
+        $nowFmt = date('Y-m-d H:i');
+        $tsMs = (int)(microtime(true) * 1000);
+
+        $prevDb['portalSettings']['s55FinaleMainHidden'] = (bool)$hidden;
+        $prevDb['portalSettings']['s55FinaleMainUpdatedBy'] = $admName;
+        $prevDb['portalSettings']['s55FinaleMainUpdatedAt'] = $nowFmt;
+        $prevDb['updatedAt'] = $tsMs;
+
+        $logItem = array(
+            'id' => 'LOG_S55_VIS_' . $tsMs . '_' . mt_rand(10, 99),
+            'time' => $nowFmt,
+            'type' => $hidden ? 'S55_SUMMARY_HIDDEN' : 'S55_SUMMARY_SHOWN',
+            'text' => $hidden
+                ? ('🙈 Admin ' . $admName . ' UKRYŁ panel Podsumowania Sezonu 55 na stronie głównej.')
+                : ('👁️ Admin ' . $admName . ' WŁĄCZYŁ panel Podsumowania Sezonu 55 na stronie głównej.')
+        );
+        if (!isset($prevDb['activityLog']) || !is_array($prevDb['activityLog'])) $prevDb['activityLog'] = array();
+        array_unshift($prevDb['activityLog'], $logItem);
+        if (count($prevDb['activityLog']) > 120) {
+            $prevDb['activityLog'] = array_slice($prevDb['activityLog'], 0, 120);
+        }
+        if (!isset($prevDb['logs']) || !is_array($prevDb['logs'])) $prevDb['logs'] = array();
+        array_unshift($prevDb['logs'], $logItem);
+        if (count($prevDb['logs']) > 300) {
+            $prevDb['logs'] = array_slice($prevDb['logs'], 0, 300);
+        }
+
+        $encVis = json_encode($prevDb, JSON_UNESCAPED_UNICODE);
+        $written = @file_put_contents($dbFile, $encVis, LOCK_EX);
+        if ($written !== false) {
+            @file_put_contents($backupFile, $encVis, LOCK_EX);
+        }
+        smpl_unlock_db($lockFp);
+        if ($written === false) {
+            http_response_code(500);
+            echo json_encode(array('ok' => false, 'error' => 'Brak uprawnień zapisu do bazy danych na serwerze.'));
+            exit;
+        }
+        $auditLogFile = $dataDir . DIRECTORY_SEPARATOR . 'audit.log';
+        $clientIp = smpl_get_real_client_ip();
+        @file_put_contents($auditLogFile, date('Y-m-d H:i:s') . " | ADMIN_SET_S55_SUMMARY_VISIBILITY | IP: " . $clientIp . " | hidden=" . ($hidden ? '1' : '0') . " by " . $admName . "\n", FILE_APPEND | LOCK_EX);
+
+        echo json_encode(array(
+            'ok' => true,
+            's55FinaleMainHidden' => (bool)$hidden,
+            'updatedAt' => $tsMs,
+            'state' => $prevDb
+        ), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     // Akcja 2d-countdown: Atomowe uruchomienie / konfiguracja / zatrzymanie Wielkiego Odliczania do startu sezonu (?action=admin_set_countdown)
     if ($action === 'admin_set_countdown') {
         $lockFp = smpl_lock_db($dataDir);

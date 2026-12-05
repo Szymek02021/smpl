@@ -679,6 +679,7 @@ window.SMPL_DB = (function () {
           const prevAiKnowledgeCount = state && Array.isArray(state.aiKnowledge) ? state.aiKnowledge.length : -1;
           const prevJoinOpen = state && state.portalSettings ? Boolean(state.portalSettings.seasonJoinOpen) : null;
           const prevMaintOn = Boolean(state && state.portalSettings && state.portalSettings.maintenanceMode && state.portalSettings.maintenanceMode.enabled);
+          const prevS55MainHidden = Boolean(state && state.portalSettings && state.portalSettings.s55FinaleMainHidden);
           const prevCdSig = state && state.portalSettings && state.portalSettings.seasonCountdown
             ? JSON.stringify(state.portalSettings.seasonCountdown)
             : '';
@@ -713,6 +714,7 @@ window.SMPL_DB = (function () {
           if (typeof onUpdatedCallback === 'function') onUpdatedCallback(true);
           const nowJoinOpen = state && state.portalSettings ? Boolean(state.portalSettings.seasonJoinOpen) : null;
           const nowMaintOn = Boolean(state && state.portalSettings && state.portalSettings.maintenanceMode && state.portalSettings.maintenanceMode.enabled);
+          const nowS55MainHidden = Boolean(state && state.portalSettings && state.portalSettings.s55FinaleMainHidden);
           const nowCdSig = state && state.portalSettings && state.portalSettings.seasonCountdown
             ? JSON.stringify(state.portalSettings.seasonCountdown)
             : '';
@@ -720,6 +722,7 @@ window.SMPL_DB = (function () {
             prevUpdated !== state.updatedAt ||
             prevJoinOpen !== nowJoinOpen ||
             prevMaintOn !== nowMaintOn ||
+            prevS55MainHidden !== nowS55MainHidden ||
             prevCdSig !== nowCdSig ||
             prevPlayersCount !== (state.players || []).length ||
             prevMatchesCount !== (state.matches || []).length ||
@@ -6933,7 +6936,55 @@ state = enrichFromArchive(data.state);
         }
       }
     );
-    return state.portalSettings.maintenanceMode;
+      return state.portalSettings.maintenanceMode;
+  }
+
+  function isS55FinaleMainHidden(targetState) {
+    const st = targetState || state || {};
+    return Boolean(st.portalSettings && st.portalSettings.s55FinaleMainHidden);
+  }
+
+  function setS55FinaleMainHidden(hidden, adminName = 'Szymon Komenda') {
+    assertAdminAuthenticated();
+    if (!state.portalSettings || typeof state.portalSettings !== 'object' || Array.isArray(state.portalSettings)) {
+      state.portalSettings = {};
+    }
+    const prevVal = Boolean(state.portalSettings.s55FinaleMainHidden);
+    const prevBy = state.portalSettings.s55FinaleMainUpdatedBy;
+    const prevAt = state.portalSettings.s55FinaleMainUpdatedAt;
+    const nextHidden = Boolean(hidden);
+    state.portalSettings.s55FinaleMainHidden = nextHidden;
+    state.portalSettings.s55FinaleMainUpdatedBy = adminName;
+    state.portalSettings.s55FinaleMainUpdatedAt = nowFormatted();
+    addLog(
+      nextHidden ? 'S55_SUMMARY_HIDDEN' : 'S55_SUMMARY_SHOWN',
+      nextHidden
+        ? `🙈 Admin ${adminName} UKRYŁ panel Podsumowania Sezonu 55 na stronie głównej.`
+        : `👁️ Admin ${adminName} WŁĄCZYŁ panel Podsumowania Sezonu 55 na stronie głównej.`
+    );
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+    sendAtomicAdminAction(
+      'admin_set_s55_summary_visibility',
+      { hidden: nextHidden },
+      () => {
+        if (state && state.portalSettings) {
+          state.portalSettings.s55FinaleMainHidden = prevVal;
+          if (prevBy === undefined) delete state.portalSettings.s55FinaleMainUpdatedBy;
+          else state.portalSettings.s55FinaleMainUpdatedBy = prevBy;
+          if (prevAt === undefined) delete state.portalSettings.s55FinaleMainUpdatedAt;
+          else state.portalSettings.s55FinaleMainUpdatedAt = prevAt;
+        }
+      },
+      { s55FinaleMainHidden: nextHidden },
+      (err) => {
+        if (err) {
+          syncToBackend();
+        }
+      }
+    );
+    return nextHidden;
   }
 
   function getExcelSeason56Estimate() {
@@ -12006,6 +12057,7 @@ state = enrichFromArchive(data.state);
     if (upd.heroSubtitle !== undefined) ps.heroSubtitle = String(upd.heroSubtitle || '').trim().slice(0, 500);
     if (upd.announcementText !== undefined) ps.announcementText = String(upd.announcementText || '').trim().slice(0, 300);
     if (upd.announcementActive !== undefined) ps.announcementActive = Boolean(upd.announcementActive);
+    if (upd.s55FinaleMainHidden !== undefined) ps.s55FinaleMainHidden = Boolean(upd.s55FinaleMainHidden);
     let maintChanged = false;
     let prevMaintSnap = null;
     if (upd.maintenanceMode !== undefined || upd.maintenanceMessage !== undefined) {
@@ -12667,6 +12719,8 @@ state = enrichFromArchive(data.state);
     masterDeleteCustomRank,
     masterAssignRankToPlayer,
     masterUpdatePortalSettings,
+    isS55FinaleMainHidden,
+    setS55FinaleMainHidden,
     getSupportConfig,
     masterUpdateSupportConfig,
     masterAddSupporterEntry,

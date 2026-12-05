@@ -4156,6 +4156,27 @@ window.SMPL_FORMS_ADMIN = (function () {
             </div>
           </div>
 
+          <!-- Sterowanie Widocznością Panelu Podsumowania Sezonu 55 na Stronie Głównej (Tylko Admin) -->
+          ${(function () {
+            const s55HiddenNow = Boolean(state && state.portalSettings && state.portalSettings.s55FinaleMainHidden);
+            return `
+              <div class="mb-4 p-3.5 rounded-2xl bg-slate-950/85 border ${s55HiddenNow ? 'border-rose-400/45' : 'border-emerald-400/45'} flex flex-wrap items-center justify-between gap-3">
+                <div class="space-y-0.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-full ${s55HiddenNow ? 'bg-rose-500/20 text-rose-300 border border-rose-500/45' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/45'} font-display font-black text-[10px] uppercase">
+                      ${s55HiddenNow ? '🙈 UKRYTE NA STRONIE GŁÓWNEJ' : '🟢 WIDOCZNE NA STRONIE GŁÓWNEJ'}
+                    </span>
+                    <span class="font-display font-bold text-xs text-white uppercase">🏆 Panel Podsumowania Sezonu 55 na Stronie Głównej</span>
+                  </div>
+                  <p class="text-[11px] text-slate-300">Tylko Admin może wyłączyć lub przywrócić wielką kartę Finału Sezonu 55 nad Tabelą Główną (w Archiwum S55 pozostaje zawsze dostępna).</p>
+                </div>
+                <button type="button" onclick="SMPL_APP.adminToggleS55FinaleMainPanel(${!s55HiddenNow})" class="px-4 py-2 rounded-xl ${s55HiddenNow ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950' : 'bg-rose-600 hover:bg-rose-500 text-white'} font-display font-black text-xs uppercase shadow-lg transition">
+                  ${s55HiddenNow ? '👁️ Włącz na Stronie Głównej' : '🙈 Wyłącz na Stronie Głównej'}
+                </button>
+              </div>
+            `;
+          })()}
+
           <!-- Główne Przyciski 1-Klik -->
           <div class="flex flex-wrap items-center gap-2.5 mb-4">
             ${
@@ -5390,6 +5411,13 @@ window.SMPL_FORMS_ADMIN = (function () {
                 <span>📢 Wyświetlaj Pasek Ogłoszeń nad Bannerem Głównym</span>
               </label>
               <input id="master-cfg-announce-text" type="text" value="${escapeHtml(portalCfg.announcementText || '')}" placeholder="Np. Start Sezonu 56! Gramy po 4 kolejki tygodniowo!" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-amber-400/30 text-xs text-white font-semibold"/>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-emerald-950/20 border border-emerald-400/35 flex flex-wrap items-center justify-between gap-2 mb-3">
+              <label class="flex items-center gap-2 cursor-pointer text-xs font-display font-bold text-emerald-300 uppercase">
+                <input id="master-cfg-s55-main-hidden" type="checkbox" onchange="SMPL_APP.adminToggleS55FinaleMainPanel(this.checked)" ${portalCfg.s55FinaleMainHidden ? 'checked' : ''} class="w-4 h-4 rounded"/>
+                <span>🙈 Ukryj Panel Podsumowania Sezonu 55 na Stronie Głównej (wyłącza go dla wszystkich graczy i gości)</span>
+              </label>
             </div>
 
             <div class="p-3.5 rounded-xl bg-rose-950/20 border border-rose-500/40 space-y-2.5 mb-4">

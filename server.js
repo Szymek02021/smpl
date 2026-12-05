@@ -2659,6 +2659,55 @@ const server = http.createServer((req, res) => {
           });
         }
 
+        if (action === 'admin_set_s55_summary_visibility') {
+          let payload = {};
+          try { payload = JSON.parse(body || '{}') || {}; } catch (e) { payload = {}; }
+          const prevDb = readDbJson();
+          const adminTokenInfo = validateAdminTokenHeader(req, prevDb, payload);
+          if (!adminTokenInfo) {
+            return sendJson(res, 401, {
+              ok: false,
+              code: 'ADMIN_TOKEN_EXPIRED',
+              error: 'Tylko zalogowany Administrator może włączać lub ukrywać panel podsumowania sezonu na stronie głównej.'
+            });
+          }
+          if (!prevDb || !Array.isArray(prevDb.players)) {
+            return sendJson(res, 400, { ok: false, error: 'Baza danych SMPL na serwerze jest pusta lub uszkodzona.' });
+          }
+          if (!prevDb.portalSettings || typeof prevDb.portalSettings !== 'object') prevDb.portalSettings = {};
+          const hidden = Boolean(payload.hidden);
+          const admName = String(adminTokenInfo.adminName || 'Szymon Komenda');
+          const nowFmt = new Date().toISOString().slice(0, 16).replace('T', ' ');
+          const tsMs = Date.now();
+          prevDb.portalSettings.s55FinaleMainHidden = hidden;
+          prevDb.portalSettings.s55FinaleMainUpdatedBy = admName;
+          prevDb.portalSettings.s55FinaleMainUpdatedAt = nowFmt;
+          prevDb.updatedAt = tsMs;
+          const logItem = {
+            id: 'LOG_S55_VIS_' + tsMs + '_' + Math.floor(10 + Math.random() * 89),
+            time: nowFmt,
+            type: hidden ? 'S55_SUMMARY_HIDDEN' : 'S55_SUMMARY_SHOWN',
+            text: hidden
+              ? `🙈 Admin ${admName} UKRYŁ panel Podsumowania Sezonu 55 na stronie głównej.`
+              : `👁️ Admin ${admName} WŁĄCZYŁ panel Podsumowania Sezonu 55 na stronie głównej.`
+          };
+          if (!Array.isArray(prevDb.activityLog)) prevDb.activityLog = [];
+          prevDb.activityLog.unshift(logItem);
+          if (prevDb.activityLog.length > 120) prevDb.activityLog = prevDb.activityLog.slice(0, 120);
+          if (!Array.isArray(prevDb.logs)) prevDb.logs = [];
+          prevDb.logs.unshift(logItem);
+          if (prevDb.logs.length > 300) prevDb.logs = prevDb.logs.slice(0, 300);
+          const encVis = JSON.stringify(prevDb);
+          fs.writeFileSync(DB_FILE, encVis, 'utf8');
+          try { fs.writeFileSync(BACKUP_FILE, encVis, 'utf8'); } catch (e) {}
+          return sendJson(res, 200, {
+            ok: true,
+            s55FinaleMainHidden: hidden,
+            updatedAt: tsMs,
+            state: prevDb
+          });
+        }
+
         if (action === 'admin_set_countdown') {
           let payload = {};
           try { payload = JSON.parse(body || '{}') || {}; } catch (e) { payload = {}; }
