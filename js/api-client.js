@@ -1273,13 +1273,108 @@ window.SMPL_DB = (function () {
     return updatedCount;
   }
 
+  const S56_POST_S55_DIVISION_MAP = {
+    'patryk warzybok': { targetLeague: 'L1', prevLeague: 'L1', prevPos: 1, moveType: 'RETAIN', badge: '🏆 MISTRZ POLSKI S55 → Ekstraklasa (L1)' },
+    'michal wu': { targetLeague: 'L1', prevLeague: 'L1', prevPos: 2, moveType: 'RETAIN', badge: '🥈 Wicemistrz S55 & Złoty But → Ekstraklasa (L1)' },
+    'kacper kurczewski': { targetLeague: 'L1', prevLeague: 'L1', prevPos: 3, moveType: 'RETAIN', badge: '🥉 3. Miejsce S55 → Ekstraklasa (L1)' },
+    'krzysztof dziubak': { targetLeague: 'L1', prevLeague: 'L1', prevPos: 4, moveType: 'RETAIN', badge: '✅ #4 S55 → Ekstraklasa (L1)' },
+    'rafal lewandowski': { targetLeague: 'L1', prevLeague: 'L1', prevPos: 5, moveType: 'RETAIN', badge: '🧤 #5 S55 & Żelazna Kurtyna L1 → Ekstraklasa (L1)' },
+    'jakub latuszek': { targetLeague: 'L1', prevLeague: 'L1', prevPos: 6, moveType: 'RETAIN', badge: '✅ #6 S55 → Ekstraklasa (L1)' },
+    'michal pelka': { targetLeague: 'L1', prevLeague: 'L1', prevPos: 7, moveType: 'RETAIN', badge: '✅ #7 S55 → Ekstraklasa (L1)' },
+    'jan joachimiak': { targetLeague: 'L1', prevLeague: 'L1', prevPos: 8, moveType: 'RETAIN', badge: '✅ #8 S55 → Ekstraklasa (L1)' },
+    'marcin chorobowicz': { targetLeague: 'L1', prevLeague: 'L1', prevPos: 9, moveType: 'RETAIN', badge: '🔥 #9 S55 (12M bez porażki) → Ekstraklasa (L1)' },
+    'piotr pastuszak': { targetLeague: 'L1', prevLeague: 'L1', prevPos: 10, moveType: 'RETAIN', badge: '✅ #10 S55 → Ekstraklasa (L1)' },
+    'rafal jonczyk': { targetLeague: 'L1', prevLeague: 'L1', prevPos: 11, moveType: 'RETAIN', badge: '✅ #11 S55 → Ekstraklasa (L1)' },
+    'maciek maciejewski': { targetLeague: 'L1', prevLeague: 'L1', prevPos: 12, moveType: 'RETAIN', badge: '✅ #12 S55 → Ekstraklasa (L1)' },
+    'dawid walaszek': { targetLeague: 'L1', prevLeague: 'L1', prevPos: 13, moveType: 'RETAIN', badge: '✅ #13 S55 → Ekstraklasa (L1)' },
+    'patryk dzierza': { targetLeague: 'L1', prevLeague: 'L2', prevPos: 1, moveType: 'PROMOTION', badge: '🥇⬆️ AWANS Z 2. LIGI (#1 • 70 pkt) → Ekstraklasa (L1)' },
+    'tomasz falat': { targetLeague: 'L1', prevLeague: 'L2', prevPos: 2, moveType: 'PROMOTION', badge: '🥈⬆️ AWANS Z 2. LIGI (#2 • 69 pkt) → Ekstraklasa (L1)' },
+    'adrian balinski': { targetLeague: 'L1', prevLeague: 'L2', prevPos: 3, moveType: 'PROMOTION', badge: '🥉⬆️ AWANS Z 2. LIGI (#3 • 62 pkt) → Ekstraklasa (L1)' },
+    'rafal warzecha': { targetLeague: 'L2', prevLeague: 'L1', prevPos: 14, moveType: 'RELEGATION', badge: '⬇️ SPADEK Z EKSTRAKLASY (#14 S55) → 2. Liga (L2)' },
+    'mateusz olczyk': { targetLeague: 'L2', prevLeague: 'L1', prevPos: 15, moveType: 'RELEGATION', badge: '⬇️ SPADEK Z EKSTRAKLASY (#15 S55) → 2. Liga (L2)' },
+    'krystian rachwalski': { targetLeague: 'L2', prevLeague: 'L1', prevPos: 16, moveType: 'RELEGATION', badge: '⬇️ SPADEK Z EKSTRAKLASY (#16 S55) → 2. Liga (L2)' },
+    'oskar cwilichowski': { targetLeague: 'L2', prevLeague: 'L2', prevPos: 4, moveType: 'RETAIN', badge: '✅ #4 L2 S55 → 2. Liga (L2)' },
+    'lukasz jawor': { targetLeague: 'L2', prevLeague: 'L2', prevPos: 5, moveType: 'RETAIN', badge: '✅ #5 L2 S55 → 2. Liga (L2)' },
+    'piotr ciepichal': { targetLeague: 'L2', prevLeague: 'L2', prevPos: 6, moveType: 'RETAIN', badge: '✅ #6 L2 S55 → 2. Liga (L2)' },
+    'grzegorz grzegorzyca': { targetLeague: 'L2', prevLeague: 'L2', prevPos: 7, moveType: 'RETAIN', badge: '✅ #7 L2 S55 → 2. Liga (L2)' },
+    'krystian bujak': { targetLeague: 'L2', prevLeague: 'L2', prevPos: 8, moveType: 'RETAIN', badge: '✅ #8 L2 S55 → 2. Liga (L2)' },
+    'kuba zdrojewski': { targetLeague: 'L2', prevLeague: 'L2', prevPos: 9, moveType: 'RETAIN', badge: '✅ #9 L2 S55 → 2. Liga (L2)' },
+    'piotr sitny': { targetLeague: 'L2', prevLeague: 'L2', prevPos: 10, moveType: 'RETAIN', badge: '✅ #10 L2 S55 → 2. Liga (L2)' },
+    'michal zawada': { targetLeague: 'L2', prevLeague: 'L2', prevPos: 11, moveType: 'RETAIN', badge: '✅ #11 L2 S55 → 2. Liga (L2)' },
+    'marcin ptaszyna': { targetLeague: 'L2', prevLeague: 'L2', prevPos: 12, moveType: 'RETAIN', badge: '✅ #12 L2 S55 → 2. Liga (L2)' },
+    'pawel kuzmicki': { targetLeague: 'L2', prevLeague: 'L2', prevPos: 13, moveType: 'RETAIN', badge: '✅ #13 L2 S55 → 2. Liga (L2)' },
+    'filip majer': { targetLeague: 'L2', prevLeague: 'L2', prevPos: 14, moveType: 'RETAIN', badge: '✅ #14 L2 S55 (brak spadków z L2) → 2. Liga (L2)' }
+  };
+
+  function getRecommendedS56DivisionInfo(playerOrReg) {
+    if (!playerOrReg) return null;
+    const cands = [];
+    if (typeof playerOrReg === 'string') {
+      cands.push(playerOrReg);
+    } else {
+      if (playerOrReg.historicalArchiveName) cands.push(playerOrReg.historicalArchiveName);
+      if (playerOrReg.linkedHistoricalName) cands.push(playerOrReg.linkedHistoricalName);
+      if (playerOrReg.name) cands.push(playerOrReg.name);
+    }
+    for (let i = 0; i < cands.length; i++) {
+      const fk = canonicalArchiveFold(cands[i]);
+      if (fk && S56_POST_S55_DIVISION_MAP[fk]) {
+        return S56_POST_S55_DIVISION_MAP[fk];
+      }
+    }
+    return null;
+  }
+
+  function applySeason55FinaleSettlementClient(targetState) {
+    if (!targetState || !Array.isArray(targetState.players)) return;
+    if (targetState.s55FinaleSettlementVersion === '2026-12-05-S55-FINALE-V1') return;
+    const seasonNum = Number(targetState.season || 56);
+    const hasMatches = Array.isArray(targetState.matches) && targetState.matches.length > 0;
+    const movedPids = {};
+    if (seasonNum === 56 && !hasMatches) {
+      targetState.players.forEach(function (pl) {
+        if (!pl || pl.isPlaceholder || pl.gdprDeleted || pl.active === false) return;
+        const info = getRecommendedS56DivisionInfo(pl);
+        if (!info) return;
+        if (info.moveType === 'PROMOTION' && pl.leagueId !== 'L1') {
+          pl.leagueId = 'L1';
+          movedPids[String(pl.id)] = 'L1';
+          if (!Array.isArray(pl.notifications)) pl.notifications = [];
+          pl.notifications.unshift({
+            id: 'NOTIF_S55_PROMO_' + pl.id,
+            time: nowFormatted(),
+            text: '⬆️ OFICJALNY AWANS DO EKSTRAKLASY (Sezon 56)! Gratulacje za podium 2. Ligi w zakończonym Sezonie 55!'
+          });
+        } else if (info.moveType === 'RELEGATION' && pl.leagueId !== 'L2') {
+          pl.leagueId = 'L2';
+          movedPids[String(pl.id)] = 'L2';
+          if (!Array.isArray(pl.notifications)) pl.notifications = [];
+          pl.notifications.unshift({
+            id: 'NOTIF_S55_RELEG_' + pl.id,
+            time: nowFormatted(),
+            text: '⬇️ Oficjalne przeniesienie z Ekstraklasy do 2. Ligi na Sezon 56 po zakończeniu Sezonu 55.'
+          });
+        }
+      });
+      if (Object.keys(movedPids).length > 0 && Array.isArray(targetState.registrations)) {
+        targetState.registrations.forEach(function (rg) {
+          if (rg && rg.assignedPlayerId && movedPids[String(rg.assignedPlayerId)]) {
+            rg.assignedLeague = movedPids[String(rg.assignedPlayerId)];
+          }
+        });
+      }
+    }
+    syncAllPlayersHistoricalStatsInMemory(targetState, true);
+    targetState.s55FinaleSettlementVersion = '2026-12-05-S55-FINALE-V1';
+  }
+
   function reconcileHistoricalStateInternal(targetState, options) {
     if (!targetState) return { updatedPlayers: 0 };
     const opts = options && typeof options === 'object' ? options : {};
     const archData = window.SMPL_ARCHIVE_DATA;
     if (!archData) return { updatedPlayers: 0 };
 
-    const archVer = archData.ARCHIVE_RECALC_VERSION || '2026-11-23-S55-GSHEETS-V5';
+    const archVer = archData.ARCHIVE_RECALC_VERSION || '2026-12-05-S55-FINAL-V6';
     const archSeasons = archData.HISTORICAL_SEASONS || [];
     const archGen = archData.GENERAL_RANKING || [];
     const arch5 = archData.FIVE_SEASON_RANKING || [];
@@ -1347,9 +1442,10 @@ window.SMPL_DB = (function () {
     if (needsRecalc) {
       __histCatalogCacheKey = '';
       __histCatalogCache = null;
-      updatedPlayers = syncAllPlayersHistoricalStatsInMemory(targetState, Boolean(opts.includeUnlinkedByName));
+      updatedPlayers = syncAllPlayersHistoricalStatsInMemory(targetState, true);
       targetState.archiveRecalcVersion = archVer;
     }
+    applySeason55FinaleSettlementClient(targetState);
 
     const s55LinkedCount = (targetState.players || []).filter(function (pl) {
       return pl && !pl.isPlaceholder && Boolean(findPlayerS55Record(targetState, pl));
@@ -3868,8 +3964,17 @@ state = enrichFromArchive(data.state);
 
     const linkedHistName = reg.playedBefore && reg.linkedHistoricalName ? String(reg.linkedHistoricalName).trim() : '';
     const archiveMap = (window.SMPL_ARCHIVE_DATA && window.SMPL_ARCHIVE_DATA.PLAYER_TROPHIES_MAP) || {};
+    const foldedLookup = canonicalArchiveFold(linkedHistName || reg.name || '');
+    let foldedMatchedTrophies = null;
+    if (foldedLookup) {
+      Object.keys(archiveMap).forEach(function (k) {
+        if (!foldedMatchedTrophies && canonicalArchiveFold(k) === foldedLookup) {
+          foldedMatchedTrophies = archiveMap[k];
+        }
+      });
+    }
     const rawArchiveTrophies =
-      (linkedHistName && archiveMap[linkedHistName]) || archiveMap[reg.name] || null;
+      (linkedHistName && archiveMap[linkedHistName]) || archiveMap[reg.name] || foldedMatchedTrophies || null;
     const existingTrophies = rawArchiveTrophies
       ? (window.SMPL_ENGINE && typeof window.SMPL_ENGINE.sanitizeAndDedupeSeasonTrophies === 'function'
           ? window.SMPL_ENGINE.sanitizeAndDedupeSeasonTrophies(JSON.parse(JSON.stringify(rawArchiveTrophies)), [])
@@ -6832,31 +6937,28 @@ state = enrichFromArchive(data.state);
   }
 
   function getExcelSeason56Estimate() {
-    // Dokładne wyliczenie z arkusza Google Sheets „ODSWIEŻONA WERSJA LIGI” (stan 2026-11-23):
-    // Ekstraklasa S55: 138/240 (57.5%) — K1–K8 ukończone w 100%, zostało 7 kolejek (K9–K15 = 102 mecze).
-    // Liga 2 S55: 128/182 realnych meczów (70.3%) — K1–K8 ukończone w 100%, zostały 54 mecze realne.
-    // Tempo: 4 kolejki/tydzień (termin do niedzieli 23:59) -> Tydz. 3 (K9–K12: 29.11), Tydz. 4 (K13–K15: 6.12.2026).
-    // + 2 tygodnie przerwy międzysezonowej (7.12 – 20.12.2026) -> Start Sezonu 56: Poniedziałek 21.12.2026, 18:00 CET.
+    // Oficjalny stan po zakończeniu Sezonu 55 w 100% (2026-12-05):
+    // Ekstraklasa S55: 240/240 (100.0%) • Liga 2 S55: 182/182 meczów realnych (100.0%).
     return {
-      asOfDate: '2026-11-23',
-      sourceLabel: 'Google Sheets: ODSWIEŻONA WERSJA LIGI (Sezon 55)',
-      s55L1Played: 138,
+      asOfDate: '2026-12-05',
+      sourceLabel: 'Google Sheets: ODSWIEŻONA WERSJA LIGI (Sezon 55 — UKOŃCZONY 100%)',
+      s55L1Played: 240,
       s55L1Total: 240,
-      s55L1Pct: 57.5,
-      s55L1RemainingMatches: 102,
-      s55L2RealPlayed: 128,
+      s55L1Pct: 100.0,
+      s55L1RemainingMatches: 0,
+      s55L2RealPlayed: 182,
       s55L2RealTotal: 182,
-      s55L2Pct: 70.3,
-      s55L2RemainingMatches: 54,
-      completedRounds: 8,
+      s55L2Pct: 100.0,
+      s55L2RemainingMatches: 0,
+      completedRounds: 15,
       totalRounds: 15,
-      remainingRounds: 7,
+      remainingRounds: 0,
       roundsPerWeek: 4,
-      remainingPlayWeeks: 2,
-      s55EstimatedEndDate: '2026-12-06',
-      s55EstimatedEndLabel: 'Niedziela, 6 grudnia 2026 (23:59)',
+      remainingPlayWeeks: 0,
+      s55EstimatedEndDate: '2026-12-05',
+      s55EstimatedEndLabel: 'Zakończony oficjalnie (5 grudnia 2026)',
       breakWeeks: 2,
-      breakRangeLabel: '7–20 grudnia 2026 (14 dni)',
+      breakRangeLabel: '6–20 grudnia 2026 (przerwa międzysezonowa)',
       recommendedStartDate: '2026-12-21',
       recommendedStartTime: '18:00',
       recommendedStartLabel: 'Poniedziałek, 21 grudnia 2026 • 18:00',
@@ -12542,6 +12644,7 @@ state = enrichFromArchive(data.state);
     addByeSlotPlayer,
     adminRecalculateAllHistoricalStats,
     findPlayerS55Record,
+    getRecommendedS56DivisionInfo,
     canonicalArchiveName,
     findArchiveEntryByName,
     setCustomCrest,

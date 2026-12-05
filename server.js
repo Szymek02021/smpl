@@ -390,7 +390,134 @@ function verifySecretLocal(record, plainInput) {
   return false;
 }
 
+function foldPlServerName(raw) {
+  let s = String(raw || '').trim().toLowerCase()
+    .replace(/ą/g, 'a').replace(/ć/g, 'c').replace(/ę/g, 'e').replace(/ł/g, 'l')
+    .replace(/ń/g, 'n').replace(/ó/g, 'o').replace(/ś/g, 's').replace(/[źż]/g, 'z')
+    .replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const aliases = {
+    'piotrek sitny': 'piotr sitny',
+    'maciej maciejewski': 'maciek maciejewski',
+    'piort pastuszak': 'piotr pastuszak',
+    'piote pastuszak': 'piotr pastuszak'
+  };
+  return aliases[s] || s;
+}
+
+function ensureS55FinaleSettledOnDisk() {
+  if (!fs.existsSync(DB_FILE)) return;
+  let raw = '';
+  try { raw = fs.readFileSync(DB_FILE, 'utf8'); } catch (e) { return; }
+  if (!raw || raw.length < 20 || raw.indexOf('"2026-12-05-S55-FINALE-V1"') !== -1) return;
+  let db = null;
+  try { db = JSON.parse(raw); } catch (e) { return; }
+  if (!db || !Array.isArray(db.players)) return;
+
+  const seasonNum = Number(db.season || 56);
+  const hasMatches = Array.isArray(db.matches) && db.matches.length > 0;
+  const promoToL1 = { 'patryk dzierza': true, 'tomasz falat': true, 'adrian balinski': true };
+  const relegToL2 = { 'rafal warzecha': true, 'mateusz olczyk': true, 'krystian rachwalski': true };
+  const s55Trophies = {
+    'patryk warzybok': [
+      { id: 'tr_s55_L1_1', icon: '🏆', title: 'Mistrz Ekstraklasy Score Match Liga (54 pkt)', season: 'Sezon 55', rarity: 'LEGENDARY' }
+    ],
+    'michal wu': [
+      { id: 'tr_s55_L1_2', icon: '🥈', title: 'Wicemistrz Ekstraklasy Score Match Liga (53 pkt)', season: 'Sezon 55', rarity: 'GOLD' },
+      { id: 'tr_s55_golden_boot_smpl', icon: '👟', title: 'Złoty But SMPL & Król Strzelców Ekstraklasy (39 goli • 58,5 pkt ZB)', season: 'Sezon 55', rarity: 'LEGENDARY' }
+    ],
+    'kacper kurczewski': [
+      { id: 'tr_s55_L1_3', icon: '🥉', title: '3. Miejsce Ekstraklasy Score Match Liga (52 pkt)', season: 'Sezon 55', rarity: 'SILVER' },
+      { id: 'tr_s55_bronze_boot_smpl', icon: '👟', title: 'Brązowy But SMPL (36 goli w Ekstraklasie • 54,0 pkt ZB)', season: 'Sezon 55', rarity: 'GOLD' }
+    ],
+    'rafal lewandowski': [
+      { id: 'tr_s55_iron_curtain_l1', icon: '🧤', title: 'Złote Rękawice — Żelazna Kurtyna Ekstraklasy (12/30 CS • 40,0%)', season: 'Sezon 55', rarity: 'LEGENDARY' },
+      { id: 'tr_s55_best_defense_l1', icon: '🛡️', title: 'Najlepsza Defensywa Ekstraklasy (tylko 23 stracone gole w 30 m.)', season: 'Sezon 55', rarity: 'GOLD' }
+    ],
+    'marcin chorobowicz': [
+      { id: 'tr_s55_unbeaten_streak_l1', icon: '🔥', title: 'Seria Niepokonanego Ekstraklasy (12 meczów z rzędu bez porażki)', season: 'Sezon 55', rarity: 'GOLD' }
+    ],
+    'patryk dzierza': [
+      { id: 'tr_s55_L2_1', icon: '🏆', title: 'Mistrz 2. Ligi Score Match Liga — Awans do Ekstraklasy (70 pkt)', season: 'Sezon 55', rarity: 'GOLD' },
+      { id: 'tr_s55_iron_curtain_all', icon: '🧤', title: 'Złota Kurtyna SMPL — Rekord Czystych Kont (16/26 CS • 61,5% & 13 str. goli)', season: 'Sezon 55', rarity: 'LEGENDARY' }
+    ],
+    'tomasz falat': [
+      { id: 'tr_s55_L2_2', icon: '🥈', title: 'Wicemistrz 2. Ligi Score Match Liga — Awans do Ekstraklasy (69 pkt)', season: 'Sezon 55', rarity: 'SILVER' },
+      { id: 'tr_s55_golden_boot_l2', icon: '👟', title: 'Złoty But 2. Ligi & Rekord Strzelecki Sezonu (45 goli / 37 real. • seria 12W)', season: 'Sezon 55', rarity: 'LEGENDARY' }
+    ],
+    'adrian balinski': [
+      { id: 'tr_s55_L2_3', icon: '🥉', title: '3. Miejsce 2. Ligi Score Match Liga — Awans do Ekstraklasy (62 pkt)', season: 'Sezon 55', rarity: 'SILVER' },
+      { id: 'tr_s55_silver_gloves_l2', icon: '🧤', title: 'Srebrne Rękawice 2. Ligi (13/26 CS • 50,0% na zero)', season: 'Sezon 55', rarity: 'SILVER' }
+    ]
+  };
+  const bonusByFold = {
+    'patryk warzybok': 500, 'michal wu': 500, 'patryk dzierza': 450, 'tomasz falat': 450,
+    'kacper kurczewski': 350, 'rafal lewandowski': 350, 'adrian balinski': 300, 'marcin chorobowicz': 200
+  };
+  if (!db.competitions || typeof db.competitions !== 'object') {
+    db.competitions = { season: seasonNum, awardedHonors: {}, playerShop: { unlocks: {}, bonusCoins: {}, giftHistory: [] } };
+  }
+  if (!db.competitions.playerShop) db.competitions.playerShop = { unlocks: {}, bonusCoins: {}, giftHistory: [] };
+  if (!db.competitions.playerShop.bonusCoins) db.competitions.playerShop.bonusCoins = {};
+  if (!db.competitions.awardedHonors) db.competitions.awardedHonors = {};
+
+  const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
+  const movedPids = {};
+  for (const pl of db.players) {
+    if (!pl || pl.isPlaceholder || pl.gdprDeleted) continue;
+    const fk = foldPlServerName(pl.historicalArchiveName || pl.name || '');
+    if (!fk) continue;
+    if (seasonNum === 56 && !hasMatches && pl.active !== false) {
+      if (promoToL1[fk] && pl.leagueId !== 'L1') {
+        pl.leagueId = 'L1';
+        movedPids[String(pl.id)] = 'L1';
+        if (!Array.isArray(pl.notifications)) pl.notifications = [];
+        pl.notifications.unshift({ id: 'NOTIF_S55_PROMO_' + pl.id, time: nowStr, text: '⬆️ OFICJALNY AWANS DO EKSTRAKLASY (Sezon 56)! Gratulacje za podium 2. Ligi w zakończonym Sezonie 55!' });
+      } else if (relegToL2[fk] && pl.leagueId !== 'L2') {
+        pl.leagueId = 'L2';
+        movedPids[String(pl.id)] = 'L2';
+        if (!Array.isArray(pl.notifications)) pl.notifications = [];
+        pl.notifications.unshift({ id: 'NOTIF_S55_RELEG_' + pl.id, time: nowStr, text: '⬇️ Oficjalne przeniesienie z Ekstraklasy do 2. Ligi na Sezon 56 po zakończeniu Sezonu 55.' });
+      }
+    }
+    if (s55Trophies[fk]) {
+      if (!Array.isArray(pl.trophies)) pl.trophies = [];
+      const exIds = {};
+      pl.trophies.forEach((t) => { if (t && t.id) exIds[String(t.id)] = true; });
+      const addList = s55Trophies[fk].filter((t) => !exIds[t.id]);
+      if (addList.length > 0) {
+        pl.trophies = addList.concat(pl.trophies);
+      }
+    }
+    if (bonusByFold[fk] && pl.id) {
+      const pid = String(pl.id);
+      db.competitions.playerShop.bonusCoins[pid] = Number(db.competitions.playerShop.bonusCoins[pid] || 0) + bonusByFold[fk];
+    }
+  }
+  if (Object.keys(movedPids).length > 0 && Array.isArray(db.registrations)) {
+    for (const rg of db.registrations) {
+      if (rg && rg.assignedPlayerId && movedPids[String(rg.assignedPlayerId)]) {
+        rg.assignedLeague = movedPids[String(rg.assignedPlayerId)];
+      }
+    }
+  }
+  db.competitions.awardedHonors.season55Finale = {
+    completedAt: '2026-12-05',
+    championL1: 'Patryk Warzybok (54 pkt)',
+    championL2: 'Patryk Dzierża (70 pkt)',
+    goldenBootSmpl: 'Michał Wu (39 goli L1 • 58,5 pkt ZB) & Tomasz Fałat (45 goli L2 / 37 real.)',
+    ironCurtainSmpl: 'Patryk Dzierża (16/26 CS • L2) & Rafał Lewandowski (12/30 CS • L1)',
+    promotedToL1: ['Patryk Dzierża', 'Tomasz Fałat', 'Adrian Baliński'],
+    relegatedToL2: ['Rafał Warzecha', 'Mateusz Olczyk', 'Krystian Rachwalski']
+  };
+  db.s55FinaleSettlementVersion = '2026-12-05-S55-FINALE-V1';
+  try {
+    if (fs.statSync(DB_FILE).size > 100) fs.copyFileSync(DB_FILE, BACKUP_FILE);
+    fs.writeFileSync(DB_FILE, JSON.stringify(db), 'utf8');
+  } catch (e) {}
+}
+
 function readDbJson() {
+  ensureS55FinaleSettledOnDisk();
   for (const cand of [DB_FILE, BACKUP_FILE]) {
     if (fs.existsSync(cand)) {
       try {
@@ -1622,6 +1749,7 @@ const server = http.createServer((req, res) => {
         return sendJson(res, 200, { ok: true, snapshots: items });
       }
 
+      ensureS55FinaleSettledOnDisk();
       if (fs.existsSync(DB_FILE)) {
         try {
           const st = fs.statSync(DB_FILE);
@@ -4426,7 +4554,8 @@ const server = http.createServer((req, res) => {
               return sendJson(res, 403, { ok: false, error: '🚧 ' + (prevDb.portalSettings.maintenanceMode.message || 'Trwa przerwa techniczna — wysyłanie wyników chwilowo wstrzymane.') });
             }
           }
-          if (fs.existsSync(DB_FILE)) {
+          ensureS55FinaleSettledOnDisk();
+      if (fs.existsSync(DB_FILE)) {
             try {
               fs.copyFileSync(DB_FILE, BACKUP_FILE);
             } catch (e) {}

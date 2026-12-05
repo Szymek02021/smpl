@@ -3942,20 +3942,20 @@ window.SMPL_FORMS_ADMIN = (function () {
       window.SMPL_DB && typeof window.SMPL_DB.getExcelSeason56Estimate === 'function'
         ? window.SMPL_DB.getExcelSeason56Estimate()
         : {
-            s55L1Played: 138,
+            s55L1Played: 240,
             s55L1Total: 240,
-            s55L1Pct: 57.5,
-            s55L1RemainingMatches: 102,
-            s55L2RealPlayed: 128,
+            s55L1Pct: 100.0,
+            s55L1RemainingMatches: 0,
+            s55L2RealPlayed: 182,
             s55L2RealTotal: 182,
-            s55L2Pct: 70.3,
-            completedRounds: 8,
-            remainingRounds: 7,
+            s55L2Pct: 100.0,
+            completedRounds: 15,
+            remainingRounds: 0,
             roundsPerWeek: 4,
-            s55EstimatedEndDate: '2026-12-06',
-            s55EstimatedEndLabel: 'Niedziela, 6 grudnia 2026',
+            s55EstimatedEndDate: '2026-12-05',
+            s55EstimatedEndLabel: 'Zakończony oficjalnie (5 grudnia 2026)',
             breakWeeks: 2,
-            breakRangeLabel: '7–20 grudnia 2026 (14 dni)',
+            breakRangeLabel: '6–20 grudnia 2026',
             recommendedStartDate: '2026-12-21',
             recommendedStartTime: '18:00',
             recommendedStartLabel: 'Poniedziałek, 21 grudnia 2026 • 18:00'
@@ -4133,25 +4133,25 @@ window.SMPL_FORMS_ADMIN = (function () {
               </span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
-              <div class="rounded-xl p-2.5 bg-slate-950/90 border border-white/10">
+              <div class="rounded-xl p-2.5 bg-slate-950/90 border border-emerald-400/35">
                 <div class="text-[10px] font-display font-bold uppercase text-amber-300">1. Ekstraklasa S55</div>
-                <div class="font-display font-black text-white text-sm mt-0.5">${cdEst.s55L1Played} / ${cdEst.s55L1Total} (${cdEst.s55L1Pct}%)</div>
-                <div class="text-[10px] text-slate-400 mt-0.5">K1–K8 (100%) • zostało ${cdEst.remainingRounds} kol. (K9–K15)</div>
+                <div class="font-display font-black text-emerald-300 text-sm mt-0.5">✅ ${cdEst.s55L1Played} / ${cdEst.s55L1Total} (${cdEst.s55L1Pct}%)</div>
+                <div class="text-[10px] text-slate-300 mt-0.5">🏆 Mistrz: Patryk Warzybok (54 pkt)</div>
               </div>
-              <div class="rounded-xl p-2.5 bg-slate-950/90 border border-white/10">
+              <div class="rounded-xl p-2.5 bg-slate-950/90 border border-emerald-400/35">
                 <div class="text-[10px] font-display font-bold uppercase text-sky-300">2. Liga 2 S55</div>
-                <div class="font-display font-black text-white text-sm mt-0.5">${cdEst.s55L2RealPlayed} / ${cdEst.s55L2RealTotal} (${cdEst.s55L2Pct}%)</div>
-                <div class="text-[10px] text-slate-400 mt-0.5">K1–K8 (100%) • wyprzedza Ekstraklasę</div>
+                <div class="font-display font-black text-emerald-300 text-sm mt-0.5">✅ ${cdEst.s55L2RealPlayed} / ${cdEst.s55L2RealTotal} (${cdEst.s55L2Pct}%)</div>
+                <div class="text-[10px] text-slate-300 mt-0.5">🥇 Mistrz &amp; Awans: Patryk Dzierża (70 pkt)</div>
               </div>
               <div class="rounded-xl p-2.5 bg-slate-950/90 border border-white/10">
-                <div class="text-[10px] font-display font-bold uppercase text-emerald-300">3. Finisz S55 (≈ 2 tyg.)</div>
-                <div class="font-display font-black text-white text-sm mt-0.5">~6 grudnia 2026</div>
-                <div class="text-[10px] text-slate-400 mt-0.5">Tydz. 3 (K9–12) + Tydz. 4 (K13–15)</div>
+                <div class="text-[10px] font-display font-bold uppercase text-emerald-300">3. Awanse &amp; Spadki S55</div>
+                <div class="font-display font-black text-white text-sm mt-0.5">⬆️ 3 do L1 • ⬇️ 3 do L2</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Brak spadków poniżej 2. Ligi</div>
               </div>
               <div class="rounded-xl p-2.5 bg-amber-500/15 border border-amber-400/50">
-                <div class="text-[10px] font-display font-bold uppercase text-amber-200">4. + 2 Tyg. Przerwy ➔ S56</div>
+                <div class="text-[10px] font-display font-bold uppercase text-amber-200">4. Start Sezonu 56</div>
                 <div class="font-display font-black text-amber-300 text-sm mt-0.5">21.12.2026 • 18:00</div>
-                <div class="text-[10px] text-amber-100/80 mt-0.5">Przerwa 7–20.12 (14 dni) ➔ Start!</div>
+                <div class="text-[10px] text-amber-100/80 mt-0.5">Przerwa 6–20.12 ➔ Start S56!</div>
               </div>
             </div>
           </div>
@@ -4591,6 +4591,18 @@ window.SMPL_FORMS_ADMIN = (function () {
                                    ? `<div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/40 text-[11px] font-bold text-emerald-200">🏛️ Auto-dopasowano S1–S55: <strong>${escapeHtml(autoMatch.name)}</strong></div>`
                                    : `<div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-slate-800 border border-white/10 text-[10px] font-semibold text-slate-300">🆕 Nowy gracz (możesz dopisać historię)</div>`
                                }
+                               ${(() => {
+                                 const s56Rec = (window.SMPL_DB && typeof window.SMPL_DB.getRecommendedS56DivisionInfo === 'function')
+                                   ? window.SMPL_DB.getRecommendedS56DivisionInfo(r)
+                                   : null;
+                                 if (!s56Rec) return '';
+                                 const recCls = s56Rec.moveType === 'PROMOTION'
+                                   ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200'
+                                   : s56Rec.moveType === 'RELEGATION'
+                                   ? 'bg-rose-500/20 border-rose-400/55 text-rose-200'
+                                   : 'bg-sky-500/15 border-sky-400/45 text-sky-200';
+                                 return `<div class="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-display font-black uppercase ${recCls}">${escapeHtml(s56Rec.badge)}</div>`;
+                               })()}
                              </div>
                            </div>
                          </div>

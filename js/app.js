@@ -291,7 +291,7 @@ window.SMPL_APP = (function () {
 
   const archiveState = {
     mode: 'SEASONS',
-    seasonNumber: 54,
+    seasonNumber: 55,
     leagueId: 'L1',
     seasonGroup: 'ALL',
     playerName: '',
@@ -7910,7 +7910,7 @@ window.SMPL_APP = (function () {
           return `
             <div class="mb-4 p-3 rounded-xl bg-amber-500/10 border border-amber-400/35 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div>
-                <div class="text-[10px] font-display font-black uppercase text-amber-300">⏳ Obecny wynik w Sezonie 55 (Półmetek) • ${window.SMPL_VIEWS.escapeHtml(quickS55.leagueLabel)}</div>
+                <div class="text-[10px] font-display font-black uppercase text-amber-300">${quickS55.inProgress ? '⏳ Obecny wynik w Sezonie 55' : '🏆 Oficjalny wynik końcowy w Sezonie 55 (100% meczów)'} • ${window.SMPL_VIEWS.escapeHtml(quickS55.leagueLabel)}</div>
                 <div class="text-white font-bold mt-0.5">
                   #${quickS55.pos} • <span class="text-amber-300">${quickS55.PKT} pkt</span> • ${quickS55.M}M (${quickS55.W}W-${quickS55.R}R-${quickS55.P}P) • ${quickS55.BZ}:${quickS55.BS} • 🧤 ${quickS55.cs} CS
                 </div>
@@ -8613,7 +8613,7 @@ window.SMPL_APP = (function () {
       activeTab = 'archive';
       archiveState.mode = 'SEASONS';
       archiveState.seasonNumber = 55;
-      showToast('⏳ Otwarto tabelę Sezonu 55 (W trakcie — półmetek).');
+      showToast('🏆 Otwarto Oficjalne Wyniki i Galę Finału Sezonu 55 (100% meczów).');
     } else if (mode === 'ARCHIVE_ALL') {
       activeTab = 'archive';
       archiveState.mode = 'SEASONS';

@@ -289,6 +289,14 @@ window.SMPL_AI = (function () {
   // Pełna Baza Wiedzy Startowej SMPL (pokrywa typowe pytania graczy na starcie i podczas ligi)
   const BASE_KB = [
     {
+      id: 'KB_S55_FINALE_SUMMARY',
+      category: 'Karty UT & Archiwum',
+      title: 'Kto wygrał Sezon 55, Złoty But, Czyste Konta oraz kto awansował i spadł na Sezon 56?',
+      keywords: ['sezon 55', 's55', 'mistrz', 'awans', 'awanse', 'spadek', 'spadki', 'zloty but', 'król strzelców', 'czyste konta', 'zelazna kurtyna', 'warzybok', 'dzierza', 'falat', 'balinski', 'wu', 'kurczewski', 'lewandowski'],
+      learnedPhrases: ['kto wygral sezon 55', 'kto awansowal do ekstraklasy po 55 sezonie', 'kto spadl z ekstraklasy w 55 sezonie', 'kto zdobyl zloty but w sezonie 55', 'podsumowanie sezonu 55'],
+      answer: '**Oficjalne wyniki zamkniętego Sezonu 55 (100% — 422 mecze, 832 gole):**\n• **Ekstraklasa (L1):** 🥇 **Patryk Warzybok** (54 pkt — 1. tytuł w karierze!), 🥈 **Michał Wu** (53 pkt), 🥉 **Kacper Kurczewski** (52 pkt).\n• **Awans z 2. Ligi do Ekstraklasy (L2 ➔ L1):** 🥇⬆️ **Patryk Dzierża** (70 pkt), 🥈⬆️ **Tomasz Fałat** (69 pkt), 🥉⬆️ **Adrian Baliński** (62 pkt).\n• **Spadek wyłącznie z Ekstraklasy do 2. Ligi (L1 ➔ L2):** ⬇️ **Rafał Warzecha** (#14, 33 pkt), **Mateusz Olczyk** (#15, 31 pkt), **Krystian Rachwalski** (#16, 21 pkt). Z 2. Ligi nikt nie spada (**Filip Majer** #14 zostaje w L2!).\n• **Nagrody indywidualne:** 👟 **Złoty But SMPL:** Michał Wu (39G = 58,5 pkt) • 🎯 **Złoty But 2. Ligi & Rekord Goli:** Tomasz Fałat (45G, seria 16M bez porażki) • 🧱 **Złota Kurtyna S55:** Patryk Dzierża (16/26 CS, 13 BS) • 🧤 **Złote Rękawice L1:** Rafał Lewandowski (12/30 CS, 23 BS) • 🔥 **Seria L1:** Marcin Chorobowicz (12M bez porażki).'
+    },
+    {
       id: 'KB_ARCHIVE_UT_EXPLORER',
       category: 'Karty UT & Archiwum',
       title: 'Jak wyszukać Kartę UT po imieniu, nazwisku, nicku, sezonie lub lidze (nawet bez konta)?',

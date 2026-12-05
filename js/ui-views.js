@@ -12,6 +12,306 @@ window.SMPL_VIEWS = (function () {
       .replace(/"/g, '&quot;');
   }
 
+  function escapeJsAttrQuote(str) {
+    return escapeHtml(str).replace(/'/g, "\\'");
+  }
+
+  function foldPlUiName(str) {
+    return String(str || '')
+      .toLowerCase()
+      .replace(/ł/g, 'l')
+      .replace(/ą/g, 'a')
+      .replace(/ć/g, 'c')
+      .replace(/ę/g, 'e')
+      .replace(/ń/g, 'n')
+      .replace(/ó/g, 'o')
+      .replace(/ś/g, 's')
+      .replace(/[źż]/g, 'z')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function renderSeason55GrandFinaleHubHtml(state, isCompact) {
+    const rep = window.SMPL_ARCHIVE_DATA && window.SMPL_ARCHIVE_DATA.SEASON_55_FINALE_REPORT;
+    if (!rep) return '';
+
+    const uid = isCompact ? 'standings' : 'archive';
+    const activeByFold = {};
+    const aliasFold = {
+      'piotrek sitny': 'piotr sitny',
+      'oskar cwilichowski': 'oskar cwilichowski'
+    };
+    (state && Array.isArray(state.players) ? state.players : []).forEach(function (pl) {
+      if (!pl || !pl.name) return;
+      let f = foldPlUiName(pl.name);
+      if (aliasFold[f]) f = aliasFold[f];
+      activeByFold[f] = pl;
+    });
+
+    const awards = Array.isArray(rep.awards) ? rep.awards : [];
+    const promos = Array.isArray(rep.promotions) ? rep.promotions : [];
+    const relegs = Array.isArray(rep.relegations) ? rep.relegations : [];
+    const rosterL1 = (rep.s56TargetRosters && Array.isArray(rep.s56TargetRosters.L1)) ? rep.s56TargetRosters.L1 : [];
+    const rosterL2 = (rep.s56TargetRosters && Array.isArray(rep.s56TargetRosters.L2)) ? rep.s56TargetRosters.L2 : [];
+
+    function renderRosterSlot(slot, idx) {
+      const f = foldPlUiName(slot.name);
+      const canon = aliasFold[f] || f;
+      const activePl = activeByFold[canon] || null;
+      const isPromo = slot.status === 'PROMOTED_FROM_L2';
+      const isReleg = slot.status === 'RELEGATED_FROM_L1';
+      const tagBadge = isPromo
+        ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[10px] font-display font-black uppercase">⬆️ Awans z L2 (#' + slot.prevPos + ')</span>'
+        : isReleg
+        ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/40 text-[10px] font-display font-black uppercase">⬇️ Spadek z L1 (#' + slot.prevPos + ')</span>'
+        : '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-white/10 text-[10px] font-semibold">Utrzymanie (#' + slot.prevPos + ' ' + escapeHtml(slot.prevLeague) + ')</span>';
+      const accountPill = activePl
+        ? '<span class="px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 text-[10px] font-bold">🟢 Konto (' + escapeHtml(activePl.leagueId) + ')</span>'
+        : '<span class="px-1.5 py-0.5 rounded-full bg-slate-900 text-slate-400 border border-white/10 text-[10px]">⏳ Do zapisu</span>';
+
+      return `
+        <li class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950/75 border ${isPromo ? 'border-emerald-400/35' : isReleg ? 'border-rose-400/35' : 'border-white/10'}">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-slate-900 border border-white/15 font-display font-black text-[11px] text-amber-300 flex-shrink-0">${idx + 1}</span>
+            <span class="font-bold text-xs sm:text-sm text-white truncate">${escapeHtml(slot.name)}</span>
+            <span class="text-[11px] text-slate-400">(${slot.prevPkt} pkt)</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${tagBadge}
+            ${accountPill}
+            <button type="button" onclick="SMPL_APP.openArchiveUtCard('${escapeJsAttrQuote(slot.name)}')" class="px-2 py-0.5 rounded-lg bg-amber-400/15 hover:bg-amber-400 text-amber-200 hover:text-slate-950 border border-amber-400/40 text-[10px] font-display font-black uppercase transition">🎴 UT</button>
+          </div>
+        </li>
+      `;
+    }
+
+    return `
+      <section class="smpl-s55-finale-hub rounded-2xl p-4 sm:p-6 mb-6" aria-labelledby="s55-finale-main-title-${uid}">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-white/15">
+          <div class="space-y-1.5">
+            <div class="inline-flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 font-display font-black text-[10px] sm:text-[11px] uppercase tracking-wider shadow">🏆 OFICJALNY FINAŁ SEZONU 55 • 100,0% MECZÓW</span>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-display font-bold text-[10px] sm:text-[11px] uppercase">⚽ ${rep.totalRealMatches || 422} meczów • ${rep.totalRealGoals || 832} goli • Awanse i Nagrody Rozliczone</span>
+            </div>
+            <h2 id="s55-finale-main-title-${uid}" class="font-display font-black text-lg sm:text-2xl text-white uppercase tracking-wide">
+              👑 Wielki Finał 55. Sezonu Score Match Liga — Mistrzowie, Awanse, Spadki i Złoty But
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-300 max-w-4xl leading-relaxed">
+              Ekstraklasa (<strong class="text-amber-300">240/240 meczów</strong>) i 2. Liga (<strong class="text-blue-300">182/182 mecze</strong>) zostały oficjalnie zamknięte bez ani jednego błędu matematycznego. Wszystkie trofea Sezonu 55 trafiły do gablot Kart UT 3D, a awanse (<strong class="text-emerald-300">L2 #1–#3 ➔ L1</strong>) oraz spadki (<strong class="text-rose-300">wyłącznie L1 #14–#16 ➔ L2, zero spadków z 2. Ligi!</strong>) zostały wdrożone na Sezon 56.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+            <button type="button" onclick="SMPL_APP.switchTab('competitions'); SMPL_APP.setCompetitionsSubTab('golden_boot');" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-black text-xs uppercase shadow-lg transition">👟 Złoty But S55</button>
+            <button type="button" onclick="SMPL_APP.switchTab('cleansheets')" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/50 font-display font-black text-xs uppercase transition">🧤 Żelazna Kurtyna S55</button>
+            ${
+              isCompact
+                ? `<button type="button" onclick="SMPL_APP.switchGlobalSeason('ARCHIVE_55')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-400/45 font-display font-bold text-xs uppercase transition">🏛️ Pełne Tabele S55 →</button>`
+                : `<button type="button" onclick="SMPL_APP.switchGlobalSeason('ALL_TIME')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-400/45 font-display font-bold text-xs uppercase transition">👑 Tabela Wszech Czasów S1–S55</button>`
+            }
+          </div>
+        </div>
+
+        <!-- Podium Ekstraklasy S55 i 2. Ligi S55 (<article> container-queried cards) -->
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 mt-5">
+          <article class="smpl-s55-gala-card smpl-s55-gala-gold">
+            <header class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-amber-400/25">
+              <div>
+                <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-display font-black text-[10px] uppercase">🏆 EKSTRAKLASA S55 • 240/240 MECZÓW</span>
+                <h3 class="font-display font-black text-base sm:text-lg text-white uppercase mt-1">Podium Mistrzostw Polski (490 goli)</h3>
+              </div>
+              <span class="text-xs font-bold text-amber-300">Różnica #1–#3: tylko 2 pkt!</span>
+            </header>
+            <div class="space-y-2.5 my-3">
+              <div class="smpl-s55-podium-row border-amber-400/50 bg-amber-500/10">
+                <div class="min-w-0">
+                  <div class="font-display font-black text-sm sm:text-base text-amber-300">🥇 #1 Patryk Warzybok — 54 pkt</div>
+                  <div class="text-[11px] sm:text-xs text-slate-200">15W-9R-6P • 33:24 (+9) • 🧤 11 CS • <strong>1. Mistrzostwo Polski w 41. sezonie (2× 2:1 z Wu!)</strong></div>
+                </div>
+                <button type="button" onclick="SMPL_APP.openArchiveUtCard('Patryk Warzybok')" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-display font-black text-[11px] uppercase flex-shrink-0 hover:bg-amber-300 transition">🎴 Karta UT</button>
+              </div>
+              <div class="smpl-s55-podium-row border-slate-300/35 bg-slate-800/55">
+                <div class="min-w-0">
+                  <div class="font-display font-black text-sm sm:text-base text-slate-100">🥈 #2 Michał Wu — 53 pkt</div>
+                  <div class="text-[11px] sm:text-xs text-slate-300">17W-2R-11P • 39:28 (+11) • 🧤 10 CS • <strong>👟 Złoty But SMPL (58,5 pkt • 39G • 16 dubletów)</strong></div>
+                </div>
+                <button type="button" onclick="SMPL_APP.openArchiveUtCard('Michał Wu')" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-950 font-display font-black text-[11px] uppercase flex-shrink-0 hover:bg-white transition">🎴 Karta UT</button>
+              </div>
+              <div class="smpl-s55-podium-row border-amber-600/45 bg-amber-900/20">
+                <div class="min-w-0">
+                  <div class="font-display font-black text-sm sm:text-base text-amber-200">🥉 #3 Kacper Kurczewski — 52 pkt</div>
+                  <div class="text-[11px] sm:text-xs text-slate-300">16W-4R-10P • 36:26 (+10) • 🧤 11 CS • <strong>🥉 Brązowy But SMPL (54,0 pkt • 36G • 12 dubletów)</strong></div>
+                </div>
+                <button type="button" onclick="SMPL_APP.openArchiveUtCard('Kacper Kurczewski')" class="px-2.5 py-1 rounded-lg bg-amber-500/25 text-amber-200 border border-amber-400/45 font-display font-black text-[11px] uppercase flex-shrink-0 hover:bg-amber-400 hover:text-slate-950 transition">🎴 Karta UT</button>
+              </div>
+            </div>
+            <footer class="pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="text-slate-300">🧤 Król Defensywy L1: <strong class="text-emerald-300">Rafał Lewandowski (12/30 CS • 23 BS)</strong></span>
+              <button type="button" onclick="SMPL_APP.setArchiveMode('SEASONS'); SMPL_APP.setArchiveSeason(55); SMPL_APP.setArchiveLeague('L1'); SMPL_APP.switchTab('archive');" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 font-display font-bold text-[11px] uppercase transition">Tabela Ekstraklasy S55 →</button>
+            </footer>
+          </article>
+
+          <article class="smpl-s55-gala-card smpl-s55-gala-emerald">
+            <header class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-emerald-400/25">
+              <div>
+                <span class="px-2 py-0.5 rounded bg-emerald-400 text-slate-950 font-display font-black text-[10px] uppercase">⬆️ 2. LIGA S55 • 182/182 MECZE REALNE</span>
+                <h3 class="font-display font-black text-base sm:text-lg text-white uppercase mt-1">Podium 2. Ligi i Bezpośredni Awans do L1</h3>
+              </div>
+              <span class="text-xs font-bold text-emerald-300">342 realne gole • Top 3 ➔ L1!</span>
+            </header>
+            <div class="space-y-2.5 my-3">
+              <div class="smpl-s55-podium-row border-emerald-400/50 bg-emerald-500/10">
+                <div class="min-w-0">
+                  <div class="font-display font-black text-sm sm:text-base text-emerald-300">🥇⬆️ #1 Patryk Dzierża — 70 pkt</div>
+                  <div class="text-[11px] sm:text-xs text-slate-200">22W-4R-4P • 42:13 (+29) • <strong>🧱 Złota Kurtyna SMPL: 16/26 CS (61,5%) i tylko 13 straconych!</strong></div>
+                </div>
+                <button type="button" onclick="SMPL_APP.openArchiveUtCard('Patryk Dzierża')" class="px-2.5 py-1 rounded-lg bg-emerald-400 text-slate-950 font-display font-black text-[11px] uppercase flex-shrink-0 hover:bg-emerald-300 transition">🎴 Karta UT</button>
+              </div>
+              <div class="smpl-s55-podium-row border-sky-400/40 bg-sky-500/10">
+                <div class="min-w-0">
+                  <div class="font-display font-black text-sm sm:text-base text-sky-200">🥈⬆️ #2 Tomasz Fałat — 69 pkt</div>
+                  <div class="text-[11px] sm:text-xs text-slate-200">21W-6R-3P • 45:16 (+29) • <strong>🎯 45 goli (56,25 pkt ZB) • Seria 16M bez porażki i 12 wygranych!</strong></div>
+                </div>
+                <button type="button" onclick="SMPL_APP.openArchiveUtCard('Tomasz Fałat')" class="px-2.5 py-1 rounded-lg bg-sky-400 text-slate-950 font-display font-black text-[11px] uppercase flex-shrink-0 hover:bg-sky-300 transition">🎴 Karta UT</button>
+              </div>
+              <div class="smpl-s55-podium-row border-teal-400/35 bg-teal-900/20">
+                <div class="min-w-0">
+                  <div class="font-display font-black text-sm sm:text-base text-teal-200">🥉⬆️ #3 Adrian Baliński — 62 pkt</div>
+                  <div class="text-[11px] sm:text-xs text-slate-300">19W-5R-6P • 39:18 (+21) • <strong>🧤 Srebrne Rękawice L2: 13/26 CS (50,0% meczów na zero!)</strong></div>
+                </div>
+                <button type="button" onclick="SMPL_APP.openArchiveUtCard('Adrian Baliński')" class="px-2.5 py-1 rounded-lg bg-teal-500/25 text-teal-200 border border-teal-400/45 font-display font-black text-[11px] uppercase flex-shrink-0 hover:bg-teal-400 hover:text-slate-950 transition">🎴 Karta UT</button>
+              </div>
+            </div>
+            <footer class="pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="text-slate-300">🛡️ Utrzymanie w L2: <strong class="text-sky-300">Miejsca #4–#14 (w tym #14 Filip Majer — zero spadków z L2!)</strong></span>
+              <button type="button" onclick="SMPL_APP.setArchiveMode('SEASONS'); SMPL_APP.setArchiveSeason(55); SMPL_APP.setArchiveLeague('L2'); SMPL_APP.switchTab('archive');" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/45 text-emerald-200 font-display font-bold text-[11px] uppercase transition">Tabela 2. Ligi S55 →</button>
+            </footer>
+          </article>
+        </div>
+
+        <!-- Pasek oficjalnych Awansów L2->L1 i Spadków tylko z Ekstraklasy L1->L2 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
+          <article class="smpl-s55-gala-card border-emerald-400/40 bg-emerald-950/25">
+            <header class="flex items-center justify-between gap-2 mb-2">
+              <h3 class="font-display font-black text-xs sm:text-sm uppercase text-emerald-300">⬆️ AWANS Z 2. LIGI DO EKSTRAKLASY NA SEZON 56 (3 GRACZY)</h3>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 text-[10px] font-bold">L2 ➔ L1</span>
+            </header>
+            <div class="flex flex-wrap gap-2">
+              ${promos
+                .map(function (pr) {
+                  return `<button type="button" onclick="SMPL_APP.openArchiveUtCard('${escapeJsAttrQuote(pr.name)}')" class="px-3 py-1.5 rounded-xl bg-slate-950/85 hover:bg-emerald-500/20 border border-emerald-400/40 text-left transition">
+                    <span class="font-display font-black text-xs text-emerald-300">⬆️ #${pr.s55Pos} ${escapeHtml(pr.name)}</span>
+                    <span class="block text-[10px] text-slate-300">${pr.PKT} pkt • ${pr.BZ}:${pr.BS} • 🧤 ${pr.cs} CS</span>
+                  </button>`;
+                })
+                .join('')}
+            </div>
+          </article>
+
+          <article class="smpl-s55-gala-card border-rose-400/40 bg-rose-950/25">
+            <header class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h3 class="font-display font-black text-xs sm:text-sm uppercase text-rose-300">⬇️ SPADEK WYŁĄCZNIE Z EKSTRAKLASY DO 2. LIGI (3 GRACZY)</h3>
+              <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-200 border border-sky-400/35 text-[10px] font-bold">✅ 0 spadków z 2. Ligi</span>
+            </header>
+            <div class="flex flex-wrap gap-2">
+              ${relegs
+                .map(function (rl) {
+                  return `<button type="button" onclick="SMPL_APP.openArchiveUtCard('${escapeJsAttrQuote(rl.name)}')" class="px-3 py-1.5 rounded-xl bg-slate-950/85 hover:bg-rose-500/20 border border-rose-400/40 text-left transition">
+                    <span class="font-display font-black text-xs text-rose-300">⬇️ #${rl.s55Pos} ${escapeHtml(rl.name)}</span>
+                    <span class="block text-[10px] text-slate-300">${rl.PKT} pkt • ${rl.BZ}:${rl.BS} • 🧤 ${rl.cs} CS</span>
+                  </button>`;
+                })
+                .join('')}
+            </div>
+          </article>
+        </div>
+
+        <!-- Sekcja Akordeonów Finałowych (<details class="smpl-ut-disclosure">, zero nagłówków wewnątrz <summary>) -->
+        <section class="mt-4 space-y-2.5" aria-labelledby="s55-gala-acc-heading-${uid}">
+          <h3 id="s55-gala-acc-heading-${uid}" class="font-display font-bold text-xs uppercase tracking-wider text-amber-300/95 px-1">
+            🎖️ Oficjalna Gala Wyróżnień S55, Nowe Składy Dywizji S56 i Wielka Kronika Sezonu
+          </h3>
+
+          <details class="smpl-ut-disclosure" ${!isCompact ? 'open' : ''}>
+            <summary>
+              <span>🏅 Wszystkie Nagrody Indywidualne i Drużynowe Sezonu 55 (${awards.length} oficjalnych trofeów w gablotach UT)</span>
+            </summary>
+            <div class="smpl-ut-disclosure-body">
+              <div class="smpl-s55-award-grid">
+                ${awards
+                  .map(function (aw) {
+                    return `
+                      <article class="smpl-s55-gala-card bg-slate-950/85 border-white/15">
+                        <header class="flex items-start justify-between gap-2">
+                          <div class="min-w-0">
+                            <div class="text-[10px] font-display font-bold uppercase text-amber-300">${escapeHtml(aw.title)}</div>
+                            <h4 class="font-display font-black text-sm text-white mt-0.5">${escapeHtml(aw.icon)} ${escapeHtml(aw.winner)}</h4>
+                          </div>
+                        </header>
+                        <p class="text-[11px] text-slate-300 leading-relaxed my-2">${escapeHtml(aw.detail)}</p>
+                        <footer class="pt-2 border-t border-white/10 flex justify-end">
+                          <button type="button" onclick="SMPL_APP.openArchiveUtCard('${escapeJsAttrQuote(aw.winner)}')" class="px-2.5 py-1 rounded-lg bg-amber-400/15 hover:bg-amber-400 text-amber-200 hover:text-slate-950 border border-amber-400/40 text-[10px] font-display font-black uppercase transition">🎴 Zobacz Kartę UT i Trofeum</button>
+                        </footer>
+                      </article>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </div>
+          </details>
+
+          <details class="smpl-ut-disclosure">
+            <summary>
+              <span>📋 Docelowy Podział Dywizji na Sezon 56 po Awansach i Spadkach (16 Ekstraklasa • 14 + 2 miejsca 2. Liga)</span>
+            </summary>
+            <div class="smpl-ut-disclosure-body">
+              <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                <article class="smpl-s55-gala-card bg-slate-950/80 border-amber-400/30">
+                  <header class="pb-2.5 mb-2.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+                    <h4 class="font-display font-black text-sm text-amber-300 uppercase">👑 Ekstraklasa (L1) na Sezon 56 — 16 Graczy</h4>
+                    <span class="text-[11px] text-slate-300">13 utrzymanych + 3 beniaminków z L2</span>
+                  </header>
+                  <ul class="space-y-1.5">
+                    ${rosterL1.map(renderRosterSlot).join('')}
+                  </ul>
+                </article>
+
+                <article class="smpl-s55-gala-card bg-slate-950/80 border-sky-400/30">
+                  <header class="pb-2.5 mb-2.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+                    <h4 class="font-display font-black text-sm text-sky-300 uppercase">⚔️ 2. Liga (L2) na Sezon 56 — 14 Graczy + 2 Wolne Miejsca</h4>
+                    <span class="text-[11px] text-emerald-300 font-semibold">3 spadkowiczów z L1 + 11 utrzymanych (0 spadków z L2!)</span>
+                  </header>
+                  <ul class="space-y-1.5">
+                    ${rosterL2.map(renderRosterSlot).join('')}
+                  </ul>
+                </article>
+              </div>
+            </div>
+          </details>
+
+          <details class="smpl-ut-disclosure">
+            <summary>
+              <span>📖 Wielka Kronika 55. Sezonu SMPL — Pełny Raport z Ekstraklasy, 2. Ligi, H2H i Tabeli Wszech Czasów</span>
+            </summary>
+            <div class="smpl-ut-disclosure-body space-y-3 text-xs sm:text-sm text-slate-200 leading-relaxed">
+              <p>
+                <strong class="text-amber-300">1. Historyczny przełom w Ekstraklasie (54 vs 53 vs 52 pkt):</strong> W swoim <strong>41. sezonie w SMPL</strong> (i 15. w Ekstraklasie) <strong>Patryk Warzybok (54 pkt, 15W-9R-6P, 33:24, 11 CS)</strong> sięgnął po swoje pierwsze w historii Mistrzostwo Polski i pierwszy medal elity! O złocie przesądziły bezpośrednie starcia na szczycie — Warzybok dwukrotnie pokonał 9-krotnego mistrza <strong>Michała Wu (53 pkt, 17W-2R-11P, 39:28)</strong> wynikiem <strong>2:1 na wyjeździe i 2:1 u siebie</strong>, budując przy tym twierdzę domową (34 pkt, bilans 20:8). Brąz wywalczył <strong>Kacper Kurczewski (52 pkt, 16W-4R-10P, 36:26, 11 CS)</strong>, a tuż za podium uplasował się najlepszy wyjazdowiec elity <strong>Krzysztof Dziubak (50 pkt, 22 pkt na wyjazdach, seria 5 wygranych)</strong>.
+              </p>
+              <p>
+                <strong class="text-emerald-300">2. Mur obronny i snajperzy elity:</strong> Tytuł Złotego Buta SMPL zdobył <strong>Michał Wu (39 goli × 1,5 = 58,5 pkt ZB, aż 16 dubletów i 39 pkt u siebie!)</strong>, wyprzedzając w Ekstraklasie <strong>Kacpra Kurczewskiego (36 goli = 54,0 pkt ZB)</strong> oraz <strong>Jakuba Latuszka (35 goli = 52,5 pkt ZB, #6 w tabeli)</strong>. Złote Rękawice L1 i miano najlepszej defensywy elity zgarnął <strong>Rafał Lewandowski (#5, 47 pkt, 12/30 czystych kont — 40% na zero i tylko 23 stracone bramki)</strong>, natomiast rekordową serię <strong>12 meczów z rzędu bez porażki w Ekstraklasie</strong> wyśrubował <strong>Marcin Chorobowicz (#9, 43 pkt)</strong>. W dramatycznej walce o byt <strong>Dawid Walaszek (#13, 35 pkt)</strong> utrzymał się o 2 oczka nad kreską, a do 2. Ligi spadli <strong>Rafał Warzecha (#14, 33 pkt)</strong>, <strong>Mateusz Olczyk (#15, 31 pkt)</strong> i <strong>Krystian Rachwalski (#16, 21 pkt)</strong>.
+              </p>
+              <p>
+                <strong class="text-sky-300">3. Pojedynek gigantów w 2. Lidze (70 vs 69 pkt) i 3 awanse:</strong> Na zapleczu elity oglądaliśmy kosmiczny wyścig dwóch dominatorów. Mistrzem 2. Ligi został <strong>Patryk Dzierża (70 pkt, 42:13, realnie 18W-4R-4P)</strong>, który zamurował bramkę na rekordowe w całej lidze <strong>16 czystych kont w 26 realnych meczach (61,5% na zero, zaledwie 13 wpuszczonych goli!)</strong>. Zaledwie punkt za nim finiszował <strong>Tomasz Fałat (69 pkt, 45:16, tylko 3 porażki w całym sezonie!)</strong> — autor najwyższego dorobku strzeleckiego w całym S55 (<strong>45 bramek / 37 realnych, 15 dubletów, seria 12 zwycięstw i 16 meczów bez porażki</strong> oraz dwumecz 2:0 i 2:0 przeciwko Dzierży!). Trzecią przepustkę do Ekstraklasy pewnie przypieczętował <strong>Adrian Baliński (#3, 62 pkt, 39:18, 13/26 CS — 50% na zero)</strong> przed <strong>Oskarem Ćwilichowskim (#4, 54 pkt)</strong> i <strong>Łukaszem Jaworem (#5, 51 pkt)</strong>. Zgodnie z zasadami zamknięcia sezonu z 2. Ligi nikt nie spada — <strong>Filip Majer (#14, 27 pkt)</strong> oraz wszyscy gracze z miejsc #4–#14 zachowują miejsce w 2. Lidze na Sezon 56!
+              </p>
+              <p>
+                <strong class="text-purple-300">4. Przetasowania w Tabeli Wszech Czasów (S1–S55):</strong> Po doliczeniu pełnego Sezonu 55 liderem wszech czasów pozostaje <strong>Michał Wu (2426 pkt w 32 sezonach L1, 23 medale: 9-8-6 oraz #1 Rankingu 5-Sezonowego S51–S55 z 414 pkt)</strong>, <strong>Michał Pełka (1182 pkt)</strong> awansował do historycznego <strong>TOP 10 Wszech Czasów Ekstraklasy (#10)</strong>, <strong>Patryk Warzybok (763 pkt)</strong> wskoczył na #24 z pierwszym złotym medalem, a <strong>Kacper Kurczewski (270 pkt)</strong> zanotował gigantyczny skok aż o 14 pozycji na #47!
+              </p>
+            </div>
+          </details>
+        </section>
+      </section>
+    `;
+  }
+
   function isClansUiEnabled(state) {
     return Boolean(
       (typeof window !== 'undefined' && window.SMPL_ENABLE_CLANS === true) ||
@@ -362,17 +662,18 @@ window.SMPL_VIEWS = (function () {
       ${seasonActionStripHtml}
       ${
         playedMatches.length === 0
-          ? `<div class="glass-panel rounded-2xl p-4 sm:px-5 mb-5 border border-amber-400/35 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          ? `${renderSeason55GrandFinaleHubHtml(state, true)}
+             <div class="glass-panel rounded-2xl p-4 sm:px-5 mb-5 border border-amber-400/35 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                <div class="space-y-1">
-                 <div class="flex items-center gap-2">
-                   <span class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 font-display font-black text-[10px] uppercase">⏳ Oczekiwanie na pierwsze wyniki</span>
-                   <span class="font-display font-bold text-xs sm:text-sm text-white">Tabela Sezonu ${state.season || 56} wystartuje po zatwierdzeniu 1. kolejki</span>
+                 <div class="flex items-center gap-2 flex-wrap">
+                   <span class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 font-display font-black text-[10px] uppercase">⏳ Oczekiwanie na 1. kolejkę S${state.season || 56}</span>
+                   <span class="font-display font-bold text-xs sm:text-sm text-white">Sezon 55 oficjalnie zamknięty — tabela na żywo Sezonu ${state.season || 56} ruszy po pierwszym meczu</span>
                  </div>
                  <p class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
                    ${
                      !isLoggedInPlayer && !isAdmin
-                       ? 'Jesteś teraz w trybie Gościa — zaloguj się lub zarejestruj, aby umawiać mecze i dodawać wyniki, albo podejrzyj pełną tabelę ostatniego sezonu S55!'
-                       : 'Gdy pojawią się zatwierdzone mecze, tutaj na żywo zobaczysz punkty, formę, czyste konta i podium. Możesz też zajrzeć do pełnego archiwum Sezonu 55.'
+                       ? 'Awanse z 2. Ligi (Dzierża, Fałat, Baliński) i spadki z Ekstraklasy zostały rozliczone. Zaloguj się lub zapisz do ligi na Sezon 56, albo przejrzyj pełne archiwum Sezonu 55!'
+                       : 'Awanse z 2. Ligi i spadki z Ekstraklasy zostały automatycznie naniesione na konta. Gdy padną pierwsze zatwierdzone wyniki Sezonu 56, tabela poniżej zacznie liczyć punkty na żywo.'
                    }
                  </p>
                </div>
@@ -383,7 +684,7 @@ window.SMPL_VIEWS = (function () {
                      : `<button type="button" onclick="SMPL_APP.switchTab('schedule')" class="btn-league px-3.5 py-2 rounded-xl font-display font-black text-[11px] uppercase shadow">📅 Przejdź do Meczów</button>`
                  }
                  <button type="button" onclick="SMPL_APP.switchGlobalSeason('ARCHIVE_55')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-400/40 font-display font-bold text-[11px] uppercase transition">
-                   🏛️ Zobacz Wyniki Sezonu 55
+                   🏛️ Pełna Tabela Sezonu 55
                  </button>
                </div>
              </div>`
@@ -734,6 +1035,7 @@ window.SMPL_VIEWS = (function () {
   // =========================================================================
   function renderCleanSheetsView(state, leagueId) {
     const ranking = window.SMPL_ENGINE.calculateCleanSheetsRanking(state, leagueId);
+    const hasPlayedCs = ranking.some(function (r) { return Number(r.matchesPlayed || 0) > 0; });
     const top3 = ranking.slice(0, 3);
     const medals = [
       { label: 'ZŁOTE RĘKAWICE #1', border: 'border-amber-400', glow: 'smpl-podium-1', bg: 'from-amber-500/25 via-slate-900 to-slate-950', badge: 'bg-amber-400 text-slate-950', icon: '🥇🧤' },
@@ -759,9 +1061,110 @@ window.SMPL_VIEWS = (function () {
         </div>
       </div>
 
-      <!-- Podium Top 3 Złote Rękawice -->
-      ${
-        top3.length === 0
+      <!-- Podium Top 3 Złote Rękawice / Oficjalne Wyniki S55 przed startem S56 -->
+      ${(() => {
+        const s55Rep = window.SMPL_ARCHIVE_DATA && window.SMPL_ARCHIVE_DATA.SEASON_55_FINALE_REPORT;
+        const s55CsRows = (!hasPlayedCs && s55Rep && s55Rep.cleanSheets)
+          ? (Array.isArray(s55Rep.cleanSheets[leagueId]) && s55Rep.cleanSheets[leagueId].length > 0
+              ? s55Rep.cleanSheets[leagueId]
+              : (s55Rep.cleanSheets.L1 || []))
+          : [];
+        if (!hasPlayedCs && s55CsRows.length > 0) {
+          const s55Top3 = s55CsRows.slice(0, 3);
+          return `
+            <div class="p-4 sm:px-5 rounded-2xl bg-emerald-950/35 border border-emerald-400/40 mb-5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-400 text-slate-950 font-display font-black text-[10px] uppercase">🏆 OFICJALNY FINAŁ SEZONU 55 • 100% MECZÓW</span>
+                <h3 class="font-display font-black text-sm sm:text-base text-white uppercase mt-1">
+                  Triumfatorzy „Żelaznej Kurtyny” Sezonu 55 — ${escapeHtml(state.leagues[leagueId].name)}
+                </h3>
+                <p class="text-xs text-slate-300 mt-0.5">Sezon ${state.season || 56} czeka na pierwsze mecze — poniżej oficjalna końcowa klasyfikacja czystych kont z zamkniętego Sezonu 55.</p>
+              </div>
+              <button type="button" onclick="SMPL_APP.setArchiveMode('SEASONS'); SMPL_APP.setArchiveSeason(55); SMPL_APP.setArchiveLeague('${leagueId === 'L2' ? 'L2' : 'L1'}'); SMPL_APP.switchTab('archive');" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-emerald-400/45 font-display font-bold text-xs uppercase transition">🏛️ Tabela S55 →</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+              ${s55Top3
+                .map(function (item, idx) {
+                  const m = medals[idx];
+                  return `
+                    <article class="smpl-s55-gala-card rounded-2xl p-5 bg-gradient-to-br ${m.bg} border-2 ${m.border} ${m.glow} shadow-xl">
+                      <header class="flex items-center justify-between mb-3">
+                        <span class="px-2.5 py-1 rounded-lg font-display font-black text-[11px] ${m.badge}">${m.label} • SEZON 55</span>
+                        <span class="text-2xl">${m.icon}</span>
+                      </header>
+                      <div>
+                        <div class="font-display font-black text-base sm:text-lg text-white">${escapeHtml(item.name)}</div>
+                        <div class="text-xs text-slate-300 mt-0.5">Poz. #${item.leaguePos} w ${escapeHtml(item.leagueId)} • Stracone: ${item.realGoalsAgainst} BS</div>
+                        <div class="mt-2.5 flex items-baseline gap-2">
+                          <span class="font-display font-black text-3xl text-emerald-400">🧤 ${item.cleanSheets}</span>
+                          <span class="text-xs text-slate-200 uppercase font-semibold">Czystych Kont (${item.csPct}%)</span>
+                        </div>
+                        <div class="mt-3 pt-3 border-t border-white/10 grid grid-cols-3 gap-2 text-center text-xs">
+                          <div><div class="text-slate-400 text-[10px]">MECZE</div><div class="font-bold text-white mt-0.5">${item.matchesPlayed}</div></div>
+                          <div><div class="text-slate-400 text-[10px]">% NA ZERO</div><div class="font-bold text-emerald-400 mt-0.5">${item.csPct}%</div></div>
+                          <div><div class="text-slate-400 text-[10px]">ŚR. BS</div><div class="font-bold text-amber-300 mt-0.5">${item.gaPerMatch}/m</div></div>
+                        </div>
+                      </div>
+                      <footer class="mt-3 pt-2.5 border-t border-white/10 flex justify-end">
+                        <button type="button" onclick="SMPL_APP.openArchiveUtCard('${escapeJsAttrQuote(item.name)}')" class="px-3 py-1 rounded-lg bg-slate-950/85 hover:bg-emerald-400 text-emerald-200 hover:text-slate-950 border border-emerald-400/45 font-display font-black text-[11px] uppercase transition">🎴 Karta UT &amp; Trofea</button>
+                      </footer>
+                    </article>
+                  `;
+                })
+                .join('')}
+            </div>
+            <div class="glass-panel rounded-2xl overflow-hidden border border-emerald-400/30 mb-6">
+              <div class="p-4 sm:px-6 border-b border-white/10 bg-slate-900/60 flex flex-wrap items-center justify-between gap-2">
+                <h3 id="s55-cs-table-heading" class="font-display font-bold text-sm sm:text-base uppercase tracking-wider text-white">
+                  Oficjalny Ranking Końcowy „Żelazna Kurtyna” Sezonu 55 (${s55CsRows.length} zawodników)
+                </h3>
+                <span class="text-xs text-emerald-300 font-semibold">✅ 100% Rozegranych Meczów Sezonu 55</span>
+              </div>
+              <div tabindex="0" role="region" aria-labelledby="s55-cs-table-heading" class="smpl-s55-table-wrap overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[700px]">
+                  <thead>
+                    <tr class="border-b border-white/10 bg-slate-950/90 text-[11px] font-display uppercase tracking-wider text-slate-400">
+                      <th class="py-3 pl-4 pr-2 w-16 text-center">Poz.</th>
+                      <th class="py-3 px-3">Zawodnik</th>
+                      <th class="py-3 px-3 text-center text-emerald-400 font-black bg-emerald-500/10">🧤 Czyste Konta</th>
+                      <th class="py-3 px-3 text-center">Mecze</th>
+                      <th class="py-3 px-3 text-center">% Na Zero</th>
+                      <th class="py-3 px-3 text-center">Stracone (BS)</th>
+                      <th class="py-3 pl-3 pr-4 text-center">Śr. BS / Mecz</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-white/5 text-xs sm:text-sm font-mono-num">
+                    ${s55CsRows
+                      .map(function (r) {
+                        const badgeCls = r.pos === 1 ? 'bg-amber-400 text-slate-950 font-black' : r.pos === 2 ? 'bg-slate-300 text-slate-950 font-bold' : r.pos === 3 ? 'bg-amber-700 text-white font-bold' : 'bg-slate-800 text-slate-300';
+                        return `
+                          <tr class="hover:bg-white/5 transition">
+                            <td class="py-2.5 pl-4 pr-2 text-center"><span class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs font-display ${badgeCls}">${r.pos}</span></td>
+                            <td class="py-2.5 px-3 font-sans">
+                              <div class="flex items-center justify-between gap-2">
+                                <div>
+                                  <span class="font-bold text-white">${escapeHtml(r.name)}</span>
+                                  <span class="text-[11px] text-slate-400 ml-1.5">(#${r.leaguePos} ${escapeHtml(r.leagueId)})</span>
+                                </div>
+                                <button type="button" onclick="SMPL_APP.openArchiveUtCard('${escapeJsAttrQuote(r.name)}')" class="px-2 py-0.5 rounded-lg bg-amber-400/15 hover:bg-amber-400 text-amber-200 hover:text-slate-950 border border-amber-400/40 text-[10px] font-display font-black uppercase transition">🎴 UT</button>
+                              </div>
+                            </td>
+                            <td class="py-2.5 px-3 text-center bg-emerald-500/5 font-display font-black text-base text-emerald-300">🧤 ${r.cleanSheets}</td>
+                            <td class="py-2.5 px-3 text-center text-slate-300">${r.matchesPlayed}</td>
+                            <td class="py-2.5 px-3 text-center font-bold text-emerald-400">${r.csPct}%</td>
+                            <td class="py-2.5 px-3 text-center text-slate-200">${r.realGoalsAgainst}</td>
+                            <td class="py-2.5 pl-3 pr-4 text-center text-amber-300 font-bold">${r.gaPerMatch}</td>
+                          </tr>
+                        `;
+                      })
+                      .join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }
+        return top3.length === 0
           ? `<div class="p-8 rounded-2xl bg-slate-950/70 border border-white/10 text-center text-slate-400 mb-6">
                <div class="text-3xl mb-2">🧤</div>
                <div class="font-display font-bold text-white text-sm">Czyste konta czekają na pierwsze mecze</div>
@@ -824,11 +1227,11 @@ window.SMPL_VIEWS = (function () {
                    `;
                  })
                  .join('')}
-             </div>`
-      }
+             </div>`;
+      })()}
 
-      <!-- Pełna Tabela Rankingowa Czystych Kont -->
-      <div class="glass-panel rounded-2xl overflow-hidden border border-white/10">
+      <!-- Pełna Tabela Rankingowa Czystych Kont (Bieżący Sezon) -->
+      <div class="glass-panel rounded-2xl overflow-hidden border border-white/10 ${!hasPlayedCs && window.SMPL_ARCHIVE_DATA && window.SMPL_ARCHIVE_DATA.SEASON_55_FINALE_REPORT ? 'hidden' : ''}">
         <div class="p-4 sm:px-6 border-b border-white/10 bg-slate-900/50 flex items-center justify-between">
           <h3 class="font-display font-bold text-sm sm:text-base uppercase tracking-wider text-white">
             Pełny Ranking „Żelazna Kurtyna” (${ranking.length} zawodników)
@@ -3351,15 +3754,15 @@ window.SMPL_VIEWS = (function () {
 
             const s55CardHtml = (pS55 && pS55.M > 0)
               ? `
-                <!-- 1B. OBECNE WYNIKI W SEZONIE 55 (PÓŁMETEK — AUTO-PODPIĘTE DO KONTA) -->
+                <!-- 1B. OFICJALNY WYNIK W SEZONIE 55 (AUTO-PODPIĘTY DO KONTA) -->
                 <div class="glass-panel rounded-2xl p-5 sm:p-6 border border-amber-400/40 bg-amber-500/5">
                   <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b border-amber-400/20">
                     <div>
                       <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-[10px] font-display font-black uppercase tracking-wider text-amber-300">
-                        ⏳ SEZON 55 W TRAKCIE (PÓŁMETEK) • AUTO-PODPIĘTE DO KONTA
+                        ${pS55.inProgress ? '⏳ SEZON 55 W TRAKCIE • AUTO-PODPIĘTE DO KONTA' : '🏆 SEZON 55 ZAKOŃCZONY (100% MECZÓW) • OFICJALNY WYNIK'}
                       </span>
                       <h3 class="font-display font-black text-base text-white uppercase mt-1.5">
-                        📊 Obecny Wynik w Sezonie 55 — ${escapeHtml(pS55.leagueLabel)}
+                        🏅 ${pS55.inProgress ? 'Obecny Wynik w Sezonie 55' : 'Końcowy Wynik w Sezonie 55'} — ${escapeHtml(pS55.leagueLabel)}
                       </h3>
                     </div>
                     <button type="button" onclick="SMPL_APP.setArchiveMode('SEASONS'); SMPL_APP.setArchiveSeason(55); SMPL_APP.setArchiveLeague('${pS55.leagueId}'); SMPL_APP.switchTab('archive');" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-display font-bold text-[11px] uppercase transition">
@@ -4693,6 +5096,7 @@ window.SMPL_VIEWS = (function () {
               ${
                 activeSeasonObj
                   ? `
+                    ${Number(activeSeasonObj.seasonNumber) === 55 ? renderSeason55GrandFinaleHubHtml(state, false) : ''}
                     <div class="glass-panel rounded-2xl overflow-hidden border border-white/10">
                       <div class="p-4 sm:px-6 border-b border-white/10 bg-slate-900/60 flex flex-wrap items-center justify-between gap-3">
                         <div class="space-y-1.5">
@@ -5284,88 +5688,199 @@ window.SMPL_VIEWS = (function () {
           </div>
         </div>
 
-        ${
-          top3.length === 0
-            ? `<div class="p-8 rounded-2xl bg-slate-950/80 border border-white/10 text-center text-slate-400">
-                 <div class="text-3xl mb-2">👟</div>
-                 <div class="font-display font-bold text-white text-sm">Brak aktywnych strzelców w wybranej kategorii</div>
-                 <p class="text-xs text-slate-400 mt-1">Gdy pojawią się zatwierdzone wyniki meczów, tabela Króla Strzelców wypełni się automatycznie.</p>
-               </div>`
-            : `<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                 ${top3.map((item, idx) => {
-                   const m = medals[idx];
-                   return `
-                     <div onclick="SMPL_APP.openPlayerModal('${item.playerId}')" class="cursor-pointer rounded-2xl p-5 bg-gradient-to-br ${m.bg} border-2 ${m.border} ${m.glow} shadow-xl hover:scale-[1.01] transition">
-                       <div class="flex items-center justify-between mb-3">
-                         <span class="px-2.5 py-1 rounded-lg font-display font-black text-[11px] ${m.badge}">${m.label}</span>
-                         <span class="px-2 py-0.5 rounded bg-slate-950/90 border border-white/15 text-[11px] font-bold text-amber-300">${escapeHtml(item.leagueId)} • ×${item.multiplier}</span>
-                       </div>
-                       <div class="flex items-center gap-3.5">
-                         <img src="${item.avatar}" class="w-16 h-16 rounded-full object-cover border-2 ${m.border}" alt="${escapeHtml(item.name)}"/>
-                         <div class="min-w-0">
-                           <div class="font-display font-black text-base text-white truncate">${escapeHtml(item.name)}</div>
-                           <div class="text-xs text-slate-400">@${escapeHtml(item.nick)} • Poz. #${item.leaguePos}</div>
-                           <div class="mt-2 flex items-baseline gap-2">
-                             <span class="font-display font-black text-2xl text-amber-400">⚽ ${item.goalsFor}</span>
-                             <span class="text-xs text-slate-300 font-semibold">Goli (${item.goldenShoePoints} pkt ZB)</span>
+        ${(() => {
+          const s55Rep = window.SMPL_ARCHIVE_DATA && window.SMPL_ARCHIVE_DATA.SEASON_55_FINALE_REPORT;
+          const hasScoredGb = ranking.some(function (r) { return Number(r.goalsFor || 0) > 0 || Number(r.M || 0) > 0; });
+          const s55GbAll = (!hasScoredGb && s55Rep && Array.isArray(s55Rep.goldenBoot)) ? s55Rep.goldenBoot : [];
+          if (!hasScoredGb && s55GbAll.length > 0) {
+            const s55GbFiltered = s55GbAll
+              .filter(function (g) { return lgFilter === 'ALL' ? true : g.leagueId === lgFilter; })
+              .map(function (g, idx) {
+                return Object.assign({}, g, { displayRank: idx + 1 });
+              });
+            const s55Top3 = s55GbFiltered.slice(0, 3);
+            return `
+              <div class="p-4 sm:px-5 rounded-2xl bg-amber-950/35 border border-amber-400/45 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-display font-black text-[10px] uppercase">🏆 OFICJALNY ZŁOTY BUT SEZONU 55 • 100% MECZÓW</span>
+                  <h4 class="font-display font-black text-sm sm:text-base text-white uppercase mt-1">
+                    Końcowa Klasyfikacja Strzelców i Złotego Buta Sezonu 55 (422 mecze • 832 gole)
+                  </h4>
+                  <p class="text-xs text-slate-300 mt-0.5">
+                    Złoty But SMPL: <strong class="text-amber-300">Michał Wu (39G × 1,5 = 58,5 pkt)</strong> • Złoty But 2. Ligi i Rekord Goli: <strong class="text-emerald-300">Tomasz Fałat (45G × 1,25 = 56,25 pkt)</strong> • Brązowy But: <strong class="text-amber-200">Kacper Kurczewski (36G × 1,5 = 54,0 pkt)</strong>.
+                  </p>
+                </div>
+                <button type="button" onclick="SMPL_APP.switchGlobalSeason('ARCHIVE_55')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-400/45 font-display font-bold text-xs uppercase transition">🏛️ Tabele S55 →</button>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                ${s55Top3
+                  .map(function (item, idx) {
+                    const m = medals[idx];
+                    return `
+                      <article class="smpl-s55-gala-card rounded-2xl p-5 bg-gradient-to-br ${m.bg} border-2 ${m.border} ${m.glow} shadow-xl">
+                        <header class="flex items-center justify-between mb-3">
+                          <span class="px-2.5 py-1 rounded-lg font-display font-black text-[11px] ${m.badge}">${m.label} • S55</span>
+                          <span class="px-2 py-0.5 rounded bg-slate-950/90 border border-white/15 text-[11px] font-bold text-amber-300">${escapeHtml(item.leagueId)} • ×${item.multiplier}</span>
+                        </header>
+                        <div>
+                          <div class="font-display font-black text-base sm:text-lg text-white">${escapeHtml(item.name)}</div>
+                          <div class="text-xs text-slate-300 mt-0.5">Poz. #${item.leaguePos} w ${escapeHtml(item.leagueId)} • Realne mecze: ${item.realMatches}</div>
+                          <div class="mt-2.5 flex items-baseline gap-2 flex-wrap">
+                            <span class="font-display font-black text-2xl text-amber-400">⚽ ${item.goalsFor} goli</span>
+                            <span class="text-xs text-emerald-300 font-bold">(${item.goldenShoePoints} pkt ZB)</span>
+                          </div>
+                          <div class="mt-3 pt-3 border-t border-white/10 grid grid-cols-3 gap-2 text-center text-xs">
+                            <div><div class="text-[10px] text-slate-400">ŚR. / MECZ</div><div class="font-bold text-white">${item.realGoalsPerMatch}</div></div>
+                            <div><div class="text-[10px] text-slate-400">DUBLETY (2G)</div><div class="font-bold text-amber-300">⚡ ${item.braces}</div></div>
+                            <div><div class="text-[10px] text-slate-400">WYJAZD</div><div class="font-bold text-emerald-400">✈️ ${item.awayGoals}</div></div>
+                          </div>
+                        </div>
+                        <footer class="mt-3 pt-2.5 border-t border-white/10 flex justify-end">
+                          <button type="button" onclick="SMPL_APP.openArchiveUtCard('${escapeJsAttrQuote(item.name)}')" class="px-3 py-1 rounded-lg bg-slate-950/85 hover:bg-amber-400 text-amber-200 hover:text-slate-950 border border-amber-400/45 font-display font-black text-[11px] uppercase transition">🎴 Karta UT &amp; Trofea</button>
+                        </footer>
+                      </article>
+                    `;
+                  })
+                  .join('')}
+              </div>
+
+              <div class="glass-panel rounded-2xl overflow-hidden border border-amber-400/30">
+                <div class="p-4 sm:px-6 border-b border-white/10 bg-slate-900/60 flex flex-wrap items-center justify-between gap-2">
+                  <h4 id="s55-gb-table-heading" class="font-display font-bold text-sm uppercase tracking-wider text-white">Oficjalna Klasyfikacja Złotego Buta Sezonu 55 (${s55GbFiltered.length} strzelców)</h4>
+                  <span class="text-xs text-amber-300 font-semibold">⚽ Ekstraklasa ×1.5 • 2. Liga ×1.25 • 100% Meczów S55</span>
+                </div>
+                <div tabindex="0" role="region" aria-labelledby="s55-gb-table-heading" class="smpl-s55-table-wrap overflow-x-auto">
+                  <table class="w-full text-left border-collapse min-w-[740px]">
+                    <thead>
+                      <tr class="border-b border-white/10 bg-slate-950/90 text-[11px] font-display uppercase tracking-wider text-slate-400">
+                        <th class="py-3 pl-4 pr-2 text-center w-14">Poz.</th>
+                        <th class="py-3 px-3">Strzelec</th>
+                        <th class="py-3 px-3 text-center">Liga</th>
+                        <th class="py-3 px-3 text-center bg-amber-500/10 text-amber-300 font-black">⚽ Gole (BZ)</th>
+                        <th class="py-3 px-3 text-center">👟 Pkt Złotego Buta</th>
+                        <th class="py-3 px-3 text-center">Realne M / Śr.</th>
+                        <th class="py-3 px-3 text-center">⚡ Dublety (2G)</th>
+                        <th class="py-3 px-3 text-center">✈️ Wyjazd</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-white/5 text-xs sm:text-sm font-mono-num">
+                      ${s55GbFiltered
+                        .map(function (r) {
+                          return `
+                            <tr class="hover:bg-white/5 transition">
+                              <td class="py-2.5 pl-4 pr-2 text-center font-display font-black text-amber-300">#${r.displayRank}</td>
+                              <td class="py-2.5 px-3 font-sans">
+                                <div class="flex items-center justify-between gap-2">
+                                  <div>
+                                    <span class="font-bold text-white">${escapeHtml(r.name)}</span>
+                                    <span class="text-[11px] text-slate-400 ml-1">(#${r.leaguePos} ${escapeHtml(r.leagueId)})</span>
+                                  </div>
+                                  <button type="button" onclick="SMPL_APP.openArchiveUtCard('${escapeJsAttrQuote(r.name)}')" class="px-2 py-0.5 rounded-lg bg-amber-400/15 hover:bg-amber-400 text-amber-200 hover:text-slate-950 border border-amber-400/40 text-[10px] font-display font-black uppercase transition">🎴 UT</button>
+                                </div>
+                              </td>
+                              <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200 text-xs font-bold">${escapeHtml(r.leagueId)} (×${r.multiplier})</span></td>
+                              <td class="py-2.5 px-3 text-center bg-amber-500/10 font-display font-black text-base text-amber-300">${r.goalsFor}${r.realGoals !== r.goalsFor ? ` <span class="text-[10px] text-slate-400">(${r.realGoals} real)</span>` : ''}</td>
+                              <td class="py-2.5 px-3 text-center font-bold text-emerald-300">${r.goldenShoePoints}</td>
+                              <td class="py-2.5 px-3 text-center text-slate-300">${r.realMatches}M (${r.realGoalsPerMatch}/m)</td>
+                              <td class="py-2.5 px-3 text-center text-amber-300 font-bold">⚡ ${r.braces}</td>
+                              <td class="py-2.5 px-3 text-center text-emerald-300 font-semibold">✈️ ${r.awayGoals}</td>
+                            </tr>
+                          `;
+                        })
+                        .join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            `;
+          }
+
+          return `
+            ${
+              top3.length === 0
+                ? `<div class="p-8 rounded-2xl bg-slate-950/80 border border-white/10 text-center text-slate-400">
+                     <div class="text-3xl mb-2">👟</div>
+                     <div class="font-display font-bold text-white text-sm">Brak aktywnych strzelców w wybranej kategorii</div>
+                     <p class="text-xs text-slate-400 mt-1">Gdy pojawią się zatwierdzone wyniki meczów, tabela Króla Strzelców wypełni się automatycznie.</p>
+                   </div>`
+                : `<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                     ${top3.map((item, idx) => {
+                       const m = medals[idx];
+                       return `
+                         <div onclick="SMPL_APP.openPlayerModal('${item.playerId}')" class="cursor-pointer rounded-2xl p-5 bg-gradient-to-br ${m.bg} border-2 ${m.border} ${m.glow} shadow-xl hover:scale-[1.01] transition">
+                           <div class="flex items-center justify-between mb-3">
+                             <span class="px-2.5 py-1 rounded-lg font-display font-black text-[11px] ${m.badge}">${m.label}</span>
+                             <span class="px-2 py-0.5 rounded bg-slate-950/90 border border-white/15 text-[11px] font-bold text-amber-300">${escapeHtml(item.leagueId)} • ×${item.multiplier}</span>
+                           </div>
+                           <div class="flex items-center gap-3.5">
+                             <img src="${item.avatar}" class="w-16 h-16 rounded-full object-cover border-2 ${m.border}" alt="${escapeHtml(item.name)}"/>
+                             <div class="min-w-0">
+                               <div class="font-display font-black text-base text-white truncate">${escapeHtml(item.name)}</div>
+                               <div class="text-xs text-slate-400">@${escapeHtml(item.nick)} • Poz. #${item.leaguePos}</div>
+                               <div class="mt-2 flex items-baseline gap-2">
+                                 <span class="font-display font-black text-2xl text-amber-400">⚽ ${item.goalsFor}</span>
+                                 <span class="text-xs text-slate-300 font-semibold">Goli (${item.goldenShoePoints} pkt ZB)</span>
+                               </div>
+                             </div>
+                           </div>
+                           <div class="mt-4 pt-3 border-t border-white/10 grid grid-cols-3 gap-2 text-center text-xs">
+                             <div><div class="text-[10px] text-slate-400">ŚR. / MECZ</div><div class="font-bold text-white">${item.goalsPerMatch}</div></div>
+                             <div><div class="text-[10px] text-slate-400">DUBLETY (2G)</div><div class="font-bold text-amber-300">⚡ ${item.braces}</div></div>
+                             <div><div class="text-[10px] text-slate-400">WYJAZD</div><div class="font-bold text-emerald-400">✈️ ${item.awayGoals}</div></div>
                            </div>
                          </div>
-                       </div>
-                       <div class="mt-4 pt-3 border-t border-white/10 grid grid-cols-3 gap-2 text-center text-xs">
-                         <div><div class="text-[10px] text-slate-400">ŚR. / MECZ</div><div class="font-bold text-white">${item.goalsPerMatch}</div></div>
-                         <div><div class="text-[10px] text-slate-400">DUBLETY (2G)</div><div class="font-bold text-amber-300">⚡ ${item.braces}</div></div>
-                         <div><div class="text-[10px] text-slate-400">WYJAZD</div><div class="font-bold text-emerald-400">✈️ ${item.awayGoals}</div></div>
-                       </div>
-                     </div>
-                   `;
-                 }).join('')}
-               </div>`
-        }
+                       `;
+                     }).join('')}
+                   </div>`
+            }
 
-        <div class="glass-panel rounded-2xl overflow-hidden border border-white/10">
-          <div class="p-4 sm:px-6 border-b border-white/10 bg-slate-900/50 flex items-center justify-between">
-            <h4 class="font-display font-bold text-sm uppercase tracking-wider text-white">Klasyfikacja Strzelców (${ranking.length} zawodników)</h4>
-            <span class="text-xs text-amber-300 font-semibold">⚽ Max 2 bramki/mecz • Dublety + Współczynnik Ligi</span>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[740px]">
-              <thead>
-                <tr class="border-b border-white/10 bg-slate-950/70 text-[11px] font-display uppercase tracking-wider text-slate-400">
-                  <th class="py-3 pl-4 pr-2 text-center w-14">Poz.</th>
-                  <th class="py-3 px-3">Strzelec</th>
-                  <th class="py-3 px-3 text-center">Liga</th>
-                  <th class="py-3 px-3 text-center bg-amber-500/10 text-amber-300 font-black">⚽ Gole (BZ)</th>
-                  <th class="py-3 px-3 text-center">👟 Golden Shoe Pkt</th>
-                  <th class="py-3 px-3 text-center">Mecze / Śr.</th>
-                  <th class="py-3 px-3 text-center">⚡ Dublety (2 gole)</th>
-                  <th class="py-3 px-3">🔥 Najlepszy Występ</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-white/5 text-xs sm:text-sm font-mono-num">
-                ${ranking.map((r) => `
-                  <tr onclick="SMPL_APP.openPlayerModal('${r.playerId}')" class="cursor-pointer hover:bg-white/5 transition">
-                    <td class="py-3 pl-4 pr-2 text-center font-display font-black text-amber-300">#${r.rank}</td>
-                    <td class="py-3 px-3">
-                      <div class="flex items-center gap-2.5">
-                        <img src="${r.avatar}" class="w-8 h-8 rounded-full object-cover border border-white/20" alt=""/>
-                        <div>
-                          <div class="font-bold text-white">${escapeHtml(r.name)}</div>
-                          <div class="text-[11px] text-slate-400">@${escapeHtml(r.nick)}</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200 text-xs font-bold">${escapeHtml(r.leagueId)} (×${r.multiplier})</span></td>
-                    <td class="py-3 px-3 text-center bg-amber-500/10 font-display font-black text-base text-amber-300">${r.goalsFor}</td>
-                    <td class="py-3 px-3 text-center font-bold text-emerald-300">${r.goldenShoePoints}</td>
-                    <td class="py-3 px-3 text-center text-slate-300">${r.M} (${r.goalsPerMatch}/m)</td>
-                    <td class="py-3 px-3 text-center text-amber-300 font-bold">⚡ ${r.braces}</td>
-                    <td class="py-3 px-3 text-xs text-slate-300">${r.bestMatchText ? escapeHtml(r.bestMatchText) : '<span class="text-slate-500">—</span>'}</td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-        </div>
+            <div class="glass-panel rounded-2xl overflow-hidden border border-white/10">
+              <div class="p-4 sm:px-6 border-b border-white/10 bg-slate-900/50 flex items-center justify-between">
+                <h4 class="font-display font-bold text-sm uppercase tracking-wider text-white">Klasyfikacja Strzelców (${ranking.length} zawodników)</h4>
+                <span class="text-xs text-amber-300 font-semibold">⚽ Max 2 bramki/mecz • Dublety + Współczynnik Ligi</span>
+              </div>
+              <div tabindex="0" role="region" aria-label="Klasyfikacja Złotego Buta" class="smpl-s55-table-wrap overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[740px]">
+                  <thead>
+                    <tr class="border-b border-white/10 bg-slate-950/70 text-[11px] font-display uppercase tracking-wider text-slate-400">
+                      <th class="py-3 pl-4 pr-2 text-center w-14">Poz.</th>
+                      <th class="py-3 px-3">Strzelec</th>
+                      <th class="py-3 px-3 text-center">Liga</th>
+                      <th class="py-3 px-3 text-center bg-amber-500/10 text-amber-300 font-black">⚽ Gole (BZ)</th>
+                      <th class="py-3 px-3 text-center">👟 Golden Shoe Pkt</th>
+                      <th class="py-3 px-3 text-center">Mecze / Śr.</th>
+                      <th class="py-3 px-3 text-center">⚡ Dublety (2 gole)</th>
+                      <th class="py-3 px-3">🔥 Najlepszy Występ</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-white/5 text-xs sm:text-sm font-mono-num">
+                    ${ranking.map((r) => `
+                      <tr onclick="SMPL_APP.openPlayerModal('${r.playerId}')" class="cursor-pointer hover:bg-white/5 transition">
+                        <td class="py-3 pl-4 pr-2 text-center font-display font-black text-amber-300">#${r.rank}</td>
+                        <td class="py-3 px-3">
+                          <div class="flex items-center gap-2.5">
+                            <img src="${r.avatar}" class="w-8 h-8 rounded-full object-cover border border-white/20" alt=""/>
+                            <div>
+                              <div class="font-bold text-white">${escapeHtml(r.name)}</div>
+                              <div class="text-[11px] text-slate-400">@${escapeHtml(r.nick)}</div>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200 text-xs font-bold">${escapeHtml(r.leagueId)} (×${r.multiplier})</span></td>
+                        <td class="py-3 px-3 text-center bg-amber-500/10 font-display font-black text-base text-amber-300">${r.goalsFor}</td>
+                        <td class="py-3 px-3 text-center font-bold text-emerald-300">${r.goldenShoePoints}</td>
+                        <td class="py-3 px-3 text-center text-slate-300">${r.M} (${r.goalsPerMatch}/m)</td>
+                        <td class="py-3 px-3 text-center text-amber-300 font-bold">⚡ ${r.braces}</td>
+                        <td class="py-3 px-3 text-xs text-slate-300">${r.bestMatchText ? escapeHtml(r.bestMatchText) : '<span class="text-slate-500">—</span>'}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        })()}
       </div>
     `;
   }
@@ -6429,8 +6944,8 @@ window.SMPL_VIEWS = (function () {
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-2.5 mt-5">
           <button type="button" onclick="SMPL_APP.setCompetitionsSubTab('golden_boot')" class="text-left p-2.5 rounded-xl bg-slate-950/85 border border-amber-400/35 hover:border-amber-400/50 transition">
             <div class="text-[10px] font-display uppercase text-amber-300 font-bold">👟 Złoty But</div>
-            <div class="text-xs font-bold text-white truncate mt-0.5">${escapeHtml(overview.goldenBootLeader ? overview.goldenBootLeader.name : 'Brak danych')}</div>
-            <div class="text-[10px] text-slate-400">${overview.goldenBootLeader ? overview.goldenBootLeader.goalsFor + ' goli' : 'Czeka na mecze'}</div>
+            <div class="text-xs font-bold text-white truncate mt-0.5">${escapeHtml(overview.goldenBootLeader && Number(overview.goldenBootLeader.goalsFor || 0) > 0 ? overview.goldenBootLeader.name : 'Michał Wu (S55)')}</div>
+            <div class="text-[10px] text-slate-400">${overview.goldenBootLeader && Number(overview.goldenBootLeader.goalsFor || 0) > 0 ? overview.goldenBootLeader.goalsFor + ' goli' : '39G (58,5 pkt) • Fałat 45G'}</div>
           </button>
           <button type="button" onclick="SMPL_APP.setCompetitionsSubTab('cup')" class="text-left p-2.5 rounded-xl bg-slate-950/85 border border-white/15 hover:border-amber-400/50 transition">
             <div class="text-[10px] font-display uppercase text-amber-200 font-bold">🏆 Puchar Ligi</div>
@@ -6449,8 +6964,8 @@ window.SMPL_VIEWS = (function () {
           </button>
           <button type="button" onclick="SMPL_APP.setCompetitionsSubTab('form_mvp')" class="text-left p-2.5 rounded-xl bg-slate-950/85 border border-emerald-400/35 hover:border-white/20 transition">
             <div class="text-[10px] font-display uppercase text-emerald-300 font-bold">🛡️ Invincible</div>
-            <div class="text-xs font-bold text-white truncate mt-0.5">${escapeHtml(overview.invincibleLeader ? overview.invincibleLeader.name : 'Brak danych')}</div>
-            <div class="text-[10px] text-slate-400">${overview.invincibleLeader ? overview.invincibleLeader.longestUnbeaten + ' bez porażki' : 'Seria sezonu'}</div>
+            <div class="text-xs font-bold text-white truncate mt-0.5">${escapeHtml(overview.invincibleLeader && Number(overview.invincibleLeader.longestUnbeaten || 0) > 0 ? overview.invincibleLeader.name : 'Tomasz Fałat (S55)')}</div>
+            <div class="text-[10px] text-slate-400">${overview.invincibleLeader && Number(overview.invincibleLeader.longestUnbeaten || 0) > 0 ? overview.invincibleLeader.longestUnbeaten + ' bez porażki' : '16M (Chorobowicz 12M L1)'}</div>
           </button>
           <button type="button" onclick="SMPL_APP.setCompetitionsSubTab('fairplay_clans')" class="text-left p-2.5 rounded-xl bg-slate-950/85 border border-white/15 hover:border-white/20 transition">
             <div class="text-[10px] font-display uppercase text-emerald-200 font-bold">${clansOn ? '🕊️ Fair Play / Klany' : '🕊️ Puchar Fair Play'}</div>

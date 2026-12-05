@@ -3151,6 +3151,21 @@ window.SMPL_STUDIO = (function () {
    */
   var BUILTIN_PLAYER_UPDATES = [
     {
+      id: 'BUILTIN_V2_25',
+      version: 'V2.25',
+      date: '2026-12-05',
+      category: 'TURNIEJE',
+      title: '🏆 OFICJALNY FINAŁ SEZONU 55: Mistrzowie, Awanse L2➔L1, Spadki L1➔L2, Złoty But i Wszystkie Nagrody!',
+      summary: 'Sezon 55 Ekstraklasy (240/240 meczów) oraz 2. Ligi (182/182 mecze) został oficjalnie zakończony w 100%! Wdrożyliśmy awanse i spadki na Sezon 56, przeliczyliśmy Ranking Wszech Czasów S1–S55 i wręczyliśmy wszystkie trofea do gablot Kart UT 3D.',
+      highlights: [
+        'Mistrzem Polski Ekstraklasy S55 został Patryk Warzybok (54 pkt — 1. tytuł w 41. sezonie SMPL, 2× 2:1 w H2H z Michałem Wu!), wicemistrzem i zdobywcą Złotego Buta SMPL (39 goli = 58,5 pkt) Michał Wu (53 pkt), a brąz i Brązowy But (36 goli) wywalczył Kacper Kurczewski (52 pkt).',
+        'Bezpośredni AWANS z 2. Ligi do Ekstraklasy wywalczyli: #1 Patryk Dzierża (70 pkt • Złota Kurtyna SMPL 16/26 CS i tylko 13 BS!), #2 Tomasz Fałat (69 pkt • Złoty But 2. Ligi 45 goli, seria 16M bez porażki i 12W!) oraz #3 Adrian Baliński (62 pkt • Srebrne Rękawice 13/26 CS).',
+        'SPADEK dotyczy wyłącznie Ekstraklasy (#14 Rafał Warzecha, #15 Mateusz Olczyk, #16 Krystian Rachwalski ➔ 2. Liga) — z 2. Ligi nikt nie spada (#14 Filip Majer zostaje w L2!), a Złote Rękawice Ekstraklasy (12/30 CS, 23 BS) trafiły do Rafała Lewandowskiego!'
+      ],
+      author: 'Szymon Komenda & Komisja Ligi SMPL',
+      isBuiltin: true
+    },
+    {
       id: 'BUILTIN_V2_24',
       version: 'V2.24',
       date: '2026-11-29',

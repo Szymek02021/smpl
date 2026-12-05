@@ -3,7 +3,7 @@
  * Obsługuje: Instalację na telefonie (PWA), tryb offline oraz powiadomienia Push
  */
 
-const CACHE_NAME = 'smpl-pwa-v81';
+const CACHE_NAME = 'smpl-pwa-v82';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -11,13 +11,13 @@ const ASSETS_TO_CACHE = [
   './PANEL-ADMINA.html',
   './REJESTRACJA.html',
   './manifest.json',
-  './manifest.json?v=81',
+  './manifest.json?v=82',
   './favicon.ico',
   './css/styles.css',
-  './css/styles.css?v=81',
-  './css/smpl-wow-overhaul.css?v=81',
+  './css/styles.css?v=82',
+  './css/smpl-wow-overhaul.css?v=82',
   './css/security-center.css',
-  './css/security-center.css?v=81',
+  './css/security-center.css?v=82',
   './css/favicon-16x16.png',
   './css/favicon-32x32.png',
   './css/apple-touch-icon.png',
@@ -69,23 +69,23 @@ const ASSETS_TO_CACHE = [
   './img/vip-preview-cert.jpg',
   './img/vip-preview-crest.jpg',
   './img/og-preview-smpl.jpg',
-  './js/seed-data.js?v=81',
-  './js/archive-data.js?v=81',
-  './js/crests-and-media.js?v=81',
+  './js/seed-data.js?v=82',
+  './js/archive-data.js?v=82',
+  './js/crests-and-media.js?v=82',
   './js/security-center.js',
-  './js/security-center.js?v=81',
-  './js/engine.js?v=81',
-  './js/expansion-studio.js?v=81',
+  './js/security-center.js?v=82',
+  './js/engine.js?v=82',
+  './js/expansion-studio.js?v=82',
   './js/ranks.js',
-  './js/ranks.js?v=81',
-  './js/api-client.js?v=81',
-  './js/ui-views.js?v=81',
-  './js/ui-forms-admin.js?v=81',
+  './js/ranks.js?v=82',
+  './js/api-client.js?v=82',
+  './js/ui-views.js?v=82',
+  './js/ui-forms-admin.js?v=82',
   './js/notifications.js',
-  './js/notifications.js?v=81',
-  './js/ai-assistant.js?v=81',
-  './js/wow-overhaul.js?v=81',
-  './js/app.js?v=81'
+  './js/notifications.js?v=82',
+  './js/ai-assistant.js?v=82',
+  './js/wow-overhaul.js?v=82',
+  './js/app.js?v=82'
 ];
 
 self.addEventListener('install', (event) => {

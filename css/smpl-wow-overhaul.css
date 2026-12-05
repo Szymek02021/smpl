@@ -4020,6 +4020,129 @@ html[data-smpl-theme="dawn"] .smpl-ut-slim-chip {
   }
 }
 
+/* ==========================================================================
+   WIELKA GALA FINAŁU SEZONU 55 (v82 / Update V2.25 — Card, Accordion, Responsive Table)
+   ========================================================================== */
+.smpl-s55-finale-hub {
+  position: relative;
+  border: 1.5px solid rgba(251, 191, 36, 0.48);
+  background:
+    radial-gradient(ellipse 75% 55% at 15% 0%, rgba(251, 191, 36, 0.14) 0%, transparent 62%),
+    radial-gradient(ellipse 65% 55% at 88% 0%, rgba(16, 185, 129, 0.13) 0%, transparent 62%),
+    linear-gradient(180deg, rgba(8, 13, 28, 0.96) 0%, rgba(4, 8, 19, 0.98) 100%);
+  box-shadow:
+    0 20px 48px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+}
+
+.smpl-s55-gala-card {
+  container-type: inline-size;
+  border-radius: 1.15rem;
+  padding: 1rem 1.05rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(9, 15, 32, 0.86);
+  color: #f8fafc;
+}
+
+.smpl-s55-gala-gold {
+  border-color: rgba(251, 191, 36, 0.45);
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(251, 191, 36, 0.11) 0%, transparent 70%),
+    rgba(9, 15, 32, 0.9);
+}
+
+.smpl-s55-gala-emerald {
+  border-color: rgba(52, 211, 153, 0.45);
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(16, 185, 129, 0.12) 0%, transparent 70%),
+    rgba(9, 15, 32, 0.9);
+}
+
+.smpl-s55-podium-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.68rem 0.8rem;
+  border-radius: 0.9rem;
+  border-width: 1px;
+  border-style: solid;
+}
+
+@container (width >= 420px) {
+  .smpl-s55-podium-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.smpl-s55-award-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .smpl-s55-award-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1120px) {
+  .smpl-s55-award-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Dostępne przewijane tabele z przyklejonym nagłówkiem (responsive-table) */
+.smpl-s55-table-wrap {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(560px, 78vh);
+  container-type: inline-size;
+}
+
+.smpl-s55-table-wrap:focus-visible {
+  outline: 2px solid #fbbf24;
+  outline-offset: -2px;
+}
+
+.smpl-s55-table-wrap thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+/* Progresywne płynne rozwijanie natywnych <details> (accordion ::details-content) */
+.smpl-ut-disclosure::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.smpl-ut-disclosure:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .smpl-ut-disclosure::details-content {
+    transition: block-size 0.24s ease-in-out, content-visibility 0.24s ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}
+
+html.light .smpl-s55-finale-hub,
+html[data-smpl-theme="light"] .smpl-s55-finale-hub,
+html[data-smpl-theme="dawn"] .smpl-s55-finale-hub,
+html.light .smpl-s55-gala-card,
+html[data-smpl-theme="light"] .smpl-s55-gala-card,
+html[data-smpl-theme="dawn"] .smpl-s55-gala-card {
+  color: #f8fafc !important;
+}
+
+
 
 
 
