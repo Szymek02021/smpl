@@ -260,17 +260,21 @@ window.SMPL_VIEWS = (function () {
               <div class="smpl-s55-award-grid">
                 ${awards
                   .map(function (aw) {
+                    const awPedestal = (window.SMPL_MEDIA && typeof window.SMPL_MEDIA.renderTrophy3DPedestalHtml === 'function')
+                      ? window.SMPL_MEDIA.renderTrophy3DPedestalHtml({ id: aw.id, title: aw.title }, 56)
+                      : '';
                     return `
                       <article class="smpl-s55-gala-card bg-slate-950/85 border-white/15">
-                        <header class="flex items-start justify-between gap-2">
+                        <header class="flex items-center gap-3">
+                          ${awPedestal}
                           <div class="min-w-0">
-                            <div class="text-[10px] font-display font-bold uppercase text-amber-300">${escapeHtml(aw.title)}</div>
-                            <h4 class="font-display font-black text-sm text-white mt-0.5">${escapeHtml(aw.icon)} ${escapeHtml(aw.winner)}</h4>
+                            <div class="text-[10px] font-display font-bold uppercase text-amber-300 leading-tight">${escapeHtml(aw.title)}</div>
+                            <h4 class="font-display font-black text-sm text-white mt-0.5 truncate">${escapeHtml(aw.winner)}</h4>
                           </div>
                         </header>
-                        <p class="text-[11px] text-slate-300 leading-relaxed my-2">${escapeHtml(aw.detail)}</p>
+                        <p class="text-[11px] text-slate-300 leading-relaxed my-2.5">${escapeHtml(aw.detail)}</p>
                         <footer class="pt-2 border-t border-white/10 flex justify-end">
-                          <button type="button" onclick="SMPL_APP.openArchiveUtCard('${escapeJsAttrQuote(aw.winner)}')" class="px-2.5 py-1 rounded-lg bg-amber-400/15 hover:bg-amber-400 text-amber-200 hover:text-slate-950 border border-amber-400/40 text-[10px] font-display font-black uppercase transition">🎴 Zobacz Kartę UT i Trofeum</button>
+                          <button type="button" onclick="SMPL_APP.openArchiveUtCard('${escapeJsAttrQuote(aw.winner)}')" class="px-2.5 py-1 rounded-lg bg-amber-400/15 hover:bg-amber-400 text-amber-200 hover:text-slate-950 border border-amber-400/40 text-[10px] font-display font-black uppercase transition">🎴 Zobacz Kartę UT i Trofeum 3D</button>
                         </footer>
                       </article>
                     `;
@@ -1107,18 +1111,29 @@ window.SMPL_VIEWS = (function () {
               ${s55Top3
                 .map(function (item, idx) {
                   const m = medals[idx];
+                  const csTrophySample = idx === 0
+                    ? { id: 'tr_s55_iron_curtain', title: 'Złote Rękawice — Żelazna Kurtyna' }
+                    : { id: 'tr_s55_silver_gloves', title: 'Srebrne Rękawice' };
+                  const csPedestal = (window.SMPL_MEDIA && typeof window.SMPL_MEDIA.renderTrophy3DPedestalHtml === 'function')
+                    ? window.SMPL_MEDIA.renderTrophy3DPedestalHtml(csTrophySample, 62)
+                    : '';
                   return `
                     <article class="smpl-s55-gala-card rounded-2xl p-5 bg-gradient-to-br ${m.bg} border-2 ${m.border} ${m.glow} shadow-xl">
-                      <header class="flex items-center justify-between mb-3">
+                      <header class="flex items-center justify-between gap-2 mb-3">
                         <span class="px-2.5 py-1 rounded-lg font-display font-black text-[11px] ${m.badge}">${m.label} • SEZON 55</span>
-                        <span class="text-2xl">${m.icon}</span>
+                        <span class="text-[10px] font-display font-bold uppercase text-emerald-300">TROFEUM 3D</span>
                       </header>
                       <div>
-                        <div class="font-display font-black text-base sm:text-lg text-white">${escapeHtml(item.name)}</div>
-                        <div class="text-xs text-slate-300 mt-0.5">Poz. #${item.leaguePos} w ${escapeHtml(item.leagueId)} • Stracone: ${item.realGoalsAgainst} BS</div>
-                        <div class="mt-2.5 flex items-baseline gap-2">
-                          <span class="font-display font-black text-3xl text-emerald-400">🧤 ${item.cleanSheets}</span>
-                          <span class="text-xs text-slate-200 uppercase font-semibold">Czystych Kont (${item.csPct}%)</span>
+                        <div class="flex items-center gap-3.5">
+                          ${csPedestal}
+                          <div class="min-w-0">
+                            <div class="font-display font-black text-base sm:text-lg text-white truncate">${escapeHtml(item.name)}</div>
+                            <div class="text-xs text-slate-300 mt-0.5">Poz. #${item.leaguePos} w ${escapeHtml(item.leagueId)} • Stracone: ${item.realGoalsAgainst} BS</div>
+                            <div class="mt-1.5 flex items-baseline gap-2">
+                              <span class="font-display font-black text-2xl sm:text-3xl text-emerald-400">${item.cleanSheets}</span>
+                              <span class="text-xs text-slate-200 uppercase font-semibold">Czystych Kont (${item.csPct}%)</span>
+                            </div>
+                          </div>
                         </div>
                         <div class="mt-3 pt-3 border-t border-white/10 grid grid-cols-3 gap-2 text-center text-xs">
                           <div><div class="text-slate-400 text-[10px]">MECZE</div><div class="font-bold text-white mt-0.5">${item.matchesPlayed}</div></div>
@@ -1127,7 +1142,7 @@ window.SMPL_VIEWS = (function () {
                         </div>
                       </div>
                       <footer class="mt-3 pt-2.5 border-t border-white/10 flex justify-end">
-                        <button type="button" onclick="SMPL_APP.openArchiveUtCard('${escapeJsAttrQuote(item.name)}')" class="px-3 py-1 rounded-lg bg-slate-950/85 hover:bg-emerald-400 text-emerald-200 hover:text-slate-950 border border-emerald-400/45 font-display font-black text-[11px] uppercase transition">🎴 Karta UT &amp; Trofea</button>
+                        <button type="button" onclick="SMPL_APP.openArchiveUtCard('${escapeJsAttrQuote(item.name)}')" class="px-3 py-1 rounded-lg bg-slate-950/85 hover:bg-emerald-400 text-emerald-200 hover:text-slate-950 border border-emerald-400/45 font-display font-black text-[11px] uppercase transition">🎴 Karta UT &amp; Trofea 3D</button>
                       </footer>
                     </article>
                   `;
@@ -2495,7 +2510,11 @@ window.SMPL_VIEWS = (function () {
 
           <div class="w-full pt-2 border-t border-white/10 flex items-center justify-between gap-2 text-[11px] font-mono-num">
             <span class="text-slate-300"><strong>${c.matches}</strong>M • ⚽ ${c.gf} • <span class="text-emerald-300">${c.winPct}%</span></span>
-            <span class="font-bold text-white">👑${c.gold} 🥈${c.silver} 🥉${c.bronze}</span>
+            <span class="inline-flex items-center gap-1.5 font-bold text-white">
+              <span class="inline-flex items-center gap-0.5 text-amber-300">${window.SMPL_MEDIA && window.SMPL_MEDIA.medalSvgUseHtml ? window.SMPL_MEDIA.medalSvgUseHtml('gold-cup', 12) : ''}${c.gold}</span>
+              <span class="inline-flex items-center gap-0.5 text-slate-200">${window.SMPL_MEDIA && window.SMPL_MEDIA.medalSvgUseHtml ? window.SMPL_MEDIA.medalSvgUseHtml('silver-cup', 12) : ''}${c.silver}</span>
+              <span class="inline-flex items-center gap-0.5 text-amber-500">${window.SMPL_MEDIA && window.SMPL_MEDIA.medalSvgUseHtml ? window.SMPL_MEDIA.medalSvgUseHtml('bronze-cup', 12) : ''}${c.bronze}</span>
+            </span>
           </div>
         </button>
       `;
@@ -3533,7 +3552,10 @@ window.SMPL_VIEWS = (function () {
               <div class="text-right justify-self-end">
                 <div class="text-xs font-display font-bold text-amber-300 whitespace-nowrap">🇵🇱 POL</div>
                 <div class="text-[10px] sm:text-[11px] text-slate-300 font-semibold mt-1 leading-tight">SMPL Liga</div>
-                <div class="text-[11px] text-emerald-400 font-bold mt-1 whitespace-nowrap">🏆 ${trophies.length}x</div>
+                <div class="inline-flex items-center justify-end gap-1 text-[11px] text-amber-300 font-display font-black mt-1 whitespace-nowrap">
+                  ${window.SMPL_MEDIA && window.SMPL_MEDIA.medalSvgUseHtml ? window.SMPL_MEDIA.medalSvgUseHtml('gold-cup', 14) : ''}
+                  <span>${trophies.length}x</span>
+                </div>
               </div>
             </div>
 
@@ -3558,6 +3580,8 @@ window.SMPL_VIEWS = (function () {
                 `;
               })()}
             </div>
+
+            ${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.renderUtCardTrophyStripHtml === 'function' ? window.SMPL_MEDIA.renderUtCardTrophyStripHtml(trophies, p.name) : ''}
 
             <!-- 6 Statystyk Karty UT (ATA, DEF, FOR, SKT, DOS, MEN) -->
             <div class="grid grid-cols-2 gap-3 my-4 font-mono-num">
@@ -3681,18 +3705,21 @@ window.SMPL_VIEWS = (function () {
           <!-- 1. KOMPAKTOWA GABLOTA TROFEÓW SEZONOWYCH Z SUWAKIEM (TYLKO KONKRETNE SEZONY, ZERO DUPLIKATÓW) -->
           <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-amber-400/30">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-white/10">
-              <div>
-                <h3 id="smpl-trophy-vault-heading" class="font-display font-black text-sm sm:text-base text-white uppercase flex items-center gap-2">
-                  <span>🏆 Gablota Trofeów Sezonowych (${trophies.length})</span>
-                </h3>
-                <p class="text-[11px] text-slate-400">
-                  Wyłącznie konkretne sezony S1–S${state.season || 56} — zero zbiorczych duplikatów (przewiń suwakiem poniżej)
-                </p>
+              <div class="flex items-center gap-2.5">
+                ${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.renderTrophy3DPedestalHtml === 'function' ? window.SMPL_MEDIA.renderTrophy3DPedestalHtml({ id: 'tr_s55_L1_1', title: 'Mistrz Ekstraklasy' }, 36) : ''}
+                <div>
+                  <h3 id="smpl-trophy-vault-heading" class="font-display font-black text-sm sm:text-base text-white uppercase flex items-center gap-2">
+                    <span>Gablota Trofeów 3D (${trophies.length})</span>
+                  </h3>
+                  <p class="text-[11px] text-slate-400">
+                    Kolekcjonerskie trofea 3D za sezony S1–S${state.season || 56} — kliknij dowolne trofeum, aby obejrzeć je z bliska!
+                  </p>
+                </div>
               </div>
               <div class="flex items-center gap-1.5 text-[11px] font-display font-bold">
-                <span class="px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-300 border border-amber-400/40">👑 ${allTime.gold || 0}x</span>
-                <span class="px-2 py-0.5 rounded-lg bg-slate-300/20 text-slate-200 border border-slate-300/40">🥈 ${allTime.silver || 0}x</span>
-                <span class="px-2 py-0.5 rounded-lg bg-amber-700/30 text-amber-400 border border-amber-600/40">🥉 ${allTime.bronze || 0}x</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-300 border border-amber-400/40">${window.SMPL_MEDIA && window.SMPL_MEDIA.medalSvgUseHtml ? window.SMPL_MEDIA.medalSvgUseHtml('gold-cup', 13) : ''} ${allTime.gold || 0}x</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-300/20 text-slate-200 border border-slate-300/40">${window.SMPL_MEDIA && window.SMPL_MEDIA.medalSvgUseHtml ? window.SMPL_MEDIA.medalSvgUseHtml('silver-cup', 13) : ''} ${allTime.silver || 0}x</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-700/30 text-amber-400 border border-amber-600/40">${window.SMPL_MEDIA && window.SMPL_MEDIA.medalSvgUseHtml ? window.SMPL_MEDIA.medalSvgUseHtml('bronze-cup', 13) : ''} ${allTime.bronze || 0}x</span>
               </div>
             </div>
 
@@ -3734,17 +3761,11 @@ window.SMPL_VIEWS = (function () {
                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                        ${trophies
                          .map((t) => {
-                           const borderCls =
-                             t.rarity === 'LEGENDARY'
-                               ? 'border-amber-400 bg-gradient-to-r from-amber-500/20 to-slate-950'
-                               : t.rarity === 'GOLD'
-                               ? 'border-yellow-500/50 bg-slate-950/90'
-                               : 'border-white/15 bg-slate-950/75';
+                           if (window.SMPL_MEDIA && typeof window.SMPL_MEDIA.renderVaultTrophyItemHtml === 'function') {
+                             return window.SMPL_MEDIA.renderVaultTrophyItemHtml(t, p.name);
+                           }
                            return `
-                             <div class="p-2.5 rounded-xl border ${borderCls} flex items-center gap-2.5 shadow">
-                               <div class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-lg flex-shrink-0">
-                                 ${t.icon || '🏆'}
-                               </div>
+                             <div class="p-2.5 rounded-xl border border-amber-400/40 bg-slate-950/90 flex items-center gap-2.5 shadow">
                                <div class="min-w-0">
                                  <div class="font-display font-bold text-xs text-white leading-snug">${escapeHtml(t.title)}</div>
                                  <div class="text-[10px] text-amber-300 font-bold mt-0.5">${escapeHtml(t.season)}</div>
@@ -3868,8 +3889,12 @@ window.SMPL_VIEWS = (function () {
                     <div class="font-bold text-amber-300 truncate mt-0.5">${escapeHtml(allTime.bestPos || '-')}</div>
                   </div>
                   <div class="p-2.5 rounded-xl bg-slate-950/70 border border-white/5">
-                    <div class="text-[10px] text-slate-400 uppercase">Medale (S1–S54)</div>
-                    <div class="font-bold text-white mt-0.5">👑${allTime.gold || 0} 🥈${allTime.silver || 0} 🥉${allTime.bronze || 0}</div>
+                    <div class="text-[10px] text-slate-400 uppercase">Medale (S1–S55)</div>
+                    <div class="font-bold text-white mt-0.5 inline-flex items-center justify-center gap-2">
+                      <span class="inline-flex items-center gap-0.5 text-amber-300">${window.SMPL_MEDIA && window.SMPL_MEDIA.medalSvgUseHtml ? window.SMPL_MEDIA.medalSvgUseHtml('gold-cup', 13) : ''}${allTime.gold || 0}</span>
+                      <span class="inline-flex items-center gap-0.5 text-slate-200">${window.SMPL_MEDIA && window.SMPL_MEDIA.medalSvgUseHtml ? window.SMPL_MEDIA.medalSvgUseHtml('silver-cup', 13) : ''}${allTime.silver || 0}</span>
+                      <span class="inline-flex items-center gap-0.5 text-amber-500">${window.SMPL_MEDIA && window.SMPL_MEDIA.medalSvgUseHtml ? window.SMPL_MEDIA.medalSvgUseHtml('bronze-cup', 13) : ''}${allTime.bronze || 0}</span>
+                    </div>
                   </div>
                 </div>
                 ${renderPlayerSeasonsHistorySnippet(state, p.name, p.historicalArchiveName)}
@@ -5738,6 +5763,12 @@ window.SMPL_VIEWS = (function () {
                 ${s55Top3
                   .map(function (item, idx) {
                     const m = medals[idx];
+                    const bootSample = idx < 2
+                      ? { id: 'tr_s55_golden_boot', title: 'Złoty But SMPL' }
+                      : { id: 'tr_s55_bronze_boot', title: 'Brązowy But SMPL' };
+                    const bootPedestal = (window.SMPL_MEDIA && typeof window.SMPL_MEDIA.renderTrophy3DPedestalHtml === 'function')
+                      ? window.SMPL_MEDIA.renderTrophy3DPedestalHtml(bootSample, 66)
+                      : '';
                     return `
                       <article class="smpl-s55-gala-card rounded-2xl p-5 bg-gradient-to-br ${m.bg} border-2 ${m.border} ${m.glow} shadow-xl">
                         <header class="flex items-center justify-between mb-3">
@@ -5745,11 +5776,16 @@ window.SMPL_VIEWS = (function () {
                           <span class="px-2 py-0.5 rounded bg-slate-950/90 border border-white/15 text-[11px] font-bold text-amber-300">${escapeHtml(item.leagueId)} • ×${item.multiplier}</span>
                         </header>
                         <div>
-                          <div class="font-display font-black text-base sm:text-lg text-white">${escapeHtml(item.name)}</div>
-                          <div class="text-xs text-slate-300 mt-0.5">Poz. #${item.leaguePos} w ${escapeHtml(item.leagueId)} • Realne mecze: ${item.realMatches}</div>
-                          <div class="mt-2.5 flex items-baseline gap-2 flex-wrap">
-                            <span class="font-display font-black text-2xl text-amber-400">⚽ ${item.goalsFor} goli</span>
-                            <span class="text-xs text-emerald-300 font-bold">(${item.goldenShoePoints} pkt ZB)</span>
+                          <div class="flex items-center gap-3.5">
+                            ${bootPedestal}
+                            <div class="min-w-0">
+                              <div class="font-display font-black text-base sm:text-lg text-white truncate">${escapeHtml(item.name)}</div>
+                              <div class="text-xs text-slate-300 mt-0.5">Poz. #${item.leaguePos} w ${escapeHtml(item.leagueId)} • Realne mecze: ${item.realMatches}</div>
+                              <div class="mt-1.5 flex items-baseline gap-2 flex-wrap">
+                                <span class="font-display font-black text-2xl text-amber-400">${item.goalsFor} goli</span>
+                                <span class="text-xs text-emerald-300 font-bold">(${item.goldenShoePoints} pkt ZB)</span>
+                              </div>
+                            </div>
                           </div>
                           <div class="mt-3 pt-3 border-t border-white/10 grid grid-cols-3 gap-2 text-center text-xs">
                             <div><div class="text-[10px] text-slate-400">ŚR. / MECZ</div><div class="font-bold text-white">${item.realGoalsPerMatch}</div></div>
@@ -5758,7 +5794,7 @@ window.SMPL_VIEWS = (function () {
                           </div>
                         </div>
                         <footer class="mt-3 pt-2.5 border-t border-white/10 flex justify-end">
-                          <button type="button" onclick="SMPL_APP.openArchiveUtCard('${escapeJsAttrQuote(item.name)}')" class="px-3 py-1 rounded-lg bg-slate-950/85 hover:bg-amber-400 text-amber-200 hover:text-slate-950 border border-amber-400/45 font-display font-black text-[11px] uppercase transition">🎴 Karta UT &amp; Trofea</button>
+                          <button type="button" onclick="SMPL_APP.openArchiveUtCard('${escapeJsAttrQuote(item.name)}')" class="px-3 py-1 rounded-lg bg-slate-950/85 hover:bg-amber-400 text-amber-200 hover:text-slate-950 border border-amber-400/45 font-display font-black text-[11px] uppercase transition">🎴 Karta UT &amp; Trofea 3D</button>
                         </footer>
                       </article>
                     `;

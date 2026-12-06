@@ -3151,6 +3151,21 @@ window.SMPL_STUDIO = (function () {
    */
   var BUILTIN_PLAYER_UPDATES = [
     {
+      id: 'BUILTIN_V2_26',
+      version: 'V2.26',
+      date: '2026-12-06',
+      category: 'ULEPSZENIE',
+      title: '🏆 Ekskluzywne Trofea 3D Studio na Kartach UT i w Gablocie (Złoty But 3D, Puchary Mistrzów, Złote Rękawice)!',
+      summary: 'Zastąpiliśmy zwykłe ikonki emoji w Kartach Ultimate Team oraz Gablocie Trofeów 10 fotorealistycznymi, studyjnymi trofeami 3D z metalicznym połyskiem, grawerowanymi tabliczkami i pełnoekranowym podglądem 3D po kliknięciu!',
+      highlights: [
+        'Każda kategoria sukcesu ma własną rzeźbę 3D: Puchar Mistrza Polski Ekstraklasy (24k złoto, skrzydła i korona), Złoty But SMPL (złoty korek z diamentowymi sznurówkami), Brązowy But, Złote i Srebrne Rękawice Czystych Kont, Złota Piłka, Srebrny i Brązowy Puchar, Puchar Mistrza Dywizji/Awansu oraz Tarcza Invincible!',
+        'Na samym awersie Karty UT 3D pojawił się nowy Pasek Koronnych Trofeów 3D z licznikami zdobytych tytułów (np. 9×, 1×, 8×), a kliknięcie dowolnego trofeum otwiera scenę 3D z powiększeniem pucharu!',
+        'Wszystkie liczniki medali na mini-kartach wyszukiwarki UT oraz w nagłówkach gablot korzystają teraz z ostrych, metalicznych herbów wektorowych SVG zamiast zwykłych emotek.'
+      ],
+      author: 'Szymon Komenda & Zespół SMPL',
+      isBuiltin: true
+    },
+    {
       id: 'BUILTIN_V2_25',
       version: 'V2.25',
       date: '2026-12-05',

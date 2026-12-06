@@ -2298,6 +2298,89 @@ window.SMPL_APP = (function () {
     scroller.scrollBy({ top: Number(deltaPx || 0), behavior: 'smooth' });
   }
 
+  function closeTrophy3DModal() {
+    const dlg = document.getElementById('smpl-trophy-3d-dialog');
+    if (!dlg) return;
+    try {
+      if (typeof dlg.close === 'function' && dlg.open) dlg.close();
+      else dlg.removeAttribute('open');
+    } catch (e) {}
+  }
+
+  function openTrophy3DModal(slug, badgeLabel, title, season, winnerName) {
+    if (typeof document === 'undefined' || !document.body) return;
+    const allowedSlugs = {
+      'ekstraklasa-cup': 'mythic-gold',
+      'ballon-dor': 'mythic-gold',
+      'golden-boot': 'striker-gold',
+      'golden-gloves': 'emerald-gold',
+      'division-gold': 'promo-gold',
+      'invincible-shield': 'amber-shield',
+      'silver-cup': 'ice-silver',
+      'bronze-boot': 'rose-bronze',
+      'silver-gloves': 'ice-silver',
+      'bronze-cup': 'rose-bronze'
+    };
+    const safeSlug = allowedSlugs[slug] ? slug : 'ekstraklasa-cup';
+    const theme = allowedSlugs[safeSlug];
+    const esc = window.SMPL_VIEWS && window.SMPL_VIEWS.escapeHtml
+      ? window.SMPL_VIEWS.escapeHtml
+      : function (s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+
+    let dlg = document.getElementById('smpl-trophy-3d-dialog');
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.id = 'smpl-trophy-3d-dialog';
+      dlg.className = 'smpl-trophy-3d-dialog';
+      dlg.addEventListener('click', function (ev) {
+        if (ev.target === dlg) closeTrophy3DModal();
+      });
+      document.body.appendChild(dlg);
+    }
+
+    const safeWinnerJs = esc(winnerName || '').replace(/'/g, "\\'");
+    dlg.innerHTML = `
+      <div class="smpl-trophy-3d-dialog-card smpl-vault-theme-${theme}">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/15">
+          <span class="smpl-trophy-3d-plaque">${esc(badgeLabel || 'TROFEUM SMPL')}</span>
+          <button type="button" onclick="SMPL_APP.closeTrophy3DModal()" class="w-8 h-8 rounded-full bg-slate-900 hover:bg-slate-800 border border-white/20 text-white font-bold text-sm" aria-label="Zamknij podgląd trofeum">✕</button>
+        </div>
+        <div class="smpl-trophy-3d-stage">
+          <div class="smpl-trophy-3d-pedestal smpl-trophy-theme-${theme}" style="width:236px;height:236px">
+            <picture class="smpl-trophy-3d-pic">
+              <source type="image/webp" srcset="img/trophies/${safeSlug}.webp 1x" />
+              <img src="img/trophies/${safeSlug}.jpg" alt="" width="236" height="236" fetchpriority="low" decoding="async" class="smpl-trophy-3d-img" />
+            </picture>
+            <span class="smpl-trophy-3d-glint" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="text-center space-y-1.5 mt-3">
+          ${winnerName ? `<div class="text-xs font-display font-bold uppercase tracking-wider text-amber-300">Zdobywca: ${esc(winnerName)}</div>` : ''}
+          <h3 class="font-display font-black text-base sm:text-lg text-white leading-snug">${esc(title || badgeLabel || 'Oficjalne Trofeum Score Match Liga')}</h3>
+          ${season ? `<div class="pt-1"><span class="smpl-trophy-3d-season-pill text-xs px-3 py-1">${esc(season)}</span></div>` : ''}
+        </div>
+        <div class="mt-5 pt-3 border-t border-white/10 flex flex-wrap items-center justify-center gap-2.5">
+          ${
+            winnerName
+              ? `<button type="button" onclick="SMPL_APP.closeTrophy3DModal(); SMPL_APP.openArchiveUtCard('${safeWinnerJs}');" class="btn-league px-4 py-2 rounded-xl font-display font-black text-xs uppercase shadow-lg">🎴 Karta UT: ${esc(winnerName)}</button>`
+              : ''
+          }
+          <button type="button" onclick="SMPL_APP.closeTrophy3DModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/15 text-slate-200 font-display font-bold text-xs uppercase">Zamknij</button>
+        </div>
+      </div>
+    `;
+
+    try {
+      if (typeof dlg.showModal === 'function') {
+        if (!dlg.open) dlg.showModal();
+      } else {
+        dlg.setAttribute('open', 'open');
+      }
+    } catch (e) {
+      dlg.setAttribute('open', 'open');
+    }
+  }
+
   function setProfilePlayer(playerId) {
     profileState.playerId = playerId;
     profileState.playerRevealed = true;
@@ -7898,9 +7981,11 @@ window.SMPL_APP = (function () {
           </div>
           <div class="p-3 rounded-xl bg-slate-950 border border-white/10">
             <div class="text-[10px] text-slate-400 uppercase">Trofea</div>
-            <div class="font-display font-black text-xl text-amber-300 mt-0.5">🏆 ${(utData.trophies || []).length}</div>
+            <div class="font-display font-black text-xl text-amber-300 mt-0.5 inline-flex items-center justify-center gap-1">${window.SMPL_MEDIA && window.SMPL_MEDIA.medalSvgUseHtml ? window.SMPL_MEDIA.medalSvgUseHtml('gold-cup', 18) : ''}${(utData.trophies || []).length}</div>
           </div>
         </div>
+
+        ${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.renderUtCardTrophyStripHtml === 'function' && (utData.trophies || []).length > 0 ? `<div class="mb-4">${window.SMPL_MEDIA.renderUtCardTrophyStripHtml(utData.trophies, p.name)}</div>` : ''}
 
         ${(() => {
           const quickS55 = (window.SMPL_DB && typeof window.SMPL_DB.findPlayerS55Record === 'function')
@@ -13861,6 +13946,8 @@ window.SMPL_APP = (function () {
     handleTrophyVaultSlider,
     handleTrophyVaultScroll,
     stepTrophyVaultScroll,
+    openTrophy3DModal,
+    closeTrophy3DModal,
     handlePlayerLoginSubmit,
     openPasswordReminderModal,
     handlePlayerPasswordReminderSubmit,

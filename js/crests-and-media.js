@@ -567,6 +567,422 @@ window.SMPL_MEDIA = (function () {
     return CLAN_EMBLEM_CACHE[key];
   }
 
+  // =========================================================================
+  // 5. SILNIK WIZUALNY TROFEÓW 3D STUDIO & SPRITE WEKTOROWYCH MEDALI (v84)
+  // =========================================================================
+  const TROPHY_3D_TYPES = {
+    'ekstraklasa-cup': {
+      slug: 'ekstraklasa-cup',
+      badgeLabel: 'MISTRZ POLSKI',
+      tierTheme: 'mythic-gold',
+      prestigeOrder: 1
+    },
+    'ballon-dor': {
+      slug: 'ballon-dor',
+      badgeLabel: 'ZŁOTA PIŁKA • LEGENDA',
+      tierTheme: 'mythic-gold',
+      prestigeOrder: 2
+    },
+    'golden-boot': {
+      slug: 'golden-boot',
+      badgeLabel: 'ZŁOTY BUT SMPL',
+      tierTheme: 'striker-gold',
+      prestigeOrder: 3
+    },
+    'golden-gloves': {
+      slug: 'golden-gloves',
+      badgeLabel: 'ZŁOTA KURTYNA',
+      tierTheme: 'emerald-gold',
+      prestigeOrder: 4
+    },
+    'division-gold': {
+      slug: 'division-gold',
+      badgeLabel: 'MISTRZ DYWIZJI',
+      tierTheme: 'promo-gold',
+      prestigeOrder: 5
+    },
+    'invincible-shield': {
+      slug: 'invincible-shield',
+      badgeLabel: 'TARCZA CHWAŁY',
+      tierTheme: 'amber-shield',
+      prestigeOrder: 6
+    },
+    'silver-cup': {
+      slug: 'silver-cup',
+      badgeLabel: 'WICEMISTRZ',
+      tierTheme: 'ice-silver',
+      prestigeOrder: 7
+    },
+    'bronze-boot': {
+      slug: 'bronze-boot',
+      badgeLabel: 'BUT STRZELECKI',
+      tierTheme: 'rose-bronze',
+      prestigeOrder: 8
+    },
+    'silver-gloves': {
+      slug: 'silver-gloves',
+      badgeLabel: 'SREBRNE RĘKAWICE',
+      tierTheme: 'ice-silver',
+      prestigeOrder: 9
+    },
+    'bronze-cup': {
+      slug: 'bronze-cup',
+      badgeLabel: 'PODIUM #3',
+      tierTheme: 'rose-bronze',
+      prestigeOrder: 10
+    }
+  };
+
+  function foldTrophyStr(str) {
+    return String(str || '')
+      .toLowerCase()
+      .replace(/ł/g, 'l')
+      .replace(/ą/g, 'a')
+      .replace(/ć/g, 'c')
+      .replace(/ę/g, 'e')
+      .replace(/ń/g, 'n')
+      .replace(/ó/g, 'o')
+      .replace(/ś/g, 's')
+      .replace(/[źż]/g, 'z');
+  }
+
+  function resolveTrophyVisual(trophy) {
+    const t = trophy || {};
+    const idRaw = String(t.id || '').toLowerCase();
+    const titleFold = foldTrophyStr(t.title || '');
+    const rarity = String(t.rarity || '').toUpperCase();
+    let key = 'ekstraklasa-cup';
+
+    if (
+      idRaw.indexOf('brazowy_but') !== -1 ||
+      idRaw.indexOf('bronze_boot') !== -1 ||
+      idRaw.indexOf('silver_boot') !== -1 ||
+      titleFold.indexOf('brazowy but') !== -1 ||
+      titleFold.indexOf('srebrny but') !== -1
+    ) {
+      key = 'bronze-boot';
+    } else if (
+      idRaw.indexOf('golden_boot') !== -1 ||
+      idRaw.indexOf('zloty_but') !== -1 ||
+      titleFold.indexOf('zloty but') !== -1 ||
+      titleFold.indexOf('krol strzelcow') !== -1 ||
+      titleFold.indexOf('rekord strzelecki') !== -1
+    ) {
+      key = 'golden-boot';
+    } else if (
+      idRaw.indexOf('silver_gloves') !== -1 ||
+      idRaw.indexOf('bronze_gloves') !== -1 ||
+      titleFold.indexOf('srebrne rekawice') !== -1 ||
+      titleFold.indexOf('brazowe rekawice') !== -1
+    ) {
+      key = 'silver-gloves';
+    } else if (
+      idRaw.indexOf('iron_curtain') !== -1 ||
+      idRaw.indexOf('golden_gloves') !== -1 ||
+      idRaw.indexOf('clean_sheet') !== -1 ||
+      titleFold.indexOf('zlote rekawice') !== -1 ||
+      titleFold.indexOf('zlota kurtyna') !== -1 ||
+      titleFold.indexOf('zelazna kurtyna') !== -1 ||
+      titleFold.indexOf('rekord czystych kont') !== -1
+    ) {
+      key = 'golden-gloves';
+    } else if (
+      idRaw.indexOf('golden_ball') !== -1 ||
+      idRaw.indexOf('top15_') !== -1 ||
+      idRaw.indexOf('ballon') !== -1 ||
+      titleFold.indexOf('zlota pilka') !== -1 ||
+      titleFold.indexOf('legenda top') !== -1 ||
+      titleFold.indexOf('puskas') !== -1 ||
+      titleFold.indexOf('mvp') !== -1
+    ) {
+      key = 'ballon-dor';
+    } else if (
+      idRaw.indexOf('unbeaten') !== -1 ||
+      idRaw.indexOf('invincible') !== -1 ||
+      idRaw.indexOf('best_defense') !== -1 ||
+      idRaw.indexOf('cup') !== -1 ||
+      idRaw.indexOf('fair_play') !== -1 ||
+      titleFold.indexOf('niepokonan') !== -1 ||
+      titleFold.indexOf('invincible') !== -1 ||
+      titleFold.indexOf('najlepsza defensywa') !== -1 ||
+      titleFold.indexOf('seria') !== -1 ||
+      titleFold.indexOf('puchar ligi') !== -1 ||
+      titleFold.indexOf('superpuchar') !== -1 ||
+      titleFold.indexOf('fair play') !== -1
+    ) {
+      key = 'invincible-shield';
+    } else if (
+      /_l1_2\b/.test(idRaw) ||
+      /_l[2-9]_2\b/.test(idRaw) ||
+      titleFold.indexOf('wicemistrz') !== -1 ||
+      titleFold.indexOf('2. miejsce') !== -1 ||
+      titleFold.indexOf('srebrny medal') !== -1
+    ) {
+      key = 'silver-cup';
+    } else if (
+      /_l1_3\b/.test(idRaw) ||
+      /_l[2-9]_3\b/.test(idRaw) ||
+      titleFold.indexOf('3. miejsce') !== -1 ||
+      titleFold.indexOf('brazowy medal') !== -1 ||
+      titleFold.indexOf('ii wicemistrz') !== -1
+    ) {
+      key = 'bronze-cup';
+    } else if (
+      /_l[2-9]_1\b/.test(idRaw) ||
+      /mistrz\s+[2-9]\.\s*ligi/.test(titleFold) ||
+      (titleFold.indexOf('awans') !== -1 && titleFold.indexOf('mistrz') !== -1)
+    ) {
+      key = 'division-gold';
+    } else if (
+      /_l1_1\b/.test(idRaw) ||
+      titleFold.indexOf('mistrz ekstraklasy') !== -1 ||
+      titleFold.indexOf('mistrz polski') !== -1
+    ) {
+      key = 'ekstraklasa-cup';
+    } else if (rarity === 'SILVER') {
+      key = 'silver-cup';
+    } else if (rarity === 'BRONZE') {
+      key = 'bronze-cup';
+    }
+
+    const base = TROPHY_3D_TYPES[key] || TROPHY_3D_TYPES['ekstraklasa-cup'];
+    let badgeLabel = base.badgeLabel;
+    if (key === 'silver-cup' && titleFold.indexOf('ekstraklas') !== -1) {
+      badgeLabel = 'WICEMISTRZ POLSKI';
+    } else if (key === 'bronze-cup' && titleFold.indexOf('ekstraklas') !== -1) {
+      badgeLabel = 'BRĄZ EKSTRAKLASY';
+    } else if (key === 'division-gold') {
+      const mDiv = titleFold.match(/([2-9])\.\s*ligi/);
+      if (mDiv) badgeLabel = 'MISTRZ ' + mDiv[1] + '. LIGI';
+    } else if (key === 'ballon-dor' && titleFold.indexOf('legenda top') !== -1) {
+      badgeLabel = 'LEGENDA ALL-TIME';
+    } else if (key === 'invincible-shield' && titleFold.indexOf('defensyw') !== -1) {
+      badgeLabel = 'MUR DEFENSYWY';
+    } else if (key === 'invincible-shield' && titleFold.indexOf('niepokonan') !== -1) {
+      badgeLabel = 'INVINCIBLE';
+    }
+
+    return {
+      slug: base.slug,
+      badgeLabel: badgeLabel,
+      tierTheme: base.tierTheme,
+      prestigeOrder: base.prestigeOrder,
+      webp1x: 'img/trophies/' + base.slug + '-1x.webp',
+      webp2x: 'img/trophies/' + base.slug + '.webp',
+      jpg2x: 'img/trophies/' + base.slug + '.jpg'
+    };
+  }
+
+  let _svgSpriteInjected = false;
+  function getTrophySvgSpriteMarkup() {
+    return `<svg id="smpl-trophy-svg-sprite" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none">
+      <defs>
+        <linearGradient id="smplGradGold" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FFF9C4"/>
+          <stop offset="32%" stop-color="#FACC15"/>
+          <stop offset="68%" stop-color="#D97706"/>
+          <stop offset="100%" stop-color="#FEF08A"/>
+        </linearGradient>
+        <linearGradient id="smplGradSilver" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FFFFFF"/>
+          <stop offset="38%" stop-color="#CBD5E1"/>
+          <stop offset="72%" stop-color="#64748B"/>
+          <stop offset="100%" stop-color="#F1F5F9"/>
+        </linearGradient>
+        <linearGradient id="smplGradBronze" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FED7AA"/>
+          <stop offset="38%" stop-color="#EA580C"/>
+          <stop offset="72%" stop-color="#7C2D12"/>
+          <stop offset="100%" stop-color="#FDBA74"/>
+        </linearGradient>
+        <linearGradient id="smplGradEmerald" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#A7F3D0"/>
+          <stop offset="45%" stop-color="#10B981"/>
+          <stop offset="100%" stop-color="#065F46"/>
+        </linearGradient>
+      </defs>
+      <symbol id="smpl-ico-gold-cup" viewBox="0 0 24 24">
+        <path d="M8 2.2l2 2.1L12 1.8l2 2.5 2-2.1-.7 3.1H8.7L8 2.2z" fill="url(#smplGradGold)"/>
+        <path d="M6 6.2h12v3.6c0 3.5-2.4 6.3-5.2 6.9v2.1h3.2v2.2H8v-2.2h3.2v-2.1C8.4 16.1 6 13.3 6 9.8V6.2z" fill="url(#smplGradGold)"/>
+        <path d="M6 7.4H3.8c0 2.8 1.3 4.8 3.3 5.4l.5-1.6c-1.1-.4-1.8-1.4-1.8-3.8H6V7.4zm12 0h2.2c0 2.4-.7 3.4-1.8 3.8l.5 1.6c2-.6 3.3-2.6 3.3-5.4H18V7.4z" fill="url(#smplGradGold)"/>
+        <rect x="7" y="21" width="10" height="1.8" rx="0.9" fill="#78350F"/>
+      </symbol>
+      <symbol id="smpl-ico-silver-cup" viewBox="0 0 24 24">
+        <path d="M6.5 4.5h11v4.4c0 3.4-2.2 6.1-4.8 6.7v2.4h3v2.1H8.3V18h3v-2.4c-2.6-.6-4.8-3.3-4.8-6.7V4.5z" fill="url(#smplGradSilver)"/>
+        <path d="M6.5 6H4.2c0 2.7 1.2 4.6 3.1 5.2l.4-1.5C6.7 9.3 6 8.3 6 6h.5zm11 0h2.3c0 2.3-.7 3.3-1.7 3.7l.4 1.5c1.9-.6 3.1-2.5 3.1-5.2H17.5z" fill="url(#smplGradSilver)"/>
+        <rect x="7.5" y="20.4" width="9" height="1.8" rx="0.9" fill="#334155"/>
+      </symbol>
+      <symbol id="smpl-ico-bronze-cup" viewBox="0 0 24 24">
+        <path d="M6.8 5h10.4v4.1c0 3.3-2.1 5.9-4.5 6.5v2.4h2.8v2H8.5v-2h2.8v-2.4C8.9 15 6.8 12.4 6.8 9.1V5z" fill="url(#smplGradBronze)"/>
+        <path d="M6.8 6.4H4.6c0 2.5 1.1 4.3 2.9 4.9l.4-1.5c-.9-.4-1.5-1.3-1.5-3.4h.4zm10.4 0h2.2c0 2.1-.6 3-1.5 3.4l.4 1.5c1.8-.6 2.9-2.4 2.9-4.9h-4z" fill="url(#smplGradBronze)"/>
+        <rect x="7.8" y="20.3" width="8.4" height="1.7" rx="0.85" fill="#431407"/>
+      </symbol>
+      <symbol id="smpl-ico-golden-boot" viewBox="0 0 24 24">
+        <path d="M8.5 4.5l3.2 1.2 1.8 4.4c1.6 1.5 4.2 2.6 7 3.1.8.2 1.5.9 1.5 1.8v2H3v-3.5c0-2.1 1.1-4.1 2.5-6.2L8.5 4.5z" fill="url(#smplGradGold)"/>
+        <rect x="3" y="17.4" width="19" height="1.8" rx="0.8" fill="#B45309"/>
+        <circle cx="6" cy="20.5" r="1.1" fill="#FDE047"/>
+        <circle cx="10" cy="20.5" r="1.1" fill="#FDE047"/>
+        <circle cx="15.5" cy="20.5" r="1.1" fill="#FDE047"/>
+        <circle cx="19.5" cy="20.5" r="1.1" fill="#FDE047"/>
+      </symbol>
+      <symbol id="smpl-ico-gloves" viewBox="0 0 24 24">
+        <circle cx="12" cy="9.5" r="4.6" fill="url(#smplGradEmerald)"/>
+        <path d="M4.2 10.5c0-2.5 1.3-4.6 2.8-5.3.7-.3 1.4.2 1.4 1v4.8l1.2-.8c.6-.4 1.4 0 1.4.8v4.2L9.2 18H5.4L4.2 14.5v-4zm15.6 0c0-2.5-1.3-4.6-2.8-5.3-.7-.3-1.4.2-1.4 1v4.8l-1.2-.8c-.6-.4-1.4 0-1.4.8v4.2L14.8 18h3.8l1.2-3.5v-4z" fill="url(#smplGradGold)"/>
+        <rect x="5" y="18.6" width="14" height="2" rx="1" fill="#065F46"/>
+      </symbol>
+    </svg>`;
+  }
+
+  function ensureTrophySvgSpriteMounted() {
+    if (_svgSpriteInjected || typeof document === 'undefined' || !document.body) return;
+    if (document.getElementById('smpl-trophy-svg-sprite')) {
+      _svgSpriteInjected = true;
+      return;
+    }
+    const wrap = document.createElement('div');
+    wrap.innerHTML = getTrophySvgSpriteMarkup();
+    if (wrap.firstElementChild) {
+      document.body.insertBefore(wrap.firstElementChild, document.body.firstChild);
+      _svgSpriteInjected = true;
+    }
+  }
+
+  function medalSvgUseHtml(kind, sizePx) {
+    ensureTrophySvgSpriteMounted();
+    const px = Number(sizePx || 15);
+    const valid = {
+      'gold-cup': true,
+      'silver-cup': true,
+      'bronze-cup': true,
+      'golden-boot': true,
+      'gloves': true
+    };
+    const k = valid[kind] ? kind : 'gold-cup';
+    return `<svg width="${px}" height="${px}" aria-hidden="true" focusable="false" class="smpl-vec-medal-ico"><use href="#smpl-ico-${k}"></use></svg>`;
+  }
+
+  function renderTrophy3DPedestalHtml(trophy, sizePx, extraCls) {
+    const vis = resolveTrophyVisual(trophy);
+    const px = Number(sizePx || 56);
+    const cls = extraCls ? (' ' + extraCls) : '';
+    return `
+      <span class="smpl-trophy-3d-pedestal smpl-trophy-theme-${vis.tierTheme}${cls}" style="width:${px}px;height:${px}px">
+        <picture class="smpl-trophy-3d-pic">
+          <source type="image/webp" srcset="${vis.webp1x} 1x, ${vis.webp2x} 2x" />
+          <img src="${vis.jpg2x}" alt="" width="${px}" height="${px}" loading="lazy" decoding="async" class="smpl-trophy-3d-img" />
+        </picture>
+        <span class="smpl-trophy-3d-glint" aria-hidden="true"></span>
+      </span>
+    `;
+  }
+
+  function escapeAttrJsSingle(val) {
+    return escapeSvgText(String(val || '')).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  }
+
+  function renderUtCardTrophyStripHtml(trophies, playerName) {
+    const list = Array.isArray(trophies) ? trophies : [];
+    if (list.length === 0) return '';
+    ensureTrophySvgSpriteMounted();
+
+    const groupsMap = {};
+    list.forEach(function (t) {
+      if (!t) return;
+      const vis = resolveTrophyVisual(t);
+      if (!groupsMap[vis.slug]) {
+        groupsMap[vis.slug] = {
+          vis: vis,
+          count: 0,
+          sample: t,
+          seasons: []
+        };
+      }
+      groupsMap[vis.slug].count += 1;
+      if (t.season && groupsMap[vis.slug].seasons.length < 4) {
+        groupsMap[vis.slug].seasons.push(String(t.season));
+      }
+    });
+
+    const groups = Object.keys(groupsMap)
+      .map(function (k) { return groupsMap[k]; })
+      .sort(function (a, b) {
+        if (a.vis.prestigeOrder !== b.vis.prestigeOrder) return a.vis.prestigeOrder - b.vis.prestigeOrder;
+        return b.count - a.count;
+      })
+      .slice(0, 5);
+
+    return `
+      <div class="smpl-ut-card-trophy-strip" role="group" aria-label="Koronne trofea 3D zawodnika">
+        <div class="smpl-ut-card-trophy-strip-hdr">
+          <span class="inline-flex items-center gap-1">${medalSvgUseHtml('gold-cup', 13)} <span>KOLEKCJA TROFEÓW 3D (${list.length})</span></span>
+          <span class="text-[9px] text-amber-200/80">Kliknij 3D</span>
+        </div>
+        <div class="smpl-ut-card-trophy-medallions">
+          ${groups
+            .map(function (g) {
+              const t = g.sample;
+              const safeTitle = escapeAttrJsSingle(t.title || g.vis.badgeLabel);
+              const safeSeason = escapeAttrJsSingle(g.count > 1 ? (g.count + 'x (' + g.seasons.join(', ') + (g.count > g.seasons.length ? '...' : '') + ')') : (t.season || ''));
+              const safeWinner = escapeAttrJsSingle(playerName || '');
+              const safeSlug = escapeAttrJsSingle(g.vis.slug);
+              const safeBadge = escapeAttrJsSingle(g.vis.badgeLabel);
+              return `
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); SMPL_APP.openTrophy3DModal('${safeSlug}', '${safeBadge}', '${safeTitle}', '${safeSeason}', '${safeWinner}')"
+                  class="smpl-ut-card-medallion-btn smpl-trophy-theme-${g.vis.tierTheme}"
+                  title="${escapeSvgText(g.vis.badgeLabel + ' (' + g.count + 'x) — kliknij, aby powiększyć trofeum 3D')}"
+                >
+                  <picture class="smpl-trophy-3d-pic">
+                    <source type="image/webp" srcset="${g.vis.webp1x} 1x, ${g.vis.webp2x} 2x" />
+                    <img src="${g.vis.jpg2x}" alt="" width="44" height="44" loading="lazy" decoding="async" class="smpl-trophy-3d-img" />
+                  </picture>
+                  <span class="smpl-ut-medallion-count">${g.count}×</span>
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderVaultTrophyItemHtml(trophy, playerName) {
+    const t = trophy || {};
+    const vis = resolveTrophyVisual(t);
+    const safeTitle = escapeAttrJsSingle(t.title || vis.badgeLabel);
+    const safeSeason = escapeAttrJsSingle(t.season || '');
+    const safeWinner = escapeAttrJsSingle(playerName || '');
+    const safeSlug = escapeAttrJsSingle(vis.slug);
+    const safeBadge = escapeAttrJsSingle(vis.badgeLabel);
+
+    return `
+      <button
+        type="button"
+        onclick="SMPL_APP.openTrophy3DModal('${safeSlug}', '${safeBadge}', '${safeTitle}', '${safeSeason}', '${safeWinner}')"
+        class="smpl-trophy-3d-vault-card smpl-vault-theme-${vis.tierTheme}"
+      >
+        ${renderTrophy3DPedestalHtml(t, 58, 'smpl-vault-pedestal')}
+        <span class="smpl-trophy-3d-vault-meta">
+          <span class="smpl-trophy-3d-plaque">${escapeSvgText(vis.badgeLabel)}</span>
+          <span class="smpl-trophy-3d-title">${escapeSvgText(t.title || '')}</span>
+          <span class="smpl-trophy-3d-season-row">
+            <span class="smpl-trophy-3d-season-pill">${escapeSvgText(t.season || '')}</span>
+            <span class="smpl-trophy-3d-zoom-hint">3D ↗</span>
+          </span>
+        </span>
+      </button>
+    `;
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', ensureTrophySvgSpriteMounted);
+    } else {
+      ensureTrophySvgSpriteMounted();
+    }
+  }
+
   return {
     DEFAULT_CRESTS,
     getDefaultCrest,
@@ -576,6 +992,14 @@ window.SMPL_MEDIA = (function () {
     getBannerAsset,
     generatePlayerAvatar,
     generateMatchScreenshot,
-    generateSquadScreenshot
+    generateSquadScreenshot,
+    TROPHY_3D_TYPES,
+    resolveTrophyVisual,
+    getTrophySvgSpriteMarkup,
+    ensureTrophySvgSpriteMounted,
+    medalSvgUseHtml,
+    renderTrophy3DPedestalHtml,
+    renderUtCardTrophyStripHtml,
+    renderVaultTrophyItemHtml
   };
 })();

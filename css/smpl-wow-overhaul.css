@@ -4142,6 +4142,355 @@ html[data-smpl-theme="dawn"] .smpl-s55-gala-card {
   color: #f8fafc !important;
 }
 
+/* ==========================================================================
+   FOTOREALISTYCZNE TROFEA 3D STUDIO & JUBILERSKA GABLOTA UT (v84 / Update V2.26)
+   ========================================================================== */
+.smpl-vec-medal-ico {
+  display: inline-block;
+  flex: none;
+  vertical-align: -0.14em;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.72));
+}
+
+.smpl-trophy-3d-pedestal {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 0.95rem;
+  overflow: hidden;
+  background: #050811;
+  border: 1.5px solid rgba(250, 204, 21, 0.55);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 0 18px rgba(250, 204, 21, 0.22);
+}
+
+.smpl-trophy-3d-pic {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.smpl-trophy-3d-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+.smpl-trophy-3d-glint {
+  position: absolute;
+  inset: -20% -60%;
+  width: 55%;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.08) 42%,
+    rgba(255, 255, 255, 0.38) 50%,
+    rgba(253, 224, 71, 0.18) 58%,
+    transparent 80%
+  );
+  opacity: 0;
+  transform: translate3d(-150%, 0, 0) skewX(-20deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .smpl-trophy-3d-vault-card:hover .smpl-trophy-3d-glint,
+  .smpl-trophy-3d-vault-card:focus-visible .smpl-trophy-3d-glint,
+  .smpl-ut-card-medallion-btn:hover .smpl-trophy-3d-glint {
+    opacity: 0.85;
+    transform: translate3d(260%, 0, 0) skewX(-20deg);
+    transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  }
+  .smpl-trophy-3d-vault-card:hover .smpl-trophy-3d-img,
+  .smpl-ut-card-medallion-btn:hover .smpl-trophy-3d-img {
+    transform: scale(1.07);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* Motywy kolorystyczne opraw 3D według rangi trofeum */
+.smpl-trophy-theme-mythic-gold {
+  border-color: rgba(250, 204, 21, 0.88);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.82), 0 0 22px rgba(250, 204, 21, 0.38), inset 0 0 12px rgba(250, 204, 21, 0.18);
+}
+.smpl-trophy-theme-striker-gold {
+  border-color: rgba(251, 191, 36, 0.92);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.84), 0 0 24px rgba(245, 158, 11, 0.44), inset 0 0 14px rgba(253, 224, 71, 0.2);
+}
+.smpl-trophy-theme-emerald-gold {
+  border-color: rgba(52, 211, 153, 0.82);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.82), 0 0 22px rgba(16, 185, 129, 0.38), inset 0 0 12px rgba(250, 204, 21, 0.16);
+}
+.smpl-trophy-theme-promo-gold {
+  border-color: rgba(56, 189, 248, 0.76);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.8), 0 0 20px rgba(45, 212, 191, 0.34), inset 0 0 12px rgba(250, 204, 21, 0.16);
+}
+.smpl-trophy-theme-amber-shield {
+  border-color: rgba(251, 146, 60, 0.82);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.82), 0 0 20px rgba(249, 115, 22, 0.34), inset 0 0 12px rgba(251, 191, 36, 0.16);
+}
+.smpl-trophy-theme-ice-silver {
+  border-color: rgba(226, 232, 240, 0.78);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.8), 0 0 18px rgba(148, 163, 184, 0.32), inset 0 0 10px rgba(186, 230, 253, 0.16);
+}
+.smpl-trophy-theme-rose-bronze {
+  border-color: rgba(251, 146, 60, 0.68);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.8), 0 0 18px rgba(194, 65, 12, 0.34), inset 0 0 10px rgba(253, 186, 116, 0.14);
+}
+
+/* Pasek Koronnych Trofeów 3D bezpośrednio na awersie Karty UT */
+.smpl-ut-card-trophy-strip {
+  margin: 0.65rem 0 0.75rem;
+  padding: 0.55rem 0.65rem 0.65rem;
+  border-radius: 1rem;
+  background: linear-gradient(180deg, rgba(4, 8, 18, 0.82) 0%, rgba(7, 12, 26, 0.9) 100%);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.smpl-ut-card-trophy-strip-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fde68a;
+  margin-bottom: 0.45rem;
+}
+
+.smpl-ut-card-trophy-medallions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48rem;
+}
+
+.smpl-ut-card-medallion-btn {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 0.8rem;
+  background: #050811;
+  border-width: 1.5px;
+  border-style: solid;
+  cursor: pointer;
+  overflow: visible;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.smpl-ut-card-medallion-btn .smpl-trophy-3d-pic,
+.smpl-ut-card-medallion-btn .smpl-trophy-3d-img {
+  border-radius: 0.72rem;
+  overflow: hidden;
+}
+
+.smpl-ut-card-medallion-btn:focus-visible {
+  outline: 2.5px solid #34d399;
+  outline-offset: 2px;
+}
+
+.smpl-ut-medallion-count {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  min-width: 21px;
+  padding: 0.05rem 0.28rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
+  color: #020617;
+  border: 1.5px solid #020617;
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-size: 0.62rem;
+  font-weight: 900;
+  line-height: 1.25;
+  text-align: center;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.75);
+}
+
+/* Karty Trofeów w Gablocie Sezonowej UT */
+.smpl-trophy-3d-vault-card {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 0.78rem;
+  padding: 0.62rem 0.75rem;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, rgba(12, 19, 38, 0.95) 0%, rgba(4, 8, 18, 0.98) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  color: #f8fafc;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.smpl-trophy-3d-vault-card:hover {
+  border-color: rgba(250, 204, 21, 0.72);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.68), 0 0 18px rgba(250, 204, 21, 0.2);
+}
+
+.smpl-trophy-3d-vault-card:focus-visible {
+  outline: 2.5px solid #34d399;
+  outline-offset: 2px;
+}
+
+.smpl-vault-theme-mythic-gold,
+.smpl-vault-theme-striker-gold {
+  border-color: rgba(250, 204, 21, 0.52);
+  background:
+    radial-gradient(ellipse 80% 70% at 0% 50%, rgba(250, 204, 21, 0.15) 0%, transparent 65%),
+    linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(4, 8, 18, 0.99) 100%);
+}
+
+.smpl-vault-theme-emerald-gold {
+  border-color: rgba(52, 211, 153, 0.48);
+  background:
+    radial-gradient(ellipse 80% 70% at 0% 50%, rgba(16, 185, 129, 0.16) 0%, transparent 65%),
+    linear-gradient(135deg, rgba(10, 25, 36, 0.96) 0%, rgba(4, 8, 18, 0.99) 100%);
+}
+
+.smpl-vault-theme-promo-gold {
+  border-color: rgba(56, 189, 248, 0.45);
+  background:
+    radial-gradient(ellipse 80% 70% at 0% 50%, rgba(56, 189, 248, 0.14) 0%, transparent 65%),
+    linear-gradient(135deg, rgba(12, 23, 42, 0.96) 0%, rgba(4, 8, 18, 0.99) 100%);
+}
+
+.smpl-vault-theme-amber-shield {
+  border-color: rgba(251, 146, 60, 0.46);
+  background:
+    radial-gradient(ellipse 80% 70% at 0% 50%, rgba(249, 115, 22, 0.14) 0%, transparent 65%),
+    linear-gradient(135deg, rgba(18, 18, 34, 0.96) 0%, rgba(4, 8, 18, 0.99) 100%);
+}
+
+.smpl-vault-theme-ice-silver {
+  border-color: rgba(203, 213, 225, 0.36);
+  background:
+    radial-gradient(ellipse 80% 70% at 0% 50%, rgba(148, 163, 184, 0.13) 0%, transparent 65%),
+    linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(4, 8, 18, 0.98) 100%);
+}
+
+.smpl-vault-theme-rose-bronze {
+  border-color: rgba(234, 88, 12, 0.38);
+  background:
+    radial-gradient(ellipse 80% 70% at 0% 50%, rgba(194, 65, 12, 0.14) 0%, transparent 65%),
+    linear-gradient(135deg, rgba(18, 16, 30, 0.95) 0%, rgba(4, 8, 18, 0.98) 100%);
+}
+
+.smpl-trophy-3d-vault-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+  gap: 0.18rem;
+}
+
+.smpl-trophy-3d-plaque {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 0.1rem 0.45rem;
+  border-radius: 0.38rem;
+  background: linear-gradient(90deg, rgba(250, 204, 21, 0.22) 0%, rgba(245, 158, 11, 0.1) 100%);
+  border: 1px solid rgba(250, 204, 21, 0.48);
+  color: #fef08a;
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-size: 0.58rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.smpl-trophy-3d-title {
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+.smpl-trophy-3d-season-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-top: 0.14rem;
+}
+
+.smpl-trophy-3d-season-pill {
+  display: inline-block;
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(2, 6, 23, 0.85);
+  border: 1px solid rgba(251, 191, 36, 0.38);
+  color: #fcd34d;
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+
+.smpl-trophy-3d-zoom-hint {
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: #94a3b8;
+}
+
+.smpl-trophy-3d-vault-card:hover .smpl-trophy-3d-zoom-hint {
+  color: #fde047;
+}
+
+/* Pełnoekranowy modal inspekcji Trofeum 3D (<dialog>) */
+dialog.smpl-trophy-3d-dialog {
+  padding: 0;
+  border: none;
+  background: transparent;
+  max-width: min(92vw, 440px);
+  width: 100%;
+  color: #f8fafc;
+  margin: auto;
+}
+
+dialog.smpl-trophy-3d-dialog::backdrop {
+  background: rgba(2, 6, 23, 0.84);
+  backdrop-filter: blur(8px);
+}
+
+.smpl-trophy-3d-dialog-card {
+  padding: 1.2rem 1.25rem 1.3rem;
+  border-radius: 1.5rem;
+  border: 1.5px solid rgba(250, 204, 21, 0.62);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.88), 0 0 42px rgba(250, 204, 21, 0.22);
+}
+
+.smpl-trophy-3d-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.1rem 0 0.5rem;
+}
+
+html.light .smpl-trophy-3d-vault-card,
+html[data-smpl-theme="light"] .smpl-trophy-3d-vault-card,
+html[data-smpl-theme="dawn"] .smpl-trophy-3d-vault-card,
+html.light .smpl-ut-card-trophy-strip,
+html[data-smpl-theme="light"] .smpl-ut-card-trophy-strip,
+html[data-smpl-theme="dawn"] .smpl-ut-card-trophy-strip {
+  color: #f8fafc !important;
+}
+
 
 
 
