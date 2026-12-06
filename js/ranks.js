@@ -23,6 +23,7 @@ window.SMPL_RANKS = (function () {
       order: 1,
       icon: '👑',
       displayIcon: '👑',
+      svgId: 'rk-glass-legend',
       name: 'Legenda Ligi (Mistrz)',
       shortName: 'Legenda Ligi',
       css: 'rk-glass-legend',
@@ -38,6 +39,7 @@ window.SMPL_RANKS = (function () {
       order: 2,
       icon: '🔥',
       displayIcon: '🔥🎯',
+      svgId: 'rk-glass-elite',
       name: 'Elita / Top Snajper',
       shortName: 'Elita • Snajper',
       css: 'rk-glass-elite',
@@ -53,6 +55,7 @@ window.SMPL_RANKS = (function () {
       order: 3,
       icon: '🛡️',
       displayIcon: '🛡️🧤',
+      svgId: 'rk-glass-defense',
       name: 'Żelazna Defensywa',
       shortName: 'Żelazna Def.',
       css: 'rk-glass-defense',
@@ -68,6 +71,7 @@ window.SMPL_RANKS = (function () {
       order: 4,
       icon: '⚡',
       displayIcon: '⚡',
+      svgId: 'rk-glass-veteran',
       name: 'Weteran / Stalowy Filar',
       shortName: 'Weteran',
       css: 'rk-glass-veteran',
@@ -83,6 +87,7 @@ window.SMPL_RANKS = (function () {
       order: 5,
       icon: '🚀',
       displayIcon: '🚀',
+      svgId: 'rk-glass-rookie',
       name: 'Debiutant / Świeża Krew',
       shortName: 'Debiutant',
       css: 'rk-glass-rookie',
@@ -99,15 +104,15 @@ window.SMPL_RANKS = (function () {
   // 2. DRABINKA KARIERY XP (S1–S56) + RANGI FUNKCYJNE I TYTUŁY ZARZĄDU
   // ---------------------------------------------------------------------------
   const TIERS = [
-    { id: 'ROOKIE',   minXp: 0,    icon: '🌱', name: 'Debiutant',          css: 'rk-rookie' },
-    { id: 'BRONZE',   minXp: 150,  icon: '🥉', name: 'Brązowy Zawodnik',   css: 'rk-bronze' },
-    { id: 'SILVER',   minXp: 350,  icon: '🥈', name: 'Srebrny Wyjadacz',   css: 'rk-silver' },
-    { id: 'GOLD',     minXp: 650,  icon: '🥇', name: 'Złoty Snajper',      css: 'rk-gold' },
-    { id: 'PLATINUM', minXp: 1000, icon: '💎', name: 'Platynowy Taktyk',   css: 'rk-platinum' },
-    { id: 'DIAMOND',  minXp: 1500, icon: '💠', name: 'Diamentowy Kapitan', css: 'rk-diamond' },
-    { id: 'MASTER',   minXp: 2100, icon: '🔥', name: 'Mistrz Boiska',      css: 'rk-master' },
-    { id: 'LEGEND',   minXp: 2800, icon: '👑', name: 'Legenda SMPL',       css: 'rk-legend' },
-    { id: 'GOAT',     minXp: 3600, icon: '🐐', name: 'G.O.A.T. SMPL',      css: 'rk-goat' }
+    { id: 'ROOKIE',   minXp: 0,    icon: '🌱', svgId: 'rk-xp-rookie',   name: 'Debiutant',          css: 'rk-rookie' },
+    { id: 'BRONZE',   minXp: 150,  icon: '🥉', svgId: 'rk-xp-bronze',   name: 'Brązowy Zawodnik',   css: 'rk-bronze' },
+    { id: 'SILVER',   minXp: 350,  icon: '🥈', svgId: 'rk-xp-silver',   name: 'Srebrny Wyjadacz',   css: 'rk-silver' },
+    { id: 'GOLD',     minXp: 650,  icon: '🥇', svgId: 'rk-xp-gold',     name: 'Złoty Snajper',      css: 'rk-gold' },
+    { id: 'PLATINUM', minXp: 1000, icon: '💎', svgId: 'rk-xp-platinum', name: 'Platynowy Taktyk',   css: 'rk-platinum' },
+    { id: 'DIAMOND',  minXp: 1500, icon: '💠', svgId: 'rk-xp-diamond',  name: 'Diamentowy Kapitan', css: 'rk-diamond' },
+    { id: 'MASTER',   minXp: 2100, icon: '🔥', svgId: 'rk-xp-master',   name: 'Mistrz Boiska',      css: 'rk-master' },
+    { id: 'LEGEND',   minXp: 2800, icon: '👑', svgId: 'rk-xp-legend',   name: 'Legenda SMPL',       css: 'rk-legend' },
+    { id: 'GOAT',     minXp: 3600, icon: '🐐', svgId: 'rk-xp-goat',     name: 'G.O.A.T. SMPL',      css: 'rk-goat' }
   ];
 
   // Rangi funkcyjne i dyscyplinarne — ponad drabinką
@@ -116,6 +121,7 @@ window.SMPL_RANKS = (function () {
       id: 'BLACKLISTED',
       icon: '💀',
       displayIcon: '💀',
+      svgId: 'rk-blacklisted',
       name: 'CZARNA LISTA • DOŻYWOTNI BAN',
       shortName: 'DOŻYWOTNI BAN',
       css: 'rk-blacklisted',
@@ -127,8 +133,8 @@ window.SMPL_RANKS = (function () {
   };
 
   const ROLE_RANKS = {
-    OWNER: { id: 'OWNER', icon: '⚡', displayIcon: '⚡', name: 'Właściciel Ligi', shortName: 'Właściciel', css: 'rk-owner' },
-    ADMIN: { id: 'ADMIN', icon: '🛡️', displayIcon: '🛡️', name: 'Administrator', shortName: 'Admin', css: 'rk-admin' }
+    OWNER: { id: 'OWNER', icon: '⚡', displayIcon: '⚡', svgId: 'rk-role-owner', name: 'Właściciel Ligi', shortName: 'Właściciel', css: 'rk-owner' },
+    ADMIN: { id: 'ADMIN', icon: '🛡️', displayIcon: '🛡️', svgId: 'rk-role-admin', name: 'Administrator', shortName: 'Admin', css: 'rk-admin' }
   };
 
   // Tytuły specjalne nadawane ręcznie przez Zarząd / Master Admina
@@ -975,6 +981,15 @@ window.SMPL_RANKS = (function () {
   // ---------------------------------------------------------------------------
   // 4. RENDEROWANIE SZKLANYCH ODZNAK LIQUID GLASS, AWATARÓW ORAZ TOOLTIPA
   // ---------------------------------------------------------------------------
+  function rankEmblemSvgHtml(rankObj, sizePx, extraCls) {
+    if (!rankObj) return '';
+    if (rankObj.svgId && typeof window !== 'undefined' && window.SMPL_MEDIA && typeof window.SMPL_MEDIA.rankSvgHtml === 'function') {
+      const svg = window.SMPL_MEDIA.rankSvgHtml(rankObj.svgId, sizePx, extraCls);
+      if (svg) return svg;
+    }
+    return esc(rankObj.displayIcon || rankObj.icon || '');
+  }
+
   function badgeHtml(rankObj, size, playerId, reasonText) {
     if (!rankObj) return '';
     const sz = size === 'lg' ? 'rk-lg' : size === 'sm' ? 'rk-sm' : '';
@@ -983,7 +998,8 @@ window.SMPL_RANKS = (function () {
       ? `${esc(rankObj.name)}: ${esc(reasonText)} (kliknij, aby zobaczyć szczegóły)`
       : `Ranga: ${esc(rankObj.name)}`;
     const labelText = size === 'sm' && rankObj.shortName ? rankObj.shortName : rankObj.name;
-    const ico = rankObj.displayIcon || rankObj.icon;
+    const icoPx = size === 'lg' ? 18 : size === 'sm' ? 13 : 15;
+    const ico = rankEmblemSvgHtml(rankObj, icoPx, 'smpl-rk-badge-svg');
 
     if (isGlass && playerId) {
       return `<button type="button" onclick="event.stopPropagation(); SMPL_APP.openRankTooltipModal('${esc(playerId)}', this, '${esc(rankObj.id)}')" class="smpl-glass-badge ${rankObj.css} ${sz}" title="${titleAttr}"><span class="rk-ico">${ico}</span><span class="rk-txt">${esc(labelText)}</span><span class="rk-info-dot" aria-hidden="true">i</span></button>`;
@@ -991,7 +1007,7 @@ window.SMPL_RANKS = (function () {
     if (isGlass) {
       return `<span class="smpl-glass-badge ${rankObj.css} ${sz}" title="${titleAttr}"><span class="rk-ico">${ico}</span><span class="rk-txt">${esc(labelText)}</span></span>`;
     }
-    return `<span class="smpl-rank ${rankObj.css} ${sz}" title="${titleAttr}"><span class="rk-ico">${rankObj.icon}</span><span class="rk-txt">${esc(rankObj.name)}</span></span>`;
+    return `<span class="smpl-rank ${rankObj.css} ${sz}" title="${titleAttr}"><span class="rk-ico">${ico}</span><span class="rk-txt">${esc(rankObj.name)}</span></span>`;
   }
 
   function glassBadgeHtml(rankInfoOrPlayer, stateOrId, size, extraOpts) {
@@ -1128,10 +1144,11 @@ window.SMPL_RANKS = (function () {
     if (rankObj && !r.isPlaceholder) {
       const sizeCls = variant === 'ut' ? 'rk-avatar-glass rk-avatar-glass-ut' : 'rk-avatar-glass';
       const titleTip = r.reason ? `${esc(rankObj.name)} — ${esc(r.reason)}` : esc(rankObj.name);
+      const cornerIco = rankEmblemSvgHtml(rankObj, variant === 'ut' ? 18 : 14, 'smpl-rk-corner-svg');
       if (playerId && !r.isRole) {
-        cornerBadge = `<button type="button" onclick="event.stopPropagation(); SMPL_APP.openRankTooltipModal('${esc(playerId)}', this, '${esc(rankObj.id)}')" class="${sizeCls} ${rankObj.css}" title="${titleTip}" aria-label="${esc(rankObj.name)}">${rankObj.icon}</button>`;
+        cornerBadge = `<button type="button" onclick="event.stopPropagation(); SMPL_APP.openRankTooltipModal('${esc(playerId)}', this, '${esc(rankObj.id)}')" class="${sizeCls} ${rankObj.css}" title="${titleTip}" aria-label="${esc(rankObj.name)}">${cornerIco}</button>`;
       } else {
-        cornerBadge = `<span class="${sizeCls} ${rankObj.css}" title="${titleTip}">${rankObj.icon}</span>`;
+        cornerBadge = `<span class="${sizeCls} ${rankObj.css}" title="${titleTip}">${cornerIco}</span>`;
       }
     }
 
@@ -1178,7 +1195,7 @@ window.SMPL_RANKS = (function () {
       .filter((item) => !activeBadge || item.badge.id !== activeBadge.id)
       .map((item) => `
         <button type="button" onclick="SMPL_APP.openRankTooltipModal('${esc(player.id)}', null, '${esc(item.badge.id)}')" class="smpl-glass-badge ${item.badge.css} rk-sm">
-          <span class="rk-ico">${item.badge.displayIcon}</span>
+          <span class="rk-ico">${rankEmblemSvgHtml(item.badge, 13, 'smpl-rk-badge-svg')}</span>
           <span class="rk-txt">${esc(item.badge.shortName)}</span>
         </button>
       `).join('');
@@ -1208,7 +1225,7 @@ window.SMPL_RANKS = (function () {
 
         <div class="mt-3 flex flex-wrap items-center gap-2">
           <span class="smpl-glass-badge ${activeBadge.css} rk-lg">
-            <span class="rk-ico">${activeBadge.displayIcon || activeBadge.icon}</span>
+            <span class="rk-ico">${rankEmblemSvgHtml(activeBadge, 18, 'smpl-rk-badge-svg')}</span>
             <span class="rk-txt">${esc(activeBadge.name)}</span>
           </span>
           ${r.title ? titleHtml(r.title, 'sm') : ''}
@@ -1282,7 +1299,7 @@ window.SMPL_RANKS = (function () {
         <div class="glass-panel rounded-3xl p-5 sm:p-6 mb-6 rk-hero rk-blacklisted-hero relative overflow-hidden">
           <div class="flex flex-col md:flex-row md:items-center gap-5">
             <div class="rk-emblem rk-blacklisted">
-              <div class="rk-emblem-ico">💀</div>
+              <div class="rk-emblem-ico">${rankEmblemSvgHtml(SPECIAL_STATUS_RANKS.BLACKLISTED, 56, 'smpl-rk-hero-svg')}</div>
             </div>
             <div class="flex-1 min-w-0">
               <div class="text-[10px] font-display font-bold uppercase tracking-widest text-rose-400">STATUS DYSCYPLINARNY — WYKLUCZENIE Z LIGI</div>
@@ -1305,8 +1322,8 @@ window.SMPL_RANKS = (function () {
       const isPrimary = glassObj.id === gid;
       return `
         <button type="button" onclick="SMPL_APP.openRankTooltipModal('${esc(player.id)}', this, '${esc(gid)}')" class="rk-glass-slot ${unlockedReason ? 'rk-glass-slot-on' : 'rk-glass-slot-off'}">
-          <div class="flex items-center justify-between gap-1 mb-1">
-            <span class="text-lg">${gb.displayIcon || gb.icon}</span>
+          <div class="flex items-center justify-between gap-1 mb-1.5">
+            <span class="rk-glass-slot-crest">${rankEmblemSvgHtml(gb, 26, 'smpl-rk-slot-svg')}</span>
             <span class="text-[10px] font-display font-black uppercase ${isPrimary ? 'text-amber-300' : unlockedReason ? 'text-emerald-300' : 'text-slate-500'}">
               ${isPrimary ? 'GŁÓWNA' : unlockedReason ? 'ZDOBYTA' : 'ZABLOK.'}
             </span>
@@ -1324,7 +1341,7 @@ window.SMPL_RANKS = (function () {
       const reached = i <= r.index;
       const isCur = i === r.index;
       return `<div class="rk-step ${reached ? 'rk-step-on' : ''} ${isCur ? 'rk-step-cur ' + tier.css : ''}" title="${esc(tier.name)} — od ${tier.minXp} XP">
-          <div class="rk-step-ico">${tier.icon}</div>
+          <div class="rk-step-ico">${rankEmblemSvgHtml(tier, 26, 'smpl-rk-step-svg')}</div>
           <div class="rk-step-name">${esc(tier.name)}</div>
           <div class="rk-step-xp">${tier.minXp} XP</div>
         </div>`;
@@ -1343,8 +1360,8 @@ window.SMPL_RANKS = (function () {
       ? `<span class="smpl-coin-title-ribbon">🪙 ${esc(shopCos.customTitle)}</span>`
       : '';
 
-    const emblemIcon = glassObj.displayIcon || glassObj.icon || '⚽';
-    const isDuoEmblem = Boolean(glassObj.displayIcon && glassObj.icon && glassObj.displayIcon !== glassObj.icon);
+    const emblemIcon = rankEmblemSvgHtml(glassObj, 64, 'smpl-rk-hero-svg');
+    const isDuoEmblem = Boolean(!glassObj.svgId && glassObj.displayIcon && glassObj.icon && glassObj.displayIcon !== glassObj.icon);
 
     return `
       <div class="glass-panel rounded-3xl p-5 sm:p-6 mb-6 rk-hero ${glassObj.css}-hero${shopHeroCls} relative overflow-hidden">
@@ -1371,10 +1388,10 @@ window.SMPL_RANKS = (function () {
               <span>${esc(r.reason)}</span>
             </div>
             <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span class="text-slate-300">
-                Poziom Kariery: <strong class="text-white font-display">${xpTier.icon} ${esc(xpTier.name)}</strong> • <strong class="text-amber-300 font-display">${r.xp} XP</strong>
+              <span class="text-slate-300 inline-flex items-center gap-1.5 flex-wrap">
+                <span>Poziom Kariery:</span> <strong class="text-white font-display inline-flex items-center gap-1">${rankEmblemSvgHtml(xpTier, 15, 'smpl-rk-inline-svg')} <span>${esc(xpTier.name)}</span></strong> <span>•</span> <strong class="text-amber-300 font-display">${r.xp} XP</strong>
               </span>
-              <span class="text-slate-400">${r.next ? `Do kolejnego progu <strong class="text-white">${r.next.icon} ${esc(r.next.name)}</strong>: ${r.next.minXp - r.xp} XP` : '<strong class="text-amber-300">MAKSYMALNA RANGA XP!</strong>'}</span>
+              <span class="text-slate-400 inline-flex items-center gap-1 flex-wrap">${r.next ? `Do kolejnego progu <strong class="text-white inline-flex items-center gap-1">${rankEmblemSvgHtml(r.next, 14, 'smpl-rk-inline-svg')} <span>${esc(r.next.name)}</span></strong>: ${r.next.minXp - r.xp} XP` : '<strong class="text-amber-300">MAKSYMALNA RANGA XP!</strong>'}</span>
             </div>
             <div class="rk-progress mt-1.5"><div class="rk-progress-fill ${xpTier.css}" style="width:${r.progress}%"></div></div>
           </div>

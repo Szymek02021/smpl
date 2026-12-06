@@ -800,7 +800,43 @@ window.SMPL_MEDIA = (function () {
           <stop offset="45%" stop-color="#10B981"/>
           <stop offset="100%" stop-color="#065F46"/>
         </linearGradient>
+        <linearGradient id="smplGradPlatinum" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ECFEFF"/>
+          <stop offset="35%" stop-color="#2DD4BF"/>
+          <stop offset="70%" stop-color="#0F766E"/>
+          <stop offset="100%" stop-color="#99F6E4"/>
+        </linearGradient>
+        <linearGradient id="smplGradDiamond" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FFFFFF"/>
+          <stop offset="32%" stop-color="#7DD3FC"/>
+          <stop offset="68%" stop-color="#0284C7"/>
+          <stop offset="100%" stop-color="#E0F2FE"/>
+        </linearGradient>
+        <linearGradient id="smplGradRuby" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FDE68A"/>
+          <stop offset="38%" stop-color="#F97316"/>
+          <stop offset="75%" stop-color="#BE123C"/>
+          <stop offset="100%" stop-color="#FDA4AF"/>
+        </linearGradient>
+        <linearGradient id="smplGradMythic" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FEF08A"/>
+          <stop offset="32%" stop-color="#E879F9"/>
+          <stop offset="68%" stop-color="#7E22CE"/>
+          <stop offset="100%" stop-color="#FACC15"/>
+        </linearGradient>
+        <linearGradient id="smplGradCyber" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#E0F2FE"/>
+          <stop offset="45%" stop-color="#38BDF8"/>
+          <stop offset="100%" stop-color="#1D4ED8"/>
+        </linearGradient>
+        <linearGradient id="smplGradObsidian" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#1E293B"/>
+          <stop offset="55%" stop-color="#0B1120"/>
+          <stop offset="100%" stop-color="#020617"/>
+        </linearGradient>
       </defs>
+
+      <!-- Puchary wektorowe (mini-medale) -->
       <symbol id="smpl-ico-gold-cup" viewBox="0 0 24 24">
         <path d="M8 2.2l2 2.1L12 1.8l2 2.5 2-2.1-.7 3.1H8.7L8 2.2z" fill="url(#smplGradGold)"/>
         <path d="M6 6.2h12v3.6c0 3.5-2.4 6.3-5.2 6.9v2.1h3.2v2.2H8v-2.2h3.2v-2.1C8.4 16.1 6 13.3 6 9.8V6.2z" fill="url(#smplGradGold)"/>
@@ -829,6 +865,177 @@ window.SMPL_MEDIA = (function () {
         <circle cx="12" cy="9.5" r="4.6" fill="url(#smplGradEmerald)"/>
         <path d="M4.2 10.5c0-2.5 1.3-4.6 2.8-5.3.7-.3 1.4.2 1.4 1v4.8l1.2-.8c.6-.4 1.4 0 1.4.8v4.2L9.2 18H5.4L4.2 14.5v-4zm15.6 0c0-2.5-1.3-4.6-2.8-5.3-.7-.3-1.4.2-1.4 1v4.8l-1.2-.8c-.6-.4-1.4 0-1.4.8v4.2L14.8 18h3.8l1.2-3.5v-4z" fill="url(#smplGradGold)"/>
         <rect x="5" y="18.6" width="14" height="2" rx="1" fill="#065F46"/>
+      </symbol>
+
+      <!-- 5 JUBILERSKICH ODZNAK LIQUID GLASS (32x32) -->
+      <symbol id="smpl-rk-glass-legend" viewBox="0 0 32 32">
+        <path d="M16 2.2L27.5 6.8v9.4c0 7.2-5.1 12.1-11.5 14.4C9.6 28.3 4.5 23.4 4.5 16.2V6.8L16 2.2z" fill="url(#smplGradObsidian)" stroke="url(#smplGradGold)" stroke-width="2.2"/>
+        <path d="M9.2 13.5l1.6-5.2 5.2 3.3 5.2-3.3 1.6 5.2H9.2z" fill="url(#smplGradGold)"/>
+        <polygon points="16,15.2 20.6,19.8 16,25.2 11.4,19.8" fill="url(#smplGradGold)"/>
+        <polygon points="16,16.8 18.8,19.8 16,23.2 13.2,19.8" fill="#FFFBEB"/>
+        <circle cx="10.8" cy="6.6" r="1.15" fill="#FEF08A"/>
+        <circle cx="16" cy="5.2" r="1.35" fill="#FEF08A"/>
+        <circle cx="21.2" cy="6.6" r="1.15" fill="#FEF08A"/>
+      </symbol>
+      <symbol id="smpl-rk-glass-elite" viewBox="0 0 32 32">
+        <path d="M16 2.4L27.2 7v9.2c0 7.1-4.9 11.9-11.2 14.2C9.7 28.1 4.8 23.3 4.8 16.2V7L16 2.4z" fill="url(#smplGradObsidian)" stroke="url(#smplGradRuby)" stroke-width="2.2"/>
+        <circle cx="16" cy="16.2" r="6.8" fill="none" stroke="url(#smplGradGold)" stroke-width="1.9"/>
+        <circle cx="16" cy="16.2" r="2.6" fill="url(#smplGradRuby)"/>
+        <path d="M16 6.8v3.4M16 22.2v3.4M6.8 16.2h3.4M21.8 16.2h3.4" stroke="#FEF08A" stroke-width="1.8" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="smpl-rk-glass-defense" viewBox="0 0 32 32">
+        <path d="M16 2.4L27.4 6.8v9.5c0 7.3-5.1 12.2-11.4 14.3C9.7 28.5 4.6 23.6 4.6 16.3V6.8L16 2.4z" fill="url(#smplGradObsidian)" stroke="url(#smplGradSilver)" stroke-width="2.2"/>
+        <path d="M16 6.2l7.6 3v6.8c0 4.8-3.3 8.3-7.6 10-4.3-1.7-7.6-5.2-7.6-10V9.2l7.6-3z" fill="url(#smplGradEmerald)" opacity="0.92"/>
+        <path d="M11 15.2l3.4 3.4 6.8-6.8" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="smpl-rk-glass-veteran" viewBox="0 0 32 32">
+        <path d="M16 2.4L27.2 7v9.2c0 7.1-4.9 11.9-11.2 14.2C9.7 28.1 4.8 23.3 4.8 16.2V7L16 2.4z" fill="url(#smplGradObsidian)" stroke="url(#smplGradBronze)" stroke-width="2.2"/>
+        <polygon points="17.8,6.6 10.4,17.2 15.6,17.2 13.8,25.6 21.8,14.6 16.5,14.6" fill="url(#smplGradGold)"/>
+      </symbol>
+      <symbol id="smpl-rk-glass-rookie" viewBox="0 0 32 32">
+        <path d="M16 2.4L27.2 7v9.2c0 7.1-4.9 11.9-11.2 14.2C9.7 28.1 4.8 23.3 4.8 16.2V7L16 2.4z" fill="url(#smplGradObsidian)" stroke="url(#smplGradCyber)" stroke-width="2.2"/>
+        <path d="M10.5 21.5L16 16l5.5 5.5M10.5 16L16 10.5 21.5 16" fill="none" stroke="url(#smplGradDiamond)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="16" cy="22.8" r="1.7" fill="#7DD3FC"/>
+      </symbol>
+
+      <!-- 9 HERBÓW DRABINKI KARIERY XP (32x32) -->
+      <symbol id="smpl-rk-xp-rookie" viewBox="0 0 32 32">
+        <polygon points="16,3 27,8.5 25,22.5 16,29 7,22.5 5,8.5" fill="url(#smplGradObsidian)" stroke="url(#smplGradEmerald)" stroke-width="2.1"/>
+        <path d="M11 19l5-5 5 5M16 10v12" fill="none" stroke="url(#smplGradEmerald)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="smpl-rk-xp-bronze" viewBox="0 0 32 32">
+        <polygon points="16,2.8 27.2,8.4 25.2,22.6 16,29.2 6.8,22.6 4.8,8.4" fill="url(#smplGradObsidian)" stroke="url(#smplGradBronze)" stroke-width="2.2"/>
+        <path d="M10.2 19.5L16 13.8l5.8 5.7" fill="none" stroke="url(#smplGradBronze)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="16" cy="10" r="2" fill="#FDBA74"/>
+      </symbol>
+      <symbol id="smpl-rk-xp-silver" viewBox="0 0 32 32">
+        <polygon points="16,2.8 27.2,8.4 25.2,22.6 16,29.2 6.8,22.6 4.8,8.4" fill="url(#smplGradObsidian)" stroke="url(#smplGradSilver)" stroke-width="2.2"/>
+        <path d="M10.2 21L16 15.4 21.8 21M10.2 15.8L16 10.2l5.8 5.6" fill="none" stroke="url(#smplGradSilver)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="smpl-rk-xp-gold" viewBox="0 0 32 32">
+        <polygon points="16,2.6 27.5,8.2 25.4,22.8 16,29.4 6.6,22.8 4.5,8.2" fill="url(#smplGradObsidian)" stroke="url(#smplGradGold)" stroke-width="2.3"/>
+        <polygon points="16,7.4 18.2,12.2 23.4,12.8 19.5,16.4 20.6,21.6 16,19 11.4,21.6 12.5,16.4 8.6,12.8 13.8,12.2" fill="url(#smplGradGold)"/>
+      </symbol>
+      <symbol id="smpl-rk-xp-platinum" viewBox="0 0 32 32">
+        <polygon points="16,2.4 27.6,9 27.6,22.4 16,29.6 4.4,22.4 4.4,9" fill="url(#smplGradObsidian)" stroke="url(#smplGradPlatinum)" stroke-width="2.2"/>
+        <polygon points="16,6.8 23.2,13.6 16,25.2 8.8,13.6" fill="url(#smplGradPlatinum)"/>
+        <polygon points="16,9.2 20.2,13.6 16,21.4 11.8,13.6" fill="#ECFEFF" opacity="0.72"/>
+      </symbol>
+      <symbol id="smpl-rk-xp-diamond" viewBox="0 0 32 32">
+        <polygon points="16,2.2 28.4,11.2 23.2,28.4 8.8,28.4 3.6,11.2" fill="url(#smplGradObsidian)" stroke="url(#smplGradDiamond)" stroke-width="2.2"/>
+        <polygon points="10.4,9.6 21.6,9.6 25,14.4 16,25.6 7,14.4" fill="url(#smplGradDiamond)"/>
+        <path d="M7 14.4h18M10.4 9.6L16 25.6 21.6 9.6" fill="none" stroke="#FFFFFF" stroke-width="1.2" opacity="0.85"/>
+      </symbol>
+      <symbol id="smpl-rk-xp-master" viewBox="0 0 32 32">
+        <path d="M16 2.2L28 7.4v9.2c0 7-5.2 11.8-12 13.8C9.2 28.4 4 23.6 4 16.6V7.4L16 2.2z" fill="url(#smplGradObsidian)" stroke="url(#smplGradRuby)" stroke-width="2.3"/>
+        <path d="M16 6.4c3.4 3.6 5.8 6.8 5.8 10.2a5.8 5.8 0 0 1-11.6 0c0-3.4 2.4-6.6 5.8-10.2z" fill="url(#smplGradRuby)"/>
+        <path d="M16 12.2c1.6 1.9 2.7 3.5 2.7 5.2a2.7 2.7 0 0 1-5.4 0c0-1.7 1.1-3.3 2.7-5.2z" fill="#FEF08A"/>
+      </symbol>
+      <symbol id="smpl-rk-xp-legend" viewBox="0 0 32 32">
+        <path d="M16 2L28.2 7v9.5c0 7.3-5.3 12.2-12.2 14.3C9.1 28.7 3.8 23.8 3.8 16.5V7L16 2z" fill="url(#smplGradObsidian)" stroke="url(#smplGradGold)" stroke-width="2.4"/>
+        <path d="M8.6 19.8l1.6-7.6 5.8 4.2 5.8-4.2 1.6 7.6H8.6z" fill="url(#smplGradGold)"/>
+        <rect x="9.2" y="21.2" width="13.6" height="2.4" rx="1.2" fill="#FEF08A"/>
+      </symbol>
+      <symbol id="smpl-rk-xp-goat" viewBox="0 0 32 32">
+        <polygon points="16,1.6 29.2,8.4 26.8,23.2 16,30.4 5.2,23.2 2.8,8.4" fill="url(#smplGradObsidian)" stroke="url(#smplGradMythic)" stroke-width="2.5"/>
+        <path d="M8 14.8l2.2-6.2 5.8 3.8 5.8-3.8 2.2 6.2H8z" fill="url(#smplGradGold)"/>
+        <polygon points="16,16 21.4,20.8 16,26.8 10.6,20.8" fill="url(#smplGradMythic)"/>
+        <polygon points="16,4.2 17.2,6.8 20,7.1 17.9,8.9 18.5,11.6 16,10.2 13.5,11.6 14.1,8.9 12,7.1 14.8,6.8" fill="#FEF08A"/>
+      </symbol>
+
+      <!-- RANGI ZARZĄDU & STATUSY -->
+      <symbol id="smpl-rk-role-owner" viewBox="0 0 32 32">
+        <path d="M16 2L28 7v9.4c0 7.2-5.2 12.1-12 14.2C9.2 28.5 4 23.6 4 16.4V7L16 2z" fill="url(#smplGradObsidian)" stroke="url(#smplGradGold)" stroke-width="2.4"/>
+        <path d="M9 12.5l2-4.8 5 3.2 5-3.2 2 4.8H9z" fill="url(#smplGradGold)"/>
+        <polygon points="17.2,13.8 12.2,20.2 16,20.2 14.8,26.2 20.2,19.4 16.4,19.4" fill="#FEF08A"/>
+      </symbol>
+      <symbol id="smpl-rk-role-admin" viewBox="0 0 32 32">
+        <path d="M16 2.2L27.6 7v9.4c0 7.1-5 12-11.6 14.2C9.4 28.4 4.4 23.5 4.4 16.4V7L16 2.2z" fill="url(#smplGradObsidian)" stroke="url(#smplGradEmerald)" stroke-width="2.3"/>
+        <polygon points="16,7.6 18.3,12.4 23.6,13.1 19.7,16.8 20.7,22 16,19.4 11.3,22 12.3,16.8 8.4,13.1 13.7,12.4" fill="url(#smplGradEmerald)"/>
+      </symbol>
+      <symbol id="smpl-rk-blacklisted" viewBox="0 0 32 32">
+        <polygon points="11,3 21,3 29,11 29,21 21,29 11,29 3,21 3,11" fill="#180205" stroke="#EF4444" stroke-width="2.4"/>
+        <circle cx="16" cy="16" r="7.5" fill="none" stroke="#FCA5A5" stroke-width="2.2"/>
+        <path d="M10.8 10.8l10.4 10.4" stroke="#EF4444" stroke-width="2.6" stroke-linecap="round"/>
+      </symbol>
+
+      <!-- HERB BROADCAST VS (32x32) -->
+      <symbol id="smpl-vs-crest" viewBox="0 0 32 32">
+        <polygon points="16,2 28.5,9 28.5,23 16,30 3.5,23 3.5,9" fill="url(#smplGradObsidian)" stroke="url(#smplGradGold)" stroke-width="2"/>
+        <polygon points="16,5 25.8,10.5 25.8,21.5 16,27 6.2,21.5 6.2,10.5" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+        <path d="M8.6 11.4l3.1 9.2 3.1-9.2h-2.1l-1 4.6-1-4.6H8.6zm11.8 0c-1.8 0-3 1-3 2.5 0 3.1 4.1 2.3 4.1 4.1 0 .6-.5 1-1.3 1-.9 0-1.7-.4-2.3-.9l-.9 1.6c.8.6 1.9 1.1 3.2 1.1 2 0 3.3-1.1 3.3-2.7 0-3.2-4.1-2.4-4.1-4.1 0-.5.4-.9 1.1-.9.7 0 1.4.3 2 .7l.9-1.5c-.7-.5-1.8-.9-3-.9z" fill="url(#smplGradGold)"/>
+      </symbol>
+
+      <!-- IKONY NAWIGACJI E-SPORT TV (24x24, currentColor + --smpl-nav-accent) -->
+      <symbol id="smpl-nav-standings" viewBox="0 0 24 24">
+        <path d="M7 4h10v4.2c0 3.1-2.1 5.6-5 6.2V17h3.2v2H8.8v-2H12v-2.6C9.1 13.8 7 11.3 7 8.2V4z" fill="var(--smpl-nav-accent, currentColor)"/>
+        <path d="M7 5.5H4.5c0 2.5 1.1 4.2 2.8 4.8M17 5.5h2.5c0 2.5-1.1 4.2-2.8 4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <rect x="6" y="19.5" width="12" height="2" rx="1" fill="currentColor"/>
+      </symbol>
+      <symbol id="smpl-nav-cleansheets" viewBox="0 0 24 24">
+        <path d="M12 2.5L20 5.8v6.4c0 5-3.4 8.4-8 9.8-4.6-1.4-8-4.8-8-9.8V5.8L12 2.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+        <path d="M8.5 12.2l2.4 2.4 4.8-4.8" fill="none" stroke="var(--smpl-nav-accent, currentColor)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="smpl-nav-schedule" viewBox="0 0 24 24">
+        <rect x="3.5" y="4.8" width="17" height="15.7" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.9"/>
+        <path d="M8 2.8v3.6M16 2.8v3.6M3.5 9.5h17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        <circle cx="9" cy="13.5" r="1.4" fill="var(--smpl-nav-accent, currentColor)"/>
+        <circle cx="15" cy="13.5" r="1.4" fill="var(--smpl-nav-accent, currentColor)"/>
+        <circle cx="12" cy="17" r="1.4" fill="currentColor"/>
+      </symbol>
+      <symbol id="smpl-nav-profile" viewBox="0 0 24 24">
+        <path d="M6 3.2h12l2 3.2v11.2L12 21.4 4 17.6V6.4l2-3.2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+        <polygon points="12,6.8 13.6,10.1 17.2,10.6 14.6,13.1 15.2,16.7 12,15 8.8,16.7 9.4,13.1 6.8,10.6 10.4,10.1" fill="var(--smpl-nav-accent, currentColor)"/>
+      </symbol>
+      <symbol id="smpl-nav-blacklist" viewBox="0 0 24 24">
+        <polygon points="8.6,2.8 15.4,2.8 21.2,8.6 21.2,15.4 15.4,21.2 8.6,21.2 2.8,15.4 2.8,8.6" fill="none" stroke="currentColor" stroke-width="1.9"/>
+        <circle cx="12" cy="12" r="5" fill="none" stroke="var(--smpl-nav-accent, currentColor)" stroke-width="1.9"/>
+        <path d="M8.5 8.5l7 7" stroke="var(--smpl-nav-accent, currentColor)" stroke-width="2.1" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="smpl-nav-goldenball" viewBox="0 0 24 24">
+        <circle cx="12" cy="9.8" r="6.3" fill="var(--smpl-nav-accent, currentColor)"/>
+        <path d="M8.2 7.5c2.2-1.4 5.4-1.4 7.6 0M7.4 11.8c2.6 1.3 6.6 1.3 9.2 0" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.55"/>
+        <path d="M8.5 18h7l1.2 3H7.3l1.2-3z" fill="currentColor"/>
+      </symbol>
+      <symbol id="smpl-nav-competitions" viewBox="0 0 24 24">
+        <circle cx="12" cy="13.8" r="5.8" fill="none" stroke="var(--smpl-nav-accent, currentColor)" stroke-width="2"/>
+        <path d="M9 3.2h6l-1.6 4.8h-2.8L9 3.2z" fill="currentColor"/>
+        <polygon points="12,10.5 13,12.7 15.4,13 13.6,14.6 14.1,17 12,15.8 9.9,17 10.4,14.6 8.6,13 11,12.7" fill="var(--smpl-nav-accent, currentColor)"/>
+      </symbol>
+      <symbol id="smpl-nav-archive" viewBox="0 0 24 24">
+        <polygon points="12,3 21,8 3,8" fill="var(--smpl-nav-accent, currentColor)"/>
+        <path d="M6 9.5v7.5M10 9.5v7.5M14 9.5v7.5M18 9.5v7.5M3.5 19.5h17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="smpl-nav-h2h" viewBox="0 0 24 24">
+        <path d="M4.5 19.5L19 5M14.5 5H19v4.5M19.5 19.5L5 5M9.5 5H5v4.5" fill="none" stroke="var(--smpl-nav-accent, currentColor)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="smpl-nav-submit" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.8" fill="none" stroke="currentColor" stroke-width="1.9"/>
+        <path d="M12 7.8v8.4M7.8 12h8.4" stroke="var(--smpl-nav-accent, currentColor)" stroke-width="2.4" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="smpl-nav-register" viewBox="0 0 24 24">
+        <rect x="5" y="3.2" width="14" height="17.6" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.9"/>
+        <path d="M8.5 8.2h7M8.5 12h7M8.5 15.8h4.2" stroke="var(--smpl-nav-accent, currentColor)" stroke-width="1.9" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="smpl-nav-updates" viewBox="0 0 24 24">
+        <polygon points="13.2,2.8 6.2,13.2 11.6,13.2 10.4,21.2 17.8,10.6 12.4,10.6" fill="var(--smpl-nav-accent, currentColor)"/>
+      </symbol>
+      <symbol id="smpl-nav-support" viewBox="0 0 24 24">
+        <path d="M5 7h11v6a5.5 5.5 0 0 1-11 0V7z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+        <path d="M16 8.5h2a2.2 2.2 0 0 1 0 4.4h-2M4.5 20h12" fill="none" stroke="var(--smpl-nav-accent, currentColor)" stroke-width="1.9" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="smpl-nav-security_cert" viewBox="0 0 24 24">
+        <path d="M12 2.5L19.8 5.8v6.2c0 4.9-3.3 8.2-7.8 9.6-4.5-1.4-7.8-4.7-7.8-9.6V5.8L12 2.5z" fill="none" stroke="currentColor" stroke-width="1.9"/>
+        <rect x="9.2" y="11" width="5.6" height="4.8" rx="1" fill="var(--smpl-nav-accent, currentColor)"/>
+        <path d="M10.2 11V9.4a1.8 1.8 0 0 1 3.6 0V11" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      </symbol>
+      <symbol id="smpl-nav-legal" viewBox="0 0 24 24">
+        <path d="M12 4v16M7 20h10M5 7.5h14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        <path d="M5.5 8l-2.3 5h4.6L5.5 8zm13 0l-2.3 5h4.6L18.5 8z" fill="var(--smpl-nav-accent, currentColor)"/>
+      </symbol>
+      <symbol id="smpl-nav-admin" viewBox="0 0 24 24">
+        <path d="M4 17L5.8 7.5 10 11.2 12 5.5l2 5.7 4.2-3.7L20 17H4z" fill="var(--smpl-nav-accent, currentColor)"/>
+        <rect x="4.5" y="18.6" width="15" height="2" rx="1" fill="currentColor"/>
       </symbol>
     </svg>`;
   }
@@ -859,6 +1066,69 @@ window.SMPL_MEDIA = (function () {
     };
     const k = valid[kind] ? kind : 'gold-cup';
     return `<svg width="${px}" height="${px}" aria-hidden="true" focusable="false" class="smpl-vec-medal-ico"><use href="#smpl-ico-${k}"></use></svg>`;
+  }
+
+  const VALID_RANK_SVGS = {
+    'rk-glass-legend': true,
+    'rk-glass-elite': true,
+    'rk-glass-defense': true,
+    'rk-glass-veteran': true,
+    'rk-glass-rookie': true,
+    'rk-xp-rookie': true,
+    'rk-xp-bronze': true,
+    'rk-xp-silver': true,
+    'rk-xp-gold': true,
+    'rk-xp-platinum': true,
+    'rk-xp-diamond': true,
+    'rk-xp-master': true,
+    'rk-xp-legend': true,
+    'rk-xp-goat': true,
+    'rk-role-owner': true,
+    'rk-role-admin': true,
+    'rk-blacklisted': true
+  };
+
+  function rankSvgHtml(svgId, sizePx, extraCls) {
+    ensureTrophySvgSpriteMounted();
+    const key = String(svgId || '');
+    if (!VALID_RANK_SVGS[key]) return '';
+    const px = Number(sizePx || 16);
+    const cls = extraCls ? (' ' + extraCls) : '';
+    return `<svg width="${px}" height="${px}" aria-hidden="true" focusable="false" class="smpl-svg-ico smpl-rk-crest-svg${cls}"><use href="#smpl-${key}"></use></svg>`;
+  }
+
+  const VALID_NAV_SVGS = {
+    standings: true,
+    cleansheets: true,
+    schedule: true,
+    profile: true,
+    blacklist: true,
+    goldenball: true,
+    competitions: true,
+    archive: true,
+    h2h: true,
+    submit: true,
+    register: true,
+    updates: true,
+    support: true,
+    security_cert: true,
+    legal: true,
+    admin: true
+  };
+
+  function navIconSvgHtml(navId, sizePx, extraCls) {
+    ensureTrophySvgSpriteMounted();
+    const key = VALID_NAV_SVGS[navId] ? navId : 'standings';
+    const px = Number(sizePx || 15);
+    const cls = extraCls ? (' ' + extraCls) : '';
+    return `<svg width="${px}" height="${px}" aria-hidden="true" focusable="false" class="smpl-svg-ico smpl-nav-vec-ico${cls}"><use href="#smpl-nav-${key}"></use></svg>`;
+  }
+
+  function vsBroadcastCrestSvgHtml(sizePx, extraCls) {
+    ensureTrophySvgSpriteMounted();
+    const px = Number(sizePx || 28);
+    const cls = extraCls ? (' ' + extraCls) : '';
+    return `<svg width="${px}" height="${px}" aria-hidden="true" focusable="false" class="smpl-svg-ico smpl-vs-crest-svg${cls}"><use href="#smpl-vs-crest"></use></svg>`;
   }
 
   function renderTrophy3DPedestalHtml(trophy, sizePx, extraCls) {
@@ -976,10 +1246,10 @@ window.SMPL_MEDIA = (function () {
   }
 
   if (typeof document !== 'undefined') {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', ensureTrophySvgSpriteMounted);
-    } else {
+    if (document.body) {
       ensureTrophySvgSpriteMounted();
+    } else {
+      document.addEventListener('DOMContentLoaded', ensureTrophySvgSpriteMounted);
     }
   }
 
@@ -998,6 +1268,9 @@ window.SMPL_MEDIA = (function () {
     getTrophySvgSpriteMarkup,
     ensureTrophySvgSpriteMounted,
     medalSvgUseHtml,
+    rankSvgHtml,
+    navIconSvgHtml,
+    vsBroadcastCrestSvgHtml,
     renderTrophy3DPedestalHtml,
     renderUtCardTrophyStripHtml,
     renderVaultTrophyItemHtml

@@ -2322,7 +2322,7 @@ window.SMPL_STUDIO = (function () {
     };
   }
 
-  function renderUtCardCanvas(s, player, ut, cos, img, bgImg) {
+  function renderUtCardCanvas(s, player, ut, cos, img, bgImg, trophyEntries, totalTrophiesCount) {
     var W = 720;
     var H = 1020;
     var canvas = document.createElement('canvas');
@@ -2593,6 +2593,7 @@ window.SMPL_STUDIO = (function () {
     ctx.restore();
 
     // 6 Stat Capsules with Color Progress Bars
+    var hasTrophyStrip = Array.isArray(trophyEntries) && trophyEntries.length > 0;
     var srcSt = (ut && (ut.attributes || ut.attrs || ut.stats)) ? (ut.attributes || ut.attrs || ut.stats) : {};
     var pairs = [
       ['ATA', srcSt.ATA || srcSt.ATK || 75, 'ATAK'],
@@ -2606,49 +2607,128 @@ window.SMPL_STUDIO = (function () {
       var col = i % 2;
       var row = Math.floor(i / 2);
       var bx = 98 + col * 272;
-      var by = 550 + row * 82;
+      var by = hasTrophyStrip ? (536 + row * 70) : (550 + row * 82);
       var bw = 252;
-      var bh = 68;
+      var bh = hasTrophyStrip ? 60 : 68;
       var val = Math.max(1, Math.min(99, Number(pr[1] || 75)));
 
-      fillRoundedRect(ctx, bx, by, bw, bh, 14, 'rgba(6, 10, 22, 0.72)');
-      strokeRoundedRect(ctx, bx, by, bw, bh, 14, 'rgba(' + th.accentRgb + ', 0.25)', 1.2);
+      fillRoundedRect(ctx, bx, by, bw, bh, 14, 'rgba(6, 10, 22, 0.76)');
+      strokeRoundedRect(ctx, bx, by, bw, bh, 14, 'rgba(' + th.accentRgb + ', 0.28)', 1.2);
 
       ctx.save();
       ctx.textAlign = 'left';
       ctx.fillStyle = th.accent;
-      ctx.font = '900 32px ' + FONT_DISPLAY;
-      ctx.fillText(String(val), bx + 16, by + 39);
+      ctx.font = (hasTrophyStrip ? '900 29px ' : '900 32px ') + FONT_DISPLAY;
+      ctx.fillText(String(val), bx + 16, by + (hasTrophyStrip ? 35 : 39));
 
       ctx.fillStyle = '#f8fafc';
-      ctx.font = '800 17px ' + FONT_BODY;
-      ctx.fillText(pr[0], bx + 74, by + 29);
+      ctx.font = (hasTrophyStrip ? '800 15px ' : '800 17px ') + FONT_BODY;
+      ctx.fillText(pr[0], bx + 72, by + (hasTrophyStrip ? 25 : 29));
 
       ctx.fillStyle = '#94a3b8';
-      ctx.font = '700 11px ' + FONT_BODY;
-      ctx.fillText(pr[2], bx + 74, by + 44);
+      ctx.font = '700 10.5px ' + FONT_BODY;
+      ctx.fillText(pr[2], bx + 72, by + (hasTrophyStrip ? 39 : 44));
       ctx.restore();
 
-      drawStatBar(ctx, bx + 14, by + 53, bw - 28, 6, val / 99, th.barA, th.barB, 'rgba(255, 255, 255, 0.10)');
+      drawStatBar(ctx, bx + 14, by + (hasTrophyStrip ? 47 : 53), bw - 28, 6, val / 99, th.barA, th.barB, 'rgba(255, 255, 255, 0.10)');
     });
+
+    // 3D Trophy Showcase Strip directly inside exported UT Card PNG
+    if (hasTrophyStrip) {
+      var stripX = 136;
+      var stripY = 748;
+      var stripW = 448;
+      var stripH = 98;
+      fillRoundedRect(ctx, stripX, stripY, stripW, stripH, 16, 'rgba(4, 8, 18, 0.88)');
+      strokeRoundedRect(ctx, stripX, stripY, stripW, stripH, 16, 'rgba(' + th.accentRgb + ', 0.50)', 1.5);
+
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = th.accent;
+      ctx.font = '900 11px ' + FONT_DISPLAY;
+      ctx.fillText('KOLEKCJA TROFEÓW 3D (' + Number(totalTrophiesCount || trophyEntries.length) + ')', 360, stripY + 18);
+
+      var mCount = trophyEntries.length;
+      var mSize = 56;
+      var mGap = 14;
+      var rowW = mCount * mSize + (mCount - 1) * mGap;
+      var startX = Math.round(360 - rowW / 2);
+      var mY = stripY + 28;
+
+      trophyEntries.forEach(function (entry, idx) {
+        var mx = startX + idx * (mSize + mGap);
+        fillRoundedRect(ctx, mx, mY, mSize, mSize, 12, '#050811');
+        if (entry.img && entry.img.width && entry.img.height) {
+          ctx.save();
+          drawRoundedRectPath(ctx, mx + 1.5, mY + 1.5, mSize - 3, mSize - 3, 10.5);
+          ctx.clip();
+          ctx.drawImage(entry.img, mx + 1.5, mY + 1.5, mSize - 3, mSize - 3);
+          ctx.restore();
+        } else {
+          ctx.save();
+          ctx.fillStyle = th.accent;
+          ctx.font = '900 13px ' + FONT_DISPLAY;
+          ctx.textAlign = 'center';
+          ctx.fillText(String(entry.shortCode || 'CUP'), mx + mSize / 2, mY + 33);
+          ctx.restore();
+        }
+        strokeRoundedRect(ctx, mx, mY, mSize, mSize, 12, 'rgba(' + th.accentRgb + ', 0.78)', 1.6);
+
+        var cntTxt = String(entry.count || 1) + '×';
+        drawPillBadge(ctx, mx + mSize - 4, mY + mSize - 17, cntTxt, {
+          align: 'right',
+          bg: '#facc15',
+          border: '#020617',
+          color: '#020617',
+          height: 19,
+          padX: 6,
+          font: '900 11px ' + FONT_DISPLAY
+        });
+      });
+      ctx.restore();
+    }
 
     // Bottom Shield Crest & Season/Career Micro-Strip
     var sRow = (ut && (ut.seasonRow || ut.row)) ? (ut.seasonRow || ut.row) : null;
     var footChip = sRow
       ? ('S' + (s.season || 56) + ': ' + (sRow.M || 0) + 'M • ' + (sRow.W || 0) + 'W • ' + (sRow.PKT || 0) + ' PKT')
-      : ('🏆 ' + ((ut && ut.tierLabel) ? String(ut.tierLabel).toUpperCase() : 'SCORE! MATCH POLSKA'));
-    drawPillBadge(ctx, 360, 816, footChip, {
+      : (((ut && ut.tierLabel) ? String(ut.tierLabel).toUpperCase() : 'SCORE! MATCH POLSKA'));
+    drawPillBadge(ctx, 360, hasTrophyStrip ? 858 : 816, footChip, {
       align: 'center',
-      bg: 'rgba(255, 255, 255, 0.06)',
-      border: 'rgba(' + th.accentRgb + ', 0.35)',
+      bg: 'rgba(255, 255, 255, 0.07)',
+      border: 'rgba(' + th.accentRgb + ', 0.38)',
       color: '#e2e8f0',
-      height: 36,
-      padX: 22,
-      maxW: 390,
-      font: '800 14px ' + FONT_BODY
+      height: hasTrophyStrip ? 32 : 36,
+      padX: 20,
+      maxW: 370,
+      font: '800 13px ' + FONT_BODY
     });
 
     return canvas;
+  }
+
+  function buildUtPosterTrophyGroups(trophies) {
+    var list = Array.isArray(trophies) ? trophies : [];
+    if (!list.length || typeof window === 'undefined' || !window.SMPL_MEDIA || typeof window.SMPL_MEDIA.resolveTrophyVisual !== 'function') {
+      return [];
+    }
+    var map = {};
+    list.forEach(function (t) {
+      if (!t) return;
+      var vis = window.SMPL_MEDIA.resolveTrophyVisual(t);
+      if (!vis || !vis.slug) return;
+      if (!map[vis.slug]) {
+        map[vis.slug] = { vis: vis, count: 0 };
+      }
+      map[vis.slug].count += 1;
+    });
+    return Object.keys(map)
+      .map(function (k) { return map[k]; })
+      .sort(function (a, b) {
+        if (a.vis.prestigeOrder !== b.vis.prestigeOrder) return a.vis.prestigeOrder - b.vis.prestigeOrder;
+        return b.count - a.count;
+      })
+      .slice(0, 5);
   }
 
   function generateUtCardPosterPng(state, playerId) {
@@ -2663,25 +2743,38 @@ window.SMPL_STUDIO = (function () {
 
     var ut = (window.SMPL_ENGINE && typeof window.SMPL_ENGINE.calculatePlayerUTCard === 'function')
       ? window.SMPL_ENGINE.calculatePlayerUTCard(s, pid)
-      : { ovr: 75, tierLabel: 'GOLD', stats: { ATK: 75, DEF: 74, STR: 76, KON: 75, FOR: 75, PRS: 75 } };
+      : { ovr: 75, tierLabel: 'GOLD', stats: { ATK: 75, DEF: 74, STR: 76, KON: 75, FOR: 75, PRS: 75 }, trophies: [] };
     var cos = getPlayerCosmetics(s, pid);
     var outName = 'SMPL-KartaUT-' + foldName(player.name).replace(/\s+/g, '-') + '.png';
 
     var customBgUrl = (cos && cos.bgStyle && BG_IMAGE_MAP[cos.bgStyle]) ? BG_IMAGE_MAP[cos.bgStyle] : '';
+    var rawTrophies = (ut && Array.isArray(ut.trophies)) ? ut.trophies : (Array.isArray(player.trophies) ? player.trophies : []);
+    var trophyGroups = buildUtPosterTrophyGroups(rawTrophies);
 
     return waitFontsBrief().then(function () {
       var bgPromise = customBgUrl ? loadSafeImage(customBgUrl) : Promise.resolve(null);
-      return bgPromise.then(function (bgImg) {
-        return loadSafeImage(player.avatar).then(function (img) {
-          var res = buildPosterResult(renderUtCardCanvas(s, player, ut, cos, img, bgImg), outName);
-          if (!res.ok && img) {
-            res = buildPosterResult(renderUtCardCanvas(s, player, ut, cos, null, bgImg), outName);
-          }
-          if (!res.ok && bgImg) {
-            res = buildPosterResult(renderUtCardCanvas(s, player, ut, cos, null, null), outName);
-          }
-          return res;
+      var trophiesPromise = Promise.all(trophyGroups.map(function (g) {
+        return loadSafeImage(g.vis.jpg2x).then(function (tImg) {
+          return {
+            slug: g.vis.slug,
+            count: g.count,
+            shortCode: String(g.vis.badgeLabel || 'CUP').slice(0, 4),
+            img: tImg
+          };
         });
+      }));
+      return Promise.all([bgPromise, loadSafeImage(player.avatar), trophiesPromise]).then(function (loaded) {
+        var bgImg = loaded[0];
+        var img = loaded[1];
+        var trophyEntries = loaded[2] || [];
+        var res = buildPosterResult(renderUtCardCanvas(s, player, ut, cos, img, bgImg, trophyEntries, rawTrophies.length), outName);
+        if (!res.ok && img) {
+          res = buildPosterResult(renderUtCardCanvas(s, player, ut, cos, null, bgImg, trophyEntries, rawTrophies.length), outName);
+        }
+        if (!res.ok && bgImg) {
+          res = buildPosterResult(renderUtCardCanvas(s, player, ut, cos, null, null, trophyEntries, rawTrophies.length), outName);
+        }
+        return res;
       });
     });
   }
@@ -3150,6 +3243,21 @@ window.SMPL_STUDIO = (function () {
    * Uwaga: opisujemy wyłącznie funkcje i poprawki dla graczy (zero wewnętrznych detali serwera).
    */
   var BUILTIN_PLAYER_UPDATES = [
+    {
+      id: 'BUILTIN_V2_27',
+      version: 'V2.27',
+      date: '2026-12-06',
+      category: 'ULEPSZENIE',
+      title: '✨ Wielka Odnowa Graficzna „Stadium Gold & Obsidian”: Jubilerskie Herby Rang, Nawigacja E-Sport TV, Scorebug Meczowy i Puchary 3D na PNG!',
+      summary: 'Kompleksowo ulepszyliśmy oprawę wizualną całego portalu SMPL: system rang XP i 5 odznak Liquid Glass otrzymał jubilerskie herby wektorowe, zakładki zyskały ikony E-Sport TV, mecze prezentują się jak transmisja TV Scorebug, a pobierany plakat „Karta UT PNG” rysuje teraz prawdziwe trofea 3D!',
+      highlights: [
+        'Jubilerskie Herby Rang XP i Odznak Liquid Glass: 17 wielowarstwowych, metaliczno-krystalicznych tarcz SVG zastąpiło zwykłe emotki w drabince XP (Debiutant ➔ G.O.A.T. SMPL), rolach Zarządu oraz 5 odznakach Liquid Glass nad Kartą UT!',
+        'Ikony Nawigacji E-Sport TV + Motyw „Stadium Gold & Obsidian”: jednolity wygląd zakładek na Androidzie, iOS i PC oraz spójne obsydianowo-złote szkło paneli w całym portalu.',
+        'TV Broadcast Scorebug & Eksport Karty UT PNG z Pucharami 3D: nowy cyfrowy tablicowy Scorebug (`DOM` / `FT` / `WYJAZD` + metaliczny herb `VS`) w Terminarzu i H2H, efekt „UT Pack Walkout” przy otwieraniu kart `90+ OVR` oraz gablota prawdziwych trofeów 3D bezpośrednio na pobieranym pliku „Karta UT PNG” na Messengera!'
+      ],
+      author: 'Szymon Komenda & Zespół SMPL',
+      isBuiltin: true
+    },
     {
       id: 'BUILTIN_V2_26',
       version: 'V2.26',

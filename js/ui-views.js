@@ -1736,6 +1736,8 @@ window.SMPL_VIEWS = (function () {
                   );
                   const home = Object.assign({}, rawHome, { isBye: isByeEntity(rawHome) });
                   const away = Object.assign({}, rawAway, { isBye: isByeEntity(rawAway) });
+                  const homeAvatar = home.avatar || (window.SMPL_MEDIA && typeof window.SMPL_MEDIA.generatePlayerAvatar === 'function' ? window.SMPL_MEDIA.generatePlayerAvatar(home.name, home.nick, 0) : '');
+                  const awayAvatar = away.avatar || (window.SMPL_MEDIA && typeof window.SMPL_MEDIA.generatePlayerAvatar === 'function' ? window.SMPL_MEDIA.generatePlayerAvatar(away.name, away.nick, 1) : '');
                   const isByeMatch = Boolean(home.isBye || away.isBye || m.isByeWalkover);
                   const legBadgeHtml = isByeMatch
                     ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-display font-bold text-[10px] uppercase">⚪ WOLNY LOS</span>`
@@ -1827,43 +1829,54 @@ window.SMPL_VIEWS = (function () {
                         </div>
                       </div>
 
-                      <!-- Gospodarz vs Gość -->
-                      <div class="grid grid-cols-1 sm:grid-cols-11 items-center gap-3">
+                      <!-- Gospodarz vs Gość (TV Broadcast Scorebug) -->
+                      <div class="smpl-scorebug-grid grid grid-cols-1 sm:grid-cols-11 items-center gap-3">
                         <!-- Gospodarz -->
                         <div class="sm:col-span-4 flex items-center sm:justify-end gap-3">
                           <div class="sm:text-right min-w-0 flex-1">
-                            <div class="font-display font-bold text-white text-sm sm:text-base truncate">${escapeHtml(home.name)}</div>
+                            <div class="flex items-center sm:justify-end gap-1.5 mb-0.5">
+                              <span class="smpl-scorebug-side-tag is-home">DOM</span>
+                              ${hasScore && Number(m.homeScore) > Number(m.awayScore) ? '<span class="smpl-scorebug-win-dot" aria-label="Zwycięzca">WIN</span>' : ''}
+                            </div>
+                            <div class="font-display font-black text-sm sm:text-base truncate ${hasScore && Number(m.homeScore) > Number(m.awayScore) ? 'text-amber-200' : 'text-white'}">${escapeHtml(home.name)}</div>
                             <div class="text-xs text-slate-400 flex items-center sm:justify-end gap-1.5 flex-wrap">
-                              <span>@${escapeHtml(home.nick)} • Gospodarz</span>
+                              <span>@${escapeHtml(home.nick)}</span>
                               ${renderClanBadgeHtml(home, state, true)}
                             </div>
                           </div>
-                          <img src="${home.avatar}" class="w-11 h-11 rounded-full object-cover border-2 border-blue-400/40 shadow-md flex-shrink-0" alt=""/>
+                          <img src="${homeAvatar}" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover border-2 ${hasScore && Number(m.homeScore) > Number(m.awayScore) ? 'border-amber-400 shadow-amber-500/30' : 'border-blue-400/50'} shadow-md flex-shrink-0" alt=""/>
                         </div>
 
-                        <!-- Wynik w centrum -->
+                        <!-- Wynik w centrum (Broadcast Scorebug) -->
                         <div class="sm:col-span-3 flex flex-col items-center justify-center py-1">
                           ${
                             hasScore
-                              ? `<div class="smpl-score-scoreboard ${m.status === 'PENDING' ? 'border-amber-400/60' : ''}">
-                                   <span class="font-display font-black text-xl sm:text-2xl font-mono-num ${Number(m.homeScore) > Number(m.awayScore) ? 'text-emerald-400' : 'text-white'}">${m.homeScore}</span>
-                                   <span class="text-slate-500 font-display font-bold">:</span>
-                                   <span class="font-display font-black text-xl sm:text-2xl font-mono-num ${Number(m.awayScore) > Number(m.homeScore) ? 'text-emerald-400' : 'text-white'}">${m.awayScore}</span>
+                              ? `<div class="smpl-score-scoreboard smpl-tv-scorebug-live ${m.status === 'PENDING' ? 'is-var' : m.status === 'WALKOVER' ? 'is-wo' : ''}">
+                                   <span class="smpl-scorebug-tag">${m.status === 'PENDING' ? 'VAR' : m.status === 'WALKOVER' ? 'WO' : 'FT'}</span>
+                                   <div class="smpl-scorebug-digits">
+                                     <span class="smpl-scorebug-cell font-display font-black text-xl sm:text-2xl font-mono-num ${Number(m.homeScore) > Number(m.awayScore) ? 'is-winner' : ''}">${m.homeScore}</span>
+                                     <span class="smpl-scorebug-sep font-display font-black">:</span>
+                                     <span class="smpl-scorebug-cell font-display font-black text-xl sm:text-2xl font-mono-num ${Number(m.awayScore) > Number(m.homeScore) ? 'is-winner' : ''}">${m.awayScore}</span>
+                                   </div>
                                  </div>`
-                              : `<div class="smpl-vs-hexagon">
-                                   VS
+                              : `<div class="smpl-vs-hexagon smpl-vs-crest-badge" aria-label="Versus">
+                                   ${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.vsBroadcastCrestSvgHtml === 'function' ? window.SMPL_MEDIA.vsBroadcastCrestSvgHtml(30) : 'VS'}
                                  </div>`
                           }
-                          ${m.status === 'WALKOVER' ? `<span class="text-[10px] text-rose-400 font-bold mt-1">WALKOWER</span>` : ''}
+                          ${m.status === 'WALKOVER' ? `<span class="text-[10px] text-rose-400 font-bold mt-1 tracking-wider">WALKOWER</span>` : ''}
                         </div>
 
                         <!-- Gość -->
                         <div class="sm:col-span-4 flex items-center gap-3">
-                          <img src="${away.avatar}" class="w-11 h-11 rounded-full object-cover border-2 border-emerald-400/40 shadow-md flex-shrink-0" alt=""/>
+                          <img src="${awayAvatar}" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover border-2 ${hasScore && Number(m.awayScore) > Number(m.homeScore) ? 'border-amber-400 shadow-amber-500/30' : 'border-emerald-400/50'} shadow-md flex-shrink-0" alt=""/>
                           <div class="min-w-0 flex-1">
-                            <div class="font-display font-bold text-white text-sm sm:text-base truncate">${escapeHtml(away.name)}</div>
+                            <div class="flex items-center gap-1.5 mb-0.5">
+                              <span class="smpl-scorebug-side-tag is-away">WYJAZD</span>
+                              ${hasScore && Number(m.awayScore) > Number(m.homeScore) ? '<span class="smpl-scorebug-win-dot" aria-label="Zwycięzca">WIN</span>' : ''}
+                            </div>
+                            <div class="font-display font-black text-sm sm:text-base truncate ${hasScore && Number(m.awayScore) > Number(m.homeScore) ? 'text-amber-200' : 'text-white'}">${escapeHtml(away.name)}</div>
                             <div class="text-xs text-slate-400 flex items-center gap-1.5 flex-wrap">
-                              <span>@${escapeHtml(away.nick)} • Gość</span>
+                              <span>@${escapeHtml(away.nick)}</span>
                               ${renderClanBadgeHtml(away, state, true)}
                             </div>
                           </div>
@@ -2065,8 +2078,8 @@ window.SMPL_VIEWS = (function () {
 
           <!-- VS Badge -->
           <div class="md:col-span-1 flex flex-col items-center justify-center">
-            <div class="btn-league smpl-vs-burst flex items-center justify-center font-display font-black text-base">
-              VS
+            <div class="smpl-h2h-vs-medallion flex items-center justify-center" aria-label="Versus">
+              ${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.vsBroadcastCrestSvgHtml === 'function' ? window.SMPL_MEDIA.vsBroadcastCrestSvgHtml(44) : '<span class="font-display font-black text-base">VS</span>'}
             </div>
           </div>
 
@@ -2142,20 +2155,20 @@ window.SMPL_VIEWS = (function () {
                         const awayName = isAHome ? playerB.name : playerA.name;
                         const hasScore = m.homeScore !== null && m.awayScore !== null;
                         return `
-                          <div class="p-3 rounded-xl bg-slate-950/80 border border-white/10 flex items-center justify-between gap-2 text-xs">
-                            <div>
-                              <span class="font-display font-bold text-league-primary">Kolejka ${m.round}</span>
-                              <div class="text-slate-200 font-semibold mt-0.5">${escapeHtml(homeName)} vs ${escapeHtml(awayName)}</div>
+                          <div class="smpl-h2h-match-pill p-3 rounded-xl bg-slate-950/85 border border-white/10 flex items-center justify-between gap-2 text-xs">
+                            <div class="min-w-0">
+                              <span class="font-display font-black uppercase tracking-wider text-[10px] text-amber-300">Kolejka ${m.round}</span>
+                              <div class="text-slate-100 font-semibold mt-0.5 truncate">${escapeHtml(homeName)} <span class="text-slate-500">vs</span> ${escapeHtml(awayName)}</div>
                             </div>
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-2 flex-shrink-0">
                               ${
                                 hasScore
-                                  ? `<span class="px-2.5 py-1 rounded-lg bg-white/10 font-display font-black text-white text-sm">${m.homeScore} : ${m.awayScore}</span>`
-                                  : `<span class="px-2 py-1 rounded bg-slate-800 text-slate-400">Nierozegrany</span>`
+                                  ? `<span class="smpl-h2h-mini-scorebug font-display font-black text-white text-sm font-mono-num">${m.homeScore} : ${m.awayScore}</span>`
+                                  : `<span class="px-2 py-1 rounded-lg bg-slate-900 border border-white/10 text-slate-400 font-semibold">Nierozegrany</span>`
                               }
                               ${
                                 m.screenshot
-                                  ? `<button onclick="SMPL_APP.openScreenshotModal('${m.id}')" class="p-1.5 rounded-lg bg-blue-500/20 text-blue-300 hover:bg-blue-500/30" title="Zobacz screen">🖼️</button>`
+                                  ? `<button onclick="SMPL_APP.openScreenshotModal('${m.id}')" class="p-1.5 rounded-lg bg-blue-500/20 text-blue-300 hover:bg-blue-500/30 border border-blue-400/30" title="Zobacz screen" aria-label="Zobacz screen meczu">🖼️</button>`
                                   : ''
                               }
                             </div>
@@ -3509,8 +3522,10 @@ window.SMPL_VIEWS = (function () {
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
         <!-- LEWA KOLUMNA: ZŁOTA KARTA ULTIMATE TEAM -->
         <div class="lg:col-span-5 smpl-ut-3d-wrap w-full max-w-[460px] mx-auto lg:max-w-none">
-          <div class="ut-card-foil-surface smpl-ut-card-holo rounded-3xl p-4 sm:p-6 ${cardBgClass} ${utCosmetics.bgCss || ''} ${utCosmetics.frameCss || ''} border-2 shadow-2xl relative overflow-hidden" onpointermove="SMPL_APP.handleUtCardTilt(event, this)" onpointerleave="SMPL_APP.resetUtCardTilt(this)">
+          ${utData.ovr >= 90 ? `<div class="mb-2 flex justify-center"><span class="smpl-ut-walkout-banner">⚡ WALKOUT ELITE • ${utData.ovr} OVR • ${escapeHtml(utData.tierLabel || 'ICON')}</span></div>` : ''}
+          <div data-ut-ovr="${utData.ovr}" data-ut-player-id="${escapeHtml(p.id)}" class="ut-card-foil-surface smpl-ut-card-holo rounded-3xl p-4 sm:p-6 ${cardBgClass} ${utCosmetics.bgCss || ''} ${utCosmetics.frameCss || ''} border-2 shadow-2xl relative overflow-hidden" onpointermove="SMPL_APP.handleUtCardTilt(event, this)" onpointerleave="SMPL_APP.resetUtCardTilt(this)">
             <div class="smpl-ut-prism-sheen"></div>
+            <div class="smpl-ut-walkout-flare" aria-hidden="true"></div>
             <div class="smpl-ut-card-head grid grid-cols-[minmax(66px,1fr)_auto_minmax(66px,1fr)] items-start gap-2 sm:gap-3 mb-4">
               <div class="smpl-ut-ovr-crest text-center justify-self-start">
                 <div class="font-display font-black text-3xl sm:text-5xl text-amber-300 leading-none">${utData.ovr}</div>

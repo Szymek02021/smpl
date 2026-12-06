@@ -1572,30 +1572,37 @@ window.SMPL_APP = (function () {
       window.SMPL_DB && typeof window.SMPL_DB.getSupportConfig === 'function'
         ? window.SMPL_DB.getSupportConfig(state)
         : { enabled: true };
+    const navVecSvg = function (navId, px) {
+      if (window.SMPL_MEDIA && typeof window.SMPL_MEDIA.navIconSvgHtml === 'function') {
+        return window.SMPL_MEDIA.navIconSvgHtml(navId, px || 15);
+      }
+      return '';
+    };
     const tabs = [
-      { id: 'standings', label: '🏆 Tabela Główna' },
-      { id: 'cleansheets', label: '🧤 Żelazna Kurtyna' },
-      { id: 'schedule', label: '📅 Terminarz (4 kol./tydz.)' },
-      { id: 'profile', label: '🎴 Profil & Karta UT (Trofea)' },
-      { id: 'blacklist', label: '💀 Czarna Lista', badge: (state.blacklist || []).length },
-      { id: 'goldenball', label: '🏆 Złota Piłka (Głosowanie)' },
-      { id: 'competitions', label: '🥇 Konkursy Piłkarskie' },
-      { id: 'archive', label: '🏛️ Archiwum & All-Time' },
-      { id: 'h2h', label: '⚔️ Porównywarka H2H' },
-      { id: 'submit', label: '➕ Dodaj Wynik' },
-      { id: 'register', label: '📝 Konto & Zapisy', badge: pendingRegsCount },
-      { id: 'updates', label: '🆕 Update ' + latestUpdVer, badge: hasUnseenUpdate ? 'NOWE' : '' },
-      ...(supportCfgNav.enabled !== false ? [{ id: 'support', label: '☕ Wesprzyj Ligę', highlightClass: 'smpl-support-tab-pill' }] : []),
-      { id: 'security_cert', label: '🛡️ Certyfikat Bezpieczeństwa', badge: '0/94', badgeClass: 'bg-emerald-400 text-slate-950', highlightClass: 'smpl-sec-nav-pill', isSecurityModal: true },
-      { id: 'legal', label: '⚖️ Prawo & Regulamin' }
+      { id: 'standings', label: 'Tabela Główna', accent: '#fbbf24' },
+      { id: 'cleansheets', label: 'Żelazna Kurtyna', accent: '#34d399' },
+      { id: 'schedule', label: 'Terminarz (4 kol./tydz.)', accent: '#38bdf8' },
+      { id: 'profile', label: 'Profil & Karta UT (Trofea)', accent: '#fde047' },
+      { id: 'blacklist', label: 'Czarna Lista', badge: (state.blacklist || []).length, accent: '#fb7185' },
+      { id: 'goldenball', label: 'Złota Piłka (Głosowanie)', accent: '#f59e0b' },
+      { id: 'competitions', label: 'Konkursy Piłkarskie', accent: '#22d3ee' },
+      { id: 'archive', label: 'Archiwum & All-Time', accent: '#93c5fd' },
+      { id: 'h2h', label: 'Porównywarka H2H', accent: '#c084fc' },
+      { id: 'submit', label: 'Dodaj Wynik', accent: '#4ade80' },
+      { id: 'register', label: 'Konto & Zapisy', badge: pendingRegsCount, accent: '#34d399' },
+      { id: 'updates', label: 'Update ' + latestUpdVer, badge: hasUnseenUpdate ? 'NOWE' : '', accent: '#fde047' },
+      ...(supportCfgNav.enabled !== false ? [{ id: 'support', label: 'Wesprzyj Ligę', highlightClass: 'smpl-support-tab-pill', accent: '#fbbf24' }] : []),
+      { id: 'security_cert', label: 'Certyfikat Bezpieczeństwa', badge: '0/94', badgeClass: 'bg-emerald-400 text-slate-950', highlightClass: 'smpl-sec-nav-pill', isSecurityModal: true, accent: '#34d399' },
+      { id: 'legal', label: 'Prawo & Regulamin', accent: '#cbd5e1' }
     ];
 
     // Zakładka Panelu Admina widoczna WYŁĄCZNIE po poprawnym zalogowaniu hasłem administratora
     if (isStrictAdm) {
       tabs.push({
         id: 'admin',
-        label: session.adminRole === 'MASTER_ADMIN' ? '👑 Panel Master Admina' : '🛡️ Panel Admina',
-        badge: adminTotalBadge
+        label: session.adminRole === 'MASTER_ADMIN' ? 'Panel Master Admina' : 'Panel Admina',
+        badge: adminTotalBadge,
+        accent: '#fde047'
       });
     }
 
@@ -1606,18 +1613,20 @@ window.SMPL_APP = (function () {
             const isAct = !t.isSecurityModal && activeTab === t.id;
             const clickHandler = t.isSecurityModal ? 'if(window.openSecurityCenter)window.openSecurityCenter()' : `SMPL_APP.switchTab('${t.id}')`;
             const badgeCls = t.badgeClass || (isAct ? 'bg-slate-950 text-amber-400' : 'bg-amber-500 text-slate-950');
+            const accentStyle = isAct ? '' : ` style="--smpl-nav-accent:${t.accent || '#fbbf24'}"`;
             return `
               <button
                 type="button"
                 data-tab="${t.id}"
                 aria-current="${isAct ? 'page' : 'false'}"
-                onclick="${clickHandler}"
-                class="px-3 py-2.5 rounded-xl font-display font-bold text-[11px] sm:text-xs uppercase tracking-wider transition flex items-center gap-1.5 flex-shrink-0 whitespace-nowrap ${
+                onclick="${clickHandler}"${accentStyle}
+                class="smpl-esport-tab-btn px-3 py-2.5 rounded-xl font-display font-bold text-[11px] sm:text-xs uppercase tracking-wider transition flex items-center gap-1.5 flex-shrink-0 whitespace-nowrap ${
                   isAct
-                    ? 'btn-league shadow-lg'
-                    : (t.highlightClass ? t.highlightClass + ' border' : 'bg-slate-900/85 hover:bg-slate-800 text-slate-300 border border-white/10')
+                    ? 'btn-league smpl-esport-tab-active shadow-lg'
+                    : (t.highlightClass ? t.highlightClass + ' border' : 'bg-slate-900/85 hover:bg-slate-800 text-slate-200 border border-white/10')
                 }"
               >
+                ${navVecSvg(t.id, 15)}
                 <span>${t.label}</span>
                 ${
                   t.badge
@@ -1653,32 +1662,39 @@ window.SMPL_APP = (function () {
       (state.passwordRequests || []).some((p) => p.status === 'PENDING') ||
       pendingDisputesMob > 0
     );
+    const mobNavVecSvg = function (navId, px) {
+      if (window.SMPL_MEDIA && typeof window.SMPL_MEDIA.navIconSvgHtml === 'function') {
+        return window.SMPL_MEDIA.navIconSvgHtml(navId, px || 18);
+      }
+      return '';
+    };
     const mobileItems = [
-      { id: 'standings', icon: '🏆', label: 'Tabela', inactiveClass: 'text-slate-200' },
-      { id: 'schedule', icon: '📅', label: 'Mecze', inactiveClass: 'text-blue-300' },
-      { id: 'competitions', icon: '🥇', label: 'Konkursy', inactiveClass: 'text-cyan-300' },
-      { id: 'submit', icon: '➕', label: 'Wynik', inactiveClass: 'text-emerald-300' },
-      { id: 'profile', icon: '🎴', label: 'Karta UT', inactiveClass: 'text-amber-300' },
+      { id: 'standings', label: 'Tabela', inactiveClass: 'text-slate-200', accent: '#fbbf24' },
+      { id: 'schedule', label: 'Mecze', inactiveClass: 'text-blue-200', accent: '#38bdf8' },
+      { id: 'competitions', label: 'Konkursy', inactiveClass: 'text-cyan-200', accent: '#22d3ee' },
+      { id: 'submit', label: 'Wynik', inactiveClass: 'text-emerald-200', accent: '#4ade80' },
+      { id: 'profile', label: 'Karta UT', inactiveClass: 'text-amber-200', accent: '#fde047' },
       showAdmin
-        ? { id: 'admin', icon: '👑', label: 'Admin', inactiveClass: 'text-amber-300', badgeDot: adminDot }
-        : { id: 'register', icon: '📝', label: 'Zapisy', inactiveClass: 'text-emerald-300' }
+        ? { id: 'admin', label: 'Admin', inactiveClass: 'text-amber-200', accent: '#fde047', badgeDot: adminDot }
+        : { id: 'register', label: 'Zapisy', inactiveClass: 'text-emerald-200', accent: '#34d399' }
     ];
 
     mobEl.innerHTML = mobileItems
       .map((item) => {
         const isAct = activeTab === item.id;
+        const accentStyle = isAct ? '' : ` style="--smpl-nav-accent:${item.accent}"`;
         return `
           <button
             type="button"
             data-mob-tab="${item.id}"
             aria-current="${isAct ? 'page' : 'false'}"
-            onclick="SMPL_APP.switchTab('${item.id}')"
-            class="py-1.5 rounded-xl flex flex-col items-center relative transition ${
-              isAct ? 'mob-tab-active btn-league shadow-lg' : item.inactiveClass + ' bg-slate-900/50 hover:bg-white/10'
+            onclick="SMPL_APP.switchTab('${item.id}')"${accentStyle}
+            class="smpl-mob-esport-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 relative transition ${
+              isAct ? 'mob-tab-active btn-league shadow-lg' : item.inactiveClass + ' bg-slate-900/60 hover:bg-white/10'
             }"
           >
-            <span class="text-base leading-none">${item.icon}</span>
-            <span>${item.label}</span>
+            <span class="smpl-mob-nav-ico-wrap">${mobNavVecSvg(item.id, 18)}</span>
+            <span class="leading-tight">${item.label}</span>
             ${item.badgeDot ? '<span class="absolute top-1 right-2 w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>' : ''}
           </button>
         `;
@@ -2171,6 +2187,38 @@ window.SMPL_APP = (function () {
     renderAll();
   }
 
+  function triggerUtWalkoutIfEligible() {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const cardEl =
+      document.querySelector('#smpl-ut-revealed-profile-mount .ut-card-foil-surface[data-ut-ovr]') ||
+      document.querySelector('.ut-card-foil-surface[data-ut-ovr]');
+    if (!cardEl) return;
+    const ovr = Number(cardEl.getAttribute('data-ut-ovr') || 0);
+    if (ovr < 90) return;
+
+    cardEl.classList.remove('smpl-ut-walkout-active');
+    void cardEl.offsetWidth;
+    cardEl.classList.add('smpl-ut-walkout-active');
+
+    const cleanup = function () {
+      cardEl.classList.remove('smpl-ut-walkout-active');
+    };
+    const anims = typeof cardEl.getAnimations === 'function' ? cardEl.getAnimations({ subtree: true }) : [];
+    if (anims.length === 0) {
+      cleanup();
+      return;
+    }
+    let cleaned = false;
+    const onceCleanup = function () {
+      if (cleaned) return;
+      cleaned = true;
+      cleanup();
+    };
+    Promise.allSettled(anims.map(function (a) { return a.finished; })).then(onceCleanup);
+    setTimeout(onceCleanup, 1200);
+  }
+
   function selectUtExplorerPlayer(playerId) {
     if (!playerId) return;
     const sid = String(playerId);
@@ -2185,6 +2233,7 @@ window.SMPL_APP = (function () {
       if (!refreshUtExplorerMountInPlace()) {
         renderAll();
       }
+      triggerUtWalkoutIfEligible();
       setTimeout(() => {
         const anchor = document.getElementById('smpl-ut-active-card-anchor');
         if (anchor && typeof anchor.scrollIntoView === 'function') {
@@ -2207,6 +2256,7 @@ window.SMPL_APP = (function () {
     }
     activeTab = 'profile';
     renderAll();
+    triggerUtWalkoutIfEligible();
     setTimeout(() => {
       const anchor = document.getElementById('smpl-ut-active-card-anchor');
       if (anchor && typeof anchor.scrollIntoView === 'function') {
@@ -2391,6 +2441,7 @@ window.SMPL_APP = (function () {
       activeLeague = p.leagueId;
     }
     renderAll();
+    triggerUtWalkoutIfEligible();
   }
 
   function openPlayerProfileTab(playerId) {
@@ -2410,6 +2461,7 @@ window.SMPL_APP = (function () {
     }
     activeTab = 'profile';
     renderAll();
+    triggerUtWalkoutIfEligible();
     scrollNavigationIntoView(true);
   }
 

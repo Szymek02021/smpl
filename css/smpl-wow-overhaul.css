@@ -4491,6 +4491,430 @@ html[data-smpl-theme="dawn"] .smpl-ut-card-trophy-strip {
   color: #f8fafc !important;
 }
 
+/* ============================================================================
+   V85 (UPDATE V2.27): STADIUM GOLD & OBSIDIAN + JUBILERSKIE HERBY SVG +
+   NAWIGACJA E-SPORT TV + SCOREBUG TV + TOP-LAYER DIALOG + UT PACK WALKOUT 90+
+   ============================================================================ */
+
+/* 1. Wektorowe ikony SVG (nawigacja, rangi, odznaki Liquid Glass, VS) */
+.smpl-svg-ico {
+  display: inline-block;
+  flex: none;
+  pointer-events: none;
+  forced-color-adjust: none;
+  vertical-align: middle;
+}
+
+.btn-league {
+  --smpl-nav-accent: currentColor;
+}
+
+.smpl-esport-tab-btn {
+  position: relative;
+  border-radius: 0.9rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.smpl-esport-tab-btn:not(.btn-league):hover {
+  border-color: rgba(250, 204, 21, 0.42) !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.smpl-esport-tab-btn .smpl-nav-vec-ico {
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+}
+
+.smpl-esport-tab-btn.btn-league .smpl-nav-vec-ico,
+.smpl-mob-esport-btn.btn-league .smpl-nav-vec-ico {
+  filter: none;
+}
+
+.smpl-mob-nav-ico-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+}
+
+@media (max-width: 390px) {
+  #top-auth-bar .smpl-sec-header-chip {
+    display: none !important;
+  }
+}
+
+/* 2. Jubilerskie herby rang XP i 5 odznak Liquid Glass */
+.smpl-glass-badge .rk-ico,
+.smpl-rank .rk-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.smpl-rk-crest-svg {
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.65));
+}
+
+.rk-emblem .smpl-rk-hero-svg {
+  width: 66px;
+  height: 66px;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 14px rgba(250, 204, 21, 0.25));
+}
+
+@media (max-width: 640px) {
+  .rk-emblem .smpl-rk-hero-svg {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+.rk-avatar-glass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+}
+
+.rk-glass-slot {
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(145deg, rgba(12, 19, 38, 0.92) 0%, rgba(4, 8, 18, 0.96) 100%);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.rk-glass-slot.rk-glass-slot-on {
+  border-color: rgba(250, 204, 21, 0.42);
+  background:
+    radial-gradient(ellipse 80% 70% at 15% 15%, rgba(250, 204, 21, 0.14) 0%, transparent 65%),
+    linear-gradient(145deg, rgba(15, 23, 42, 0.95) 0%, rgba(5, 9, 20, 0.98) 100%);
+}
+
+.rk-glass-slot:hover {
+  border-color: rgba(250, 204, 21, 0.72);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65), 0 0 18px rgba(250, 204, 21, 0.18);
+}
+
+.rk-glass-slot-crest {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 0.7rem;
+  background: radial-gradient(circle at 50% 35%, rgba(250, 204, 21, 0.18) 0%, rgba(2, 6, 23, 0.92) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.rk-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 4px;
+  border-radius: 0.95rem;
+  background: linear-gradient(180deg, rgba(11, 18, 36, 0.85) 0%, rgba(3, 7, 18, 0.95) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.rk-step-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+}
+
+.rk-step.rk-step-cur {
+  border-color: rgba(250, 204, 21, 0.72);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65), 0 0 18px rgba(250, 204, 21, 0.24), inset 0 1px 0 rgba(254, 240, 138, 0.3);
+}
+
+/* 3. Spójny motyw premium „Stadium Gold & Obsidian” */
+html:not(.light):not([data-smpl-theme="light"]):not([data-smpl-theme="dawn"]) .glass-panel {
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 20px 48px -12px rgba(0, 0, 0, 0.76),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+html:not(.light):not([data-smpl-theme="light"]):not([data-smpl-theme="dawn"]) :is(
+  .standings-showcase-banner,
+  .cleansheets-showcase-banner,
+  .matchday-showcase-banner,
+  .h2h-showcase-banner,
+  .competitions-showcase-banner,
+  .goldenball-showcase-banner
+) {
+  border: 1px solid rgba(250, 204, 21, 0.34);
+  box-shadow:
+    0 24px 56px -14px rgba(0, 0, 0, 0.82),
+    0 0 32px rgba(250, 204, 21, 0.08),
+    inset 0 1px 0 rgba(254, 240, 138, 0.22);
+}
+
+html:not(.light):not([data-smpl-theme="light"]):not([data-smpl-theme="dawn"]) .smpl-nav-chrome {
+  background: linear-gradient(180deg, rgba(8, 13, 27, 0.94) 0%, rgba(4, 8, 18, 0.96) 100%);
+  border: 1px solid rgba(250, 204, 21, 0.24);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+html:not(.light):not([data-smpl-theme="light"]):not([data-smpl-theme="dawn"]) .smpl-dock-chrome {
+  background: linear-gradient(180deg, rgba(7, 12, 24, 0.96) 0%, rgba(2, 6, 15, 0.99) 100%);
+  border-top: 1px solid rgba(250, 204, 21, 0.28);
+  box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.78);
+}
+
+/* 4. Karty Meczowe „TV Broadcast Scorebug” (Terminarz & H2H) */
+.smpl-tv-scorebug-live {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.28rem 0.65rem 0.42rem;
+  border-radius: 1rem;
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(250, 204, 21, 0.16) 0%, transparent 70%),
+    linear-gradient(180deg, #0b1224 0%, #030712 100%);
+  border: 1.5px solid rgba(250, 204, 21, 0.42);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  min-width: 118px;
+}
+
+.smpl-tv-scorebug-live.is-var {
+  border-color: rgba(251, 191, 36, 0.75);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.8), 0 0 20px rgba(245, 158, 11, 0.28);
+}
+
+.smpl-tv-scorebug-live.is-wo {
+  border-color: rgba(244, 63, 94, 0.62);
+}
+
+.smpl-scorebug-tag {
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-size: 0.56rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #fde047;
+  line-height: 1.1;
+  margin-bottom: 0.16rem;
+}
+
+.smpl-scorebug-digits {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.smpl-scorebug-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  padding: 0.1rem 0.42rem;
+  border-radius: 0.55rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+  line-height: 1.15;
+}
+
+.smpl-scorebug-cell.is-winner {
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.26) 0%, rgba(6, 78, 59, 0.45) 100%);
+  border-color: rgba(52, 211, 153, 0.62);
+  color: #6ee7b7;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.22);
+}
+
+.smpl-scorebug-sep {
+  color: #94a3b8;
+  font-size: 1.1rem;
+}
+
+.smpl-scorebug-side-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.06rem 0.42rem;
+  border-radius: 0.38rem;
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-size: 0.56rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.smpl-scorebug-side-tag.is-home {
+  background: rgba(59, 130, 246, 0.18);
+  border: 1px solid rgba(96, 165, 250, 0.42);
+  color: #93c5fd;
+}
+
+.smpl-scorebug-side-tag.is-away {
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  color: #6ee7b7;
+}
+
+.smpl-scorebug-win-dot {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.06rem 0.38rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
+  color: #020617;
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-size: 0.54rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.smpl-vs-crest-badge {
+  padding: 0.38rem 0.85rem;
+  border-radius: 0.95rem;
+  background: radial-gradient(circle at 50% 35%, rgba(250, 204, 21, 0.16) 0%, rgba(7, 12, 26, 0.95) 100%);
+  border: 1px solid rgba(250, 204, 21, 0.44);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.smpl-h2h-vs-medallion {
+  width: 60px;
+  height: 60px;
+  border-radius: 1.15rem;
+  background: radial-gradient(circle at 50% 30%, rgba(250, 204, 21, 0.24) 0%, rgba(7, 11, 24, 0.96) 100%);
+  border: 1.5px solid rgba(250, 204, 21, 0.65);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.78), 0 0 24px rgba(250, 204, 21, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.smpl-h2h-mini-scorebug {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.65rem;
+  border-radius: 0.6rem;
+  background: linear-gradient(180deg, #0b1224 0%, #030712 100%);
+  border: 1px solid rgba(250, 204, 21, 0.42);
+  color: #fef08a;
+  font-variant-numeric: tabular-nums;
+}
+
+html.light :is(.smpl-tv-scorebug-live, .smpl-h2h-mini-scorebug, .rk-glass-slot, .rk-step),
+html[data-smpl-theme="light"] :is(.smpl-tv-scorebug-live, .smpl-h2h-mini-scorebug, .rk-glass-slot, .rk-step),
+html[data-smpl-theme="dawn"] :is(.smpl-tv-scorebug-live, .smpl-h2h-mini-scorebug, .rk-glass-slot, .rk-step) {
+  color: #f8fafc !important;
+}
+
+/* 5. Top-Layer <dialog class="smpl-trophy-3d-dialog"> płynne wejście (@starting-style + allow-discrete) */
+dialog.smpl-trophy-3d-dialog {
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+
+dialog.smpl-trophy-3d-dialog[open] {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.smpl-trophy-3d-dialog[open] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.smpl-trophy-3d-dialog {
+    transform: scale(0.92);
+  }
+  dialog.smpl-trophy-3d-dialog[open] {
+    transform: scale(1);
+  }
+  @starting-style {
+    dialog.smpl-trophy-3d-dialog[open] {
+      transform: scale(0.92);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.smpl-trophy-3d-dialog {
+    transition-duration: 0.1s;
+  }
+}
+
+/* 6. Animacja „UT Pack Walkout” dla kart 90+ OVR (wyłącznie transform + opacity, bez błysków >3Hz) */
+.smpl-ut-walkout-banner {
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.28rem 0.85rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.96) 0%, rgba(217, 119, 6, 0.96) 100%);
+  color: #020617;
+  border: 1.5px solid #fef9c3;
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.72), 0 0 24px rgba(250, 204, 21, 0.55);
+}
+
+.smpl-ut-walkout-flare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 20;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 18%, rgba(254, 240, 138, 0.58) 0%, rgba(250, 204, 21, 0.18) 45%, transparent 75%),
+    linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.46) 50%, transparent 80%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes smplUtWalkoutCardReveal {
+    0% {
+      opacity: 0.25;
+      transform: perspective(1050px) translateY(18px) scale(0.94) rotateY(-8deg);
+    }
+    55% {
+      opacity: 1;
+      transform: perspective(1050px) translateY(-4px) scale(1.02) rotateY(2deg);
+    }
+    100% {
+      opacity: 1;
+      transform: perspective(1050px) translateY(0) scale(1) rotateY(0deg);
+    }
+  }
+
+  @keyframes smplUtWalkoutBeam {
+    0% {
+      opacity: 0;
+      transform: translateX(-35%) scale(0.96);
+    }
+    35% {
+      opacity: 0.92;
+      transform: translateX(0%) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(40%) scale(1.04);
+    }
+  }
+
+  .ut-card-foil-surface.smpl-ut-walkout-active {
+    animation: smplUtWalkoutCardReveal 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .ut-card-foil-surface.smpl-ut-walkout-active > .smpl-ut-walkout-flare {
+    animation: smplUtWalkoutBeam 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+}
+
+
 
 
 
