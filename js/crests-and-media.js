@@ -1037,6 +1037,97 @@ window.SMPL_MEDIA = (function () {
         <path d="M4 17L5.8 7.5 10 11.2 12 5.5l2 5.7 4.2-3.7L20 17H4z" fill="var(--smpl-nav-accent, currentColor)"/>
         <rect x="4.5" y="18.6" width="15" height="2" rx="1" fill="currentColor"/>
       </symbol>
+
+      <!-- V86: IKONY INTERFEJSU PORTALU, NAGŁÓWKA, TELEMETRII HERO & STOPKI (24x24) -->
+      <symbol id="smpl-ui-key" viewBox="0 0 24 24">
+        <circle cx="8.5" cy="12" r="4.6" fill="none" stroke="currentColor" stroke-width="2.1"/>
+        <circle cx="8.5" cy="12" r="1.5" fill="var(--smpl-nav-accent, currentColor)"/>
+        <path d="M13.1 12H21M18 12v3.2M20.6 12v2.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="smpl-ui-eye" viewBox="0 0 24 24">
+        <path d="M2.4 12C4.6 7.4 8 5.2 12 5.2S19.4 7.4 21.6 12c-2.2 4.6-5.6 6.8-9.6 6.8S4.6 16.6 2.4 12z" fill="none" stroke="currentColor" stroke-width="1.9"/>
+        <circle cx="12" cy="12" r="3.1" fill="var(--smpl-nav-accent, currentColor)"/>
+      </symbol>
+      <symbol id="smpl-ui-bell" viewBox="0 0 24 24">
+        <path d="M12 3.2a5.6 5.6 0 0 0-5.6 5.6v3.7L4.5 15.2v1.4h15v-1.4l-1.9-2.7V8.8A5.6 5.6 0 0 0 12 3.2z" fill="var(--smpl-nav-accent, currentColor)"/>
+        <path d="M9.8 18.4a2.3 2.3 0 0 0 4.4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="smpl-ui-bell-off" viewBox="0 0 24 24">
+        <path d="M12 3.5a5.4 5.4 0 0 0-5.4 5.4v3.5L4.8 15v1.4h12.2M9.8 18.4a2.3 2.3 0 0 0 4.4 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        <path d="M4 4l16 16" stroke="#FB7185" stroke-width="2.1" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="smpl-ui-palette" viewBox="0 0 24 24">
+        <polygon points="12,2.6 14.6,8.2 20.6,9 16.1,13.2 17.3,19.2 12,16.2 6.7,19.2 7.9,13.2 3.4,9 9.4,8.2" fill="var(--smpl-nav-accent, #FBBF24)" opacity="0.92"/>
+        <circle cx="12" cy="12" r="3" fill="#0F172A" stroke="currentColor" stroke-width="1.5"/>
+      </symbol>
+      <symbol id="smpl-ui-fullscreen" viewBox="0 0 24 24">
+        <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="smpl-ui-gear" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3.4" fill="var(--smpl-nav-accent, #FBBF24)"/>
+        <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+        <circle cx="12" cy="12" r="6.6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      </symbol>
+      <symbol id="smpl-ui-radar" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="2.6" fill="currentColor"/>
+        <path d="M7.6 7.6a6.2 6.2 0 0 0 0 8.8M16.4 7.6a6.2 6.2 0 0 1 0 8.8M4.6 4.6a10.4 10.4 0 0 0 0 14.8M19.4 4.6a10.4 10.4 0 0 1 0 14.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="smpl-ui-users" viewBox="0 0 24 24">
+        <circle cx="9" cy="8.5" r="3.2" fill="var(--smpl-nav-accent, currentColor)"/>
+        <path d="M3.5 18.8c0-2.9 2.5-5 5.5-5s5.5 2.1 5.5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="16.5" cy="9.2" r="2.5" fill="currentColor" opacity="0.8"/>
+        <path d="M15.2 14.2c2.6.2 4.8 1.9 4.8 4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="smpl-ui-ball" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.8" fill="none" stroke="currentColor" stroke-width="1.9"/>
+        <polygon points="12,7.4 16.2,10.4 14.6,15.3 9.4,15.3 7.8,10.4" fill="var(--smpl-nav-accent, currentColor)"/>
+      </symbol>
+      <symbol id="smpl-ui-chart" viewBox="0 0 24 24">
+        <rect x="4" y="12.5" width="3.6" height="7.5" rx="1" fill="currentColor" opacity="0.8"/>
+        <rect x="10.2" y="8" width="3.6" height="12" rx="1" fill="var(--smpl-nav-accent, currentColor)"/>
+        <rect x="16.4" y="4.2" width="3.6" height="15.8" rx="1" fill="currentColor"/>
+      </symbol>
+      <symbol id="smpl-ui-phone" viewBox="0 0 24 24">
+        <rect x="6.5" y="2.6" width="11" height="18.8" rx="2.4" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M12 7.5v6.2M9.4 11.2L12 13.8l2.6-2.6" fill="none" stroke="var(--smpl-nav-accent, currentColor)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="12" cy="18.2" r="1" fill="currentColor"/>
+      </symbol>
+      <symbol id="smpl-ui-video" viewBox="0 0 24 24">
+        <rect x="3.2" y="5" width="17.6" height="14" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.9"/>
+        <polygon points="10,8.6 16.2,12 10,15.4" fill="var(--smpl-nav-accent, currentColor)"/>
+      </symbol>
+      <symbol id="smpl-ui-bot" viewBox="0 0 24 24">
+        <rect x="4.5" y="6.8" width="15" height="12.2" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.9"/>
+        <path d="M12 3.2v3.6M9 12.2h.01M15 12.2h.01" stroke="var(--smpl-nav-accent, currentColor)" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M9.2 15.6h5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="smpl-ui-user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8.2" r="3.6" fill="var(--smpl-nav-accent, currentColor)"/>
+        <path d="M5.2 19.4c0-3.4 3-5.8 6.8-5.8s6.8 2.4 6.8 5.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </symbol>
+
+      <!-- V86: JUBILERSKIE HERBY TYTUŁÓW SPECJALNYCH, TOTW & COINS (24x24) -->
+      <symbol id="smpl-tt-elite" viewBox="0 0 24 24">
+        <path d="M4.2 16.5L5.8 8l4.1 3.2L12 5.2l2.1 6L18.2 8l1.6 8.5H4.2z" fill="url(#smplGradGold)"/>
+        <rect x="5" y="18" width="14" height="2" rx="1" fill="#FEF08A"/>
+      </symbol>
+      <symbol id="smpl-tt-skill" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.2" fill="none" stroke="url(#smplGradCyber)" stroke-width="2"/>
+        <polygon points="13,5.2 8.2,12.6 11.8,12.6 11,18.8 15.8,11.4 12.2,11.4" fill="url(#smplGradGold)"/>
+      </symbol>
+      <symbol id="smpl-tt-prestige" viewBox="0 0 24 24">
+        <polygon points="12,2.4 20.6,8.8 17.4,19.8 6.6,19.8 3.4,8.8" fill="url(#smplGradObsidian)" stroke="url(#smplGradMythic)" stroke-width="2"/>
+        <polygon points="12,6.4 16.4,11.4 12,17.2 7.6,11.4" fill="url(#smplGradMythic)"/>
+      </symbol>
+      <symbol id="smpl-tt-totw" viewBox="0 0 24 24">
+        <polygon points="12,2 20.8,6.8 20.8,17.2 12,22 3.2,17.2 3.2,6.8" fill="url(#smplGradObsidian)" stroke="url(#smplGradGold)" stroke-width="1.9"/>
+        <polygon points="13.2,5.4 8,12.8 11.8,12.8 10.6,18.6 16,11.2 12.2,11.2" fill="url(#smplGradGold)"/>
+      </symbol>
+      <symbol id="smpl-tt-coin" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" fill="url(#smplGradGold)" stroke="#78350F" stroke-width="1.5"/>
+        <circle cx="12" cy="12" r="6.4" fill="none" stroke="#FEF9C3" stroke-width="1.2"/>
+        <polygon points="12,7.6 13.3,10.4 16.3,10.8 14.1,12.9 14.6,15.9 12,14.4 9.4,15.9 9.9,12.9 7.7,10.8 10.7,10.4" fill="#78350F"/>
+      </symbol>
     </svg>`;
   }
 
@@ -1129,6 +1220,63 @@ window.SMPL_MEDIA = (function () {
     const px = Number(sizePx || 28);
     const cls = extraCls ? (' ' + extraCls) : '';
     return `<svg width="${px}" height="${px}" aria-hidden="true" focusable="false" class="smpl-svg-ico smpl-vs-crest-svg${cls}"><use href="#smpl-vs-crest"></use></svg>`;
+  }
+
+  const VALID_UI_SVGS = {
+    'ui-key': true,
+    'ui-eye': true,
+    'ui-bell': true,
+    'ui-bell-off': true,
+    'ui-palette': true,
+    'ui-fullscreen': true,
+    'ui-gear': true,
+    'ui-radar': true,
+    'ui-users': true,
+    'ui-ball': true,
+    'ui-chart': true,
+    'ui-phone': true,
+    'ui-video': true,
+    'ui-bot': true,
+    'ui-user': true,
+    'tt-elite': true,
+    'tt-skill': true,
+    'tt-prestige': true,
+    'tt-totw': true,
+    'tt-coin': true
+  };
+
+  function uiIconSvgHtml(uiId, sizePx, extraCls) {
+    ensureTrophySvgSpriteMounted();
+    const key = VALID_UI_SVGS[uiId] ? uiId : 'ui-ball';
+    const px = Number(sizePx || 14);
+    const cls = extraCls ? (' ' + extraCls) : '';
+    return `<svg width="${px}" height="${px}" aria-hidden="true" focusable="false" class="smpl-svg-ico smpl-ui-vec-ico${cls}"><use href="#smpl-${key}"></use></svg>`;
+  }
+
+  function podiumRankBadgeHtml(pos, fallbackCls) {
+    const n = Number(pos || 0);
+    if (n === 1) {
+      return `<span class="smpl-podium-hex-badge is-gold">${medalSvgUseHtml('gold-cup', 13)}<span>1</span></span>`;
+    }
+    if (n === 2) {
+      return `<span class="smpl-podium-hex-badge is-silver">${medalSvgUseHtml('silver-cup', 13)}<span>2</span></span>`;
+    }
+    if (n === 3) {
+      return `<span class="smpl-podium-hex-badge is-bronze">${medalSvgUseHtml('bronze-cup', 13)}<span>3</span></span>`;
+    }
+    const cls = fallbackCls || 'bg-slate-800/85 text-slate-300 font-semibold';
+    return `<span class="inline-flex items-center justify-center min-w-[28px] px-1.5 h-7 rounded-lg text-xs font-display ${cls}">${escapeSvgText(String(pos))}</span>`;
+  }
+
+  function medalCountCapsulesHtml(gold, silver, bronze) {
+    ensureTrophySvgSpriteMounted();
+    return (
+      `<span class="smpl-medal-capsule-row">` +
+      `<span class="smpl-medal-cap is-gold" title="Złote medale">${medalSvgUseHtml('gold-cup', 12)}<b>${Number(gold || 0)}</b></span>` +
+      `<span class="smpl-medal-cap is-silver" title="Srebrne medale">${medalSvgUseHtml('silver-cup', 12)}<b>${Number(silver || 0)}</b></span>` +
+      `<span class="smpl-medal-cap is-bronze" title="Brązowe medale">${medalSvgUseHtml('bronze-cup', 12)}<b>${Number(bronze || 0)}</b></span>` +
+      `</span>`
+    );
   }
 
   function renderTrophy3DPedestalHtml(trophy, sizePx, extraCls) {
@@ -1271,6 +1419,9 @@ window.SMPL_MEDIA = (function () {
     rankSvgHtml,
     navIconSvgHtml,
     vsBroadcastCrestSvgHtml,
+    uiIconSvgHtml,
+    podiumRankBadgeHtml,
+    medalCountCapsulesHtml,
     renderTrophy3DPedestalHtml,
     renderUtCardTrophyStripHtml,
     renderVaultTrophyItemHtml

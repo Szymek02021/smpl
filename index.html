@@ -15,8 +15,8 @@
   <meta property="og:url" content="https://host976694.xce.pl/" />
   <meta property="og:title" content="🏆 Score Match Polska Liga — Oficjalny Portal SMPL (Sezon 56)" />
   <meta property="og:description" content="Ekstraklasa i 2. Liga na żywo, Karty Ultimate Team, Sklepik SMPL Coins, Puchary, VAR oraz pełne Archiwum Sezonów S1–S55!" />
-  <meta property="og:image" content="https://host976694.xce.pl/img/og-preview-smpl.jpg?v=85" />
-  <meta property="og:image:secure_url" content="https://host976694.xce.pl/img/og-preview-smpl.jpg?v=85" />
+  <meta property="og:image" content="https://host976694.xce.pl/img/og-preview-smpl.jpg?v=86" />
+  <meta property="og:image:secure_url" content="https://host976694.xce.pl/img/og-preview-smpl.jpg?v=86" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -24,7 +24,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="🏆 Score Match Polska Liga — Oficjalny Portal SMPL (Sezon 56)" />
   <meta name="twitter:description" content="Ekstraklasa i 2. Liga na żywo, Karty Ultimate Team, Sklepik SMPL Coins, Puchary oraz pełne Archiwum Sezonów S1–S55!" />
-  <meta name="twitter:image" content="https://host976694.xce.pl/img/og-preview-smpl.jpg?v=85" />
+  <meta name="twitter:image" content="https://host976694.xce.pl/img/og-preview-smpl.jpg?v=86" />
   <meta name="twitter:image:alt" content="Score Match Polska Liga (SMPL) — Oficjalny Portal Sezon 56" />
 
   <!-- Fonty (opcjonalne — bez internetu aplikacja używa fontów systemowych) -->
@@ -33,9 +33,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 
   <!-- Pełny lokalny arkusz stylów (100% niezależny od zewnętrznych CDN, działa również offline) -->
-  <link rel="stylesheet" href="css/styles.css?v=85" />
-  <link rel="stylesheet" href="css/smpl-wow-overhaul.css?v=85" />
-  <link rel="stylesheet" href="css/security-center.css?v=85" />
+  <link rel="stylesheet" href="css/styles.css?v=86" />
+  <link rel="stylesheet" href="css/smpl-wow-overhaul.css?v=86" />
+  <link rel="stylesheet" href="css/security-center.css?v=86" />
   <script>
     (function () {
       try {
@@ -62,7 +62,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="css/favicon-32x32.png?v=15" />
   <link rel="icon" type="image/png" sizes="16x16" href="css/favicon-16x16.png?v=15" />
   <link rel="apple-touch-icon" sizes="180x180" href="css/apple-touch-icon.png?v=15" />
-  <link rel="manifest" href="manifest.json?v=85" />
+  <link rel="manifest" href="manifest.json?v=86" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
@@ -130,7 +130,7 @@
     </div>
     <div class="flex items-center gap-2 flex-shrink-0">
       <button type="button" onclick="SMPL_NOTIF.promptInstall()" class="btn-league px-3.5 py-1.5 rounded-xl font-display font-black text-[11px] uppercase shadow transition">
-        📲 Zainstaluj
+        <svg width="13" height="13" aria-hidden="true" focusable="false" class="smpl-svg-ico"><use href="#smpl-ui-phone"></use></svg> <span>Zainstaluj</span>
       </button>
       <button type="button" onclick="SMPL_NOTIF.dismissInstallBanner()" class="smpl-topbar-icon-btn" aria-label="Zamknij baner instalacji" title="Zamknij">
         ✕
@@ -159,13 +159,13 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <div class="inline-flex flex-wrap items-center gap-1.5 sm:gap-2">
               <span id="hero-portal-badge" class="px-2.5 sm:px-3 py-1 rounded-full bg-white/10 border border-white/20 font-display font-bold text-[10px] sm:text-[11px] text-league-primary uppercase tracking-widest">
-                ⚽ SCORE MATCH LIGA (SMPL)
+                <svg width="12" height="12" aria-hidden="true" focusable="false" class="smpl-svg-ico"><use href="#smpl-ui-ball"></use></svg> <span>SCORE MATCH LIGA (SMPL)</span>
               </span>
               <span class="hidden sm:inline-flex px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 font-display font-bold text-[11px] text-emerald-300 uppercase">
                 OFICJALNA LIGA • S1–S56
               </span>
               <span class="hidden md:inline-flex px-3 py-1 rounded-full bg-rose-500/20 border border-rose-500/40 font-display font-bold text-[11px] text-rose-300 uppercase">
-                💀 CZARNA LISTA LIGI
+                <svg width="12" height="12" aria-hidden="true" focusable="false" class="smpl-svg-ico"><use href="#smpl-nav-blacklist"></use></svg> <span>CZARNA LISTA LIGI</span>
               </span>
             </div>
             <button
@@ -259,27 +259,28 @@
           <span class="smpl-sec-footer-vendor-pill"><img src="img/security/vendor-bitdefender.svg" alt="" width="14" height="14" /> Bitdefender</span>
           <span class="smpl-sec-footer-vendor-pill"><img src="img/security/vendor-sucuri.svg" alt="" width="14" height="14" /> Sucuri</span>
           <span class="smpl-sec-footer-vendor-pill"><img src="img/security/lock-ssl.svg" alt="" width="14" height="14" /> SSL/HTTPS</span>
-          <button type="button" onclick="window.openSecurityCenter()" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-black text-[11px] uppercase whitespace-nowrap shadow transition">
-            🛡️ Otwórz Certyfikat Bezpieczeństwa
+          <button type="button" onclick="window.openSecurityCenter()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-black text-[11px] uppercase whitespace-nowrap shadow transition">
+            <svg width="13" height="13" aria-hidden="true" focusable="false" class="smpl-svg-ico"><use href="#smpl-nav-security_cert"></use></svg>
+            <span>Otwórz Certyfikat Bezpieczeństwa</span>
           </button>
         </div>
       </div>
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2">
           <span class="font-display font-bold text-white">SCORE MATCH POLSKA</span>
           <span>• Stronę przygotował <strong class="text-amber-300">Szymon Komenda</strong> dla <strong class="text-emerald-300">Score Match Polska</strong></span>
         </div>
-        <div class="flex flex-wrap items-center gap-4">
-          <button type="button" onclick="SMPL_APP.switchTab('blacklist')" class="text-rose-400 hover:text-white underline font-semibold">💀 Czarna Lista (Dożywotni Ban)</button>
-          <button type="button" onclick="SMPL_APP.switchTab('archive')" class="text-blue-300 hover:text-white underline font-semibold">🏛️ Cała Historia (S1–S55)</button>
-          <button type="button" onclick="SMPL_APP.switchTab('goldenball')" class="text-amber-300 hover:text-white underline font-semibold">🏆 Złota Piłka SMPL</button>
-          <button type="button" onclick="SMPL_APP.switchTab('updates')" class="text-amber-200 hover:text-white underline font-semibold">🆕 Co Nowego (Update V...)</button>
-          <button type="button" onclick="SMPL_APP.switchTab('support')" class="text-amber-300 hover:text-white underline font-semibold">☕ Wesprzyj Twórcę i Ligę</button>
-          <button type="button" onclick="SMPL_APP.switchTab('legal')" class="text-emerald-300 hover:text-white underline font-semibold">⚖️ Regulamin, Prawo i RODO</button>
-          <button type="button" onclick="SMPL_APP.openOnboardingTutorialModal({ isAutoFirstTime: false })" class="text-amber-300 hover:text-white underline font-semibold">🎬 Poradnik Wideo (A–Z)</button>
-          <button type="button" onclick="SMPL_APP.openAiAssistant()" class="text-pink-300 hover:text-white underline font-semibold">🤖 Vanessa AI (Pomoc)</button>
-          <button type="button" onclick="SMPL_APP.toggleSettingsDrawer()" class="text-amber-300 hover:text-white underline font-semibold">⚙️ Motyw i Ustawienia</button>
-          <button type="button" onclick="SMPL_APP.openPlayerSelectModal()" class="hover:text-white underline">👤 Konto Gracza</button>
+        <div class="smpl-footer-pills-bar flex flex-wrap items-center justify-center lg:justify-end gap-1.5">
+          <button type="button" onclick="SMPL_APP.switchTab('blacklist')" style="--smpl-nav-accent:#fb7185" class="smpl-footer-nav-pill text-rose-300"><svg width="12" height="12" aria-hidden="true" focusable="false" class="smpl-svg-ico"><use href="#smpl-nav-blacklist"></use></svg><span>Czarna Lista</span></button>
+          <button type="button" onclick="SMPL_APP.switchTab('archive')" style="--smpl-nav-accent:#93c5fd" class="smpl-footer-nav-pill text-blue-200"><svg width="12" height="12" aria-hidden="true" focusable="false" class="smpl-svg-ico"><use href="#smpl-nav-archive"></use></svg><span>Historia S1–S55</span></button>
+          <button type="button" onclick="SMPL_APP.switchTab('goldenball')" style="--smpl-nav-accent:#fbbf24" class="smpl-footer-nav-pill text-amber-200"><svg width="12" height="12" aria-hidden="true" focusable="false" class="smpl-svg-ico"><use href="#smpl-nav-goldenball"></use></svg><span>Złota Piłka</span></button>
+          <button type="button" onclick="SMPL_APP.switchTab('updates')" style="--smpl-nav-accent:#fde047" class="smpl-footer-nav-pill text-amber-100"><svg width="12" height="12" aria-hidden="true" focusable="false" class="smpl-svg-ico"><use href="#smpl-nav-updates"></use></svg><span>Co Nowego</span></button>
+          <button type="button" onclick="SMPL_APP.switchTab('support')" style="--smpl-nav-accent:#fbbf24" class="smpl-footer-nav-pill text-amber-200"><svg width="12" height="12" aria-hidden="true" focusable="false" class="smpl-svg-ico"><use href="#smpl-nav-support"></use></svg><span>Wesprzyj Ligę</span></button>
+          <button type="button" onclick="SMPL_APP.switchTab('legal')" style="--smpl-nav-accent:#34d399" class="smpl-footer-nav-pill text-emerald-200"><svg width="12" height="12" aria-hidden="true" focusable="false" class="smpl-svg-ico"><use href="#smpl-nav-legal"></use></svg><span>Regulamin &amp; RODO</span></button>
+          <button type="button" onclick="SMPL_APP.openOnboardingTutorialModal({ isAutoFirstTime: false })" style="--smpl-nav-accent:#fbbf24" class="smpl-footer-nav-pill text-amber-200"><svg width="12" height="12" aria-hidden="true" focusable="false" class="smpl-svg-ico"><use href="#smpl-ui-video"></use></svg><span>Poradnik Wideo</span></button>
+          <button type="button" onclick="SMPL_APP.openAiAssistant()" style="--smpl-nav-accent:#f472b6" class="smpl-footer-nav-pill text-pink-200"><svg width="12" height="12" aria-hidden="true" focusable="false" class="smpl-svg-ico"><use href="#smpl-ui-bot"></use></svg><span>Vanessa AI</span></button>
+          <button type="button" onclick="SMPL_APP.toggleSettingsDrawer()" style="--smpl-nav-accent:#fde047" class="smpl-footer-nav-pill text-amber-200"><svg width="12" height="12" aria-hidden="true" focusable="false" class="smpl-svg-ico"><use href="#smpl-ui-gear"></use></svg><span>Motyw &amp; Menu</span></button>
+          <button type="button" onclick="SMPL_APP.openPlayerSelectModal()" style="--smpl-nav-accent:#cbd5e1" class="smpl-footer-nav-pill text-slate-200"><svg width="12" height="12" aria-hidden="true" focusable="false" class="smpl-svg-ico"><use href="#smpl-ui-user"></use></svg><span>Konto Gracza</span></button>
         </div>
       </div>
       <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-white/10 text-[11px] text-slate-400 leading-relaxed">
@@ -305,20 +306,20 @@
       if (ev && ev.message) window.__SMPL_BOOT_ERRORS.push(ev.message);
     });
   </script>
-  <script src="js/crests-and-media.js?v=85"></script>
-  <script src="js/security-center.js?v=85"></script>
-  <script src="js/archive-data.js?v=85"></script>
-  <script src="js/engine.js?v=85"></script>
-  <script src="js/expansion-studio.js?v=85"></script>
-  <script src="js/ranks.js?v=85"></script>
-  <script src="js/seed-data.js?v=85"></script>
-  <script src="js/api-client.js?v=85"></script>
-  <script src="js/ui-views.js?v=85"></script>
-  <script src="js/ui-forms-admin.js?v=85"></script>
-  <script src="js/notifications.js?v=85"></script>
-  <script src="js/ai-assistant.js?v=85"></script>
-  <script src="js/wow-overhaul.js?v=85"></script>
-  <script src="js/app.js?v=85"></script>
+  <script src="js/crests-and-media.js?v=86"></script>
+  <script src="js/security-center.js?v=86"></script>
+  <script src="js/archive-data.js?v=86"></script>
+  <script src="js/engine.js?v=86"></script>
+  <script src="js/expansion-studio.js?v=86"></script>
+  <script src="js/ranks.js?v=86"></script>
+  <script src="js/seed-data.js?v=86"></script>
+  <script src="js/api-client.js?v=86"></script>
+  <script src="js/ui-views.js?v=86"></script>
+  <script src="js/ui-forms-admin.js?v=86"></script>
+  <script src="js/notifications.js?v=86"></script>
+  <script src="js/ai-assistant.js?v=86"></script>
+  <script src="js/wow-overhaul.js?v=86"></script>
+  <script src="js/app.js?v=86"></script>
   <script>
     window.addEventListener('DOMContentLoaded', function () {
       setTimeout(function () {

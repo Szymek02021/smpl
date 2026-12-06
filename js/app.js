@@ -494,8 +494,18 @@ window.SMPL_APP = (function () {
       if (tvLive && tvLive.url) {
         tickerItems.push(`<a href="${esc(tvLive.url)}" target="_blank" rel="noopener noreferrer" class="smpl-ticker-item text-rose-300 font-bold">🔴 LIVE SMPL TV: ${esc(tvLive.title || 'Transmisja')}</a>`);
       }
+      const uiIcoTk = function (id, px) {
+        return (window.SMPL_MEDIA && typeof window.SMPL_MEDIA.uiIconSvgHtml === 'function')
+          ? window.SMPL_MEDIA.uiIconSvgHtml(id, px || 13)
+          : '';
+      };
+      const navIcoTk = function (id, px) {
+        return (window.SMPL_MEDIA && typeof window.SMPL_MEDIA.navIconSvgHtml === 'function')
+          ? window.SMPL_MEDIA.navIconSvgHtml(id, px || 13)
+          : '';
+      };
       if (totw0 && Array.isArray(totw0.starters) && totw0.starters[0]) {
-        tickerItems.push(`<span class="smpl-ticker-item text-amber-300">⚡ TOTW Tydz.#${Number(totw0.week || 1)}: ${esc(totw0.starters[0].name)} (${Number(totw0.starters[0].pts || 0)} pkt)</span>`);
+        tickerItems.push(`<span class="smpl-ticker-item text-amber-300 inline-flex items-center gap-1">${uiIcoTk('tt-totw', 13)} <span>TOTW Tydz.#${Number(totw0.week || 1)}: ${esc(totw0.starters[0].name)} (${Number(totw0.starters[0].pts || 0)} pkt)</span></span>`);
       }
       const pMapTk = {};
       ((state && state.players) || []).forEach((pl) => { if (pl) pMapTk[pl.id] = pl; });
@@ -507,11 +517,11 @@ window.SMPL_APP = (function () {
           const hp = pMapTk[m.homeId];
           const ap = pMapTk[m.awayId];
           if (hp && ap) {
-            tickerItems.push(`<span class="smpl-ticker-item text-slate-200">⚽ K${Number(m.round || 0)} (${esc(m.leagueId)}): ${esc(hp.name)} <strong>${Number(m.homeScore)}:${Number(m.awayScore)}</strong> ${esc(ap.name)}</span>`);
+            tickerItems.push(`<span class="smpl-ticker-item text-slate-200 inline-flex items-center gap-1" style="--smpl-nav-accent:#38bdf8">${uiIcoTk('ui-ball', 13)} <span>K${Number(m.round || 0)} (${esc(m.leagueId)}): ${esc(hp.name)} <strong>${Number(m.homeScore)}:${Number(m.awayScore)}</strong> ${esc(ap.name)}</span></span>`);
           }
         });
       if (!tickerItems.length) {
-        tickerItems.push(`<span class="smpl-ticker-item text-slate-300">🏆 Score Match Liga Polska — Sezon ${Number((state && state.season) || 56)} na żywo!</span>`);
+        tickerItems.push(`<span class="smpl-ticker-item text-slate-200 inline-flex items-center gap-1.5" style="--smpl-nav-accent:#fbbf24">${navIcoTk('standings', 14)} <span>Score Match Liga Polska — Sezon ${Number((state && state.season) || 56)} na żywo!</span></span>`);
       }
       let tickerEl = document.getElementById('smpl-live-ticker-bar');
       if (!tickerEl) {
@@ -520,7 +530,7 @@ window.SMPL_APP = (function () {
         tickerEl.className = 'smpl-ticker-bar mb-4';
         heroBanner.parentNode.insertBefore(tickerEl, heroBanner);
       }
-      tickerEl.innerHTML = `<span class="smpl-ticker-badge">📡 NA ŻYWO</span><div class="smpl-ticker-track">${tickerItems.join('')}</div>`;
+      tickerEl.innerHTML = `<span class="smpl-ticker-badge inline-flex items-center gap-1.5">${uiIcoTk('ui-radar', 13)} <span>NA ŻYWO</span></span><div class="smpl-ticker-track">${tickerItems.join('')}</div>`;
     }
 
     // Broadcast Hero Telemetry HUD & Medallion Crest (bezpieczny dla mock DOM i mobile)
@@ -540,6 +550,16 @@ window.SMPL_APP = (function () {
       const playersLabel = activePlayersCnt === 1 ? '1 GRACZ' : (activePlayersCnt + ' GRACZY');
       const leaguesLabel = leaguesCnt === 1 ? '1 LIGA' : (leaguesCnt >= 2 && leaguesCnt <= 4 ? (leaguesCnt + ' LIGI') : (leaguesCnt + ' LIG'));
       const goalsLabel = goalsScoredCnt === 1 ? '1 GOL' : (goalsScoredCnt >= 2 && goalsScoredCnt <= 4 ? (goalsScoredCnt + ' GOLE') : (goalsScoredCnt + ' GOLI'));
+      const heroUiIco = function (id, px) {
+        return (window.SMPL_MEDIA && typeof window.SMPL_MEDIA.uiIconSvgHtml === 'function')
+          ? window.SMPL_MEDIA.uiIconSvgHtml(id, px || 13)
+          : '';
+      };
+      const heroNavIco = function (id, px) {
+        return (window.SMPL_MEDIA && typeof window.SMPL_MEDIA.navIconSvgHtml === 'function')
+          ? window.SMPL_MEDIA.navIconSvgHtml(id, px || 13)
+          : '';
+      };
 
       let hudEl = document.getElementById('smpl-hero-telemetry-hud');
       if (!hudEl) {
@@ -551,19 +571,19 @@ window.SMPL_APP = (function () {
       hudEl.innerHTML = `
         <div class="smpl-hero-telemetry-grid">
           <div class="smpl-hero-metric-chip">
-            <div class="smpl-metric-lbl text-[9px] sm:text-[10px] font-display uppercase text-slate-400 font-bold truncate">🏆 <span class="sm:hidden">Sezon</span><span class="hidden sm:inline">Sezon &amp; Dywizje</span></div>
+            <div class="smpl-metric-lbl text-[9px] sm:text-[10px] font-display uppercase text-slate-300 font-bold truncate inline-flex items-center gap-1" style="--smpl-nav-accent:#fbbf24">${heroNavIco('standings', 12)} <span class="sm:hidden">Sezon</span><span class="hidden sm:inline">Sezon &amp; Dywizje</span></div>
             <div class="smpl-metric-val font-display font-black text-xs sm:text-base text-amber-300 font-mono-num mt-0.5 truncate"><span class="sm:hidden">S${(state && state.season) || 56} • ${leaguesCnt}L</span><span class="hidden sm:inline">SEZON ${(state && state.season) || 56} • ${leaguesLabel}</span></div>
           </div>
           <div class="smpl-hero-metric-chip">
-            <div class="smpl-metric-lbl text-[9px] sm:text-[10px] font-display uppercase text-slate-400 font-bold truncate">⚡ <span class="sm:hidden">Gracze</span><span class="hidden sm:inline">Aktywni Zawodnicy</span></div>
+            <div class="smpl-metric-lbl text-[9px] sm:text-[10px] font-display uppercase text-slate-300 font-bold truncate inline-flex items-center gap-1" style="--smpl-nav-accent:#38bdf8">${heroUiIco('ui-users', 12)} <span class="sm:hidden">Gracze</span><span class="hidden sm:inline">Aktywni Zawodnicy</span></div>
             <div class="smpl-metric-val font-display font-black text-xs sm:text-base text-white font-mono-num mt-0.5 truncate"><span class="sm:hidden">${activePlayersCnt}</span><span class="hidden sm:inline">${playersLabel}</span></div>
           </div>
           <div class="smpl-hero-metric-chip">
-            <div class="smpl-metric-lbl text-[9px] sm:text-[10px] font-display uppercase text-slate-400 font-bold truncate">📊 <span class="sm:hidden">Mecze</span><span class="hidden sm:inline">Mecze w Sezonie</span></div>
+            <div class="smpl-metric-lbl text-[9px] sm:text-[10px] font-display uppercase text-slate-300 font-bold truncate inline-flex items-center gap-1" style="--smpl-nav-accent:#34d399">${heroUiIco('ui-chart', 12)} <span class="sm:hidden">Mecze</span><span class="hidden sm:inline">Mecze w Sezonie</span></div>
             <div class="smpl-metric-val font-display font-black text-xs sm:text-base text-emerald-400 font-mono-num mt-0.5 truncate">${playedMatchesCnt} / ${allMatches.length}</div>
           </div>
           <div class="smpl-hero-metric-chip">
-            <div class="smpl-metric-lbl text-[9px] sm:text-[10px] font-display uppercase text-slate-400 font-bold truncate">⚽ <span class="sm:hidden">Bramki</span><span class="hidden sm:inline">Zdobyte Bramki</span></div>
+            <div class="smpl-metric-lbl text-[9px] sm:text-[10px] font-display uppercase text-slate-300 font-bold truncate inline-flex items-center gap-1" style="--smpl-nav-accent:#60a5fa">${heroUiIco('ui-ball', 12)} <span class="sm:hidden">Bramki</span><span class="hidden sm:inline">Zdobyte Bramki</span></div>
             <div class="smpl-metric-val font-display font-black text-xs sm:text-base text-blue-300 font-mono-num mt-0.5 truncate"><span class="sm:hidden">${goalsScoredCnt}</span><span class="hidden sm:inline">${goalsLabel}</span></div>
           </div>
         </div>
@@ -1101,19 +1121,30 @@ window.SMPL_APP = (function () {
     const bellBadgeCount = notifUnreadForDrawer;
     const hasGearDot = topHasUnseenUpd || (bellBadgeCount > 0 && (!isPublic || notifOn));
 
+    const topUiIco = function (id, px) {
+      return (window.SMPL_MEDIA && typeof window.SMPL_MEDIA.uiIconSvgHtml === 'function')
+        ? window.SMPL_MEDIA.uiIconSvgHtml(id, px || 14)
+        : '';
+    };
+    const topNavIco = function (id, px) {
+      return (window.SMPL_MEDIA && typeof window.SMPL_MEDIA.navIconSvgHtml === 'function')
+        ? window.SMPL_MEDIA.navIconSvgHtml(id, px || 14)
+        : '';
+    };
+
     let identityChipHtml = '';
     if (isPublic) {
       identityChipHtml = isGuest
-        ? `<span class="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/35 text-[10px] font-bold whitespace-nowrap">👁️ Gość</span>`
+        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-200 border border-blue-400/40 text-[10px] font-bold whitespace-nowrap flex-shrink-0" style="--smpl-nav-accent:#60a5fa">${topUiIco('ui-eye', 12)}<span>Gość</span></span>`
         : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/35 text-[10px] font-bold max-w-[116px] sm:max-w-[230px]" title="${esc(displayName)}">
-             ${displayAvatar ? `<img src="${displayAvatar}" class="w-4 h-4 rounded-full object-cover flex-shrink-0" alt=""/>` : '<span>👤</span>'}
+             ${displayAvatar ? `<img src="${displayAvatar}" class="w-4 h-4 rounded-full object-cover flex-shrink-0" alt=""/>` : topUiIco('ui-user', 12)}
              <span class="truncate">${esc(displayName)}</span>
              <span class="opacity-80 flex-shrink-0">${!isPlayerInPool && activePlayer ? esc(activePlayer.leagueId) : 'Pula'}</span>
            </span>`;
     } else {
       identityChipHtml = `
         <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full ${isMaster ? 'bg-amber-400 text-slate-950 font-black' : 'bg-blue-500/20 border border-blue-400/45 text-blue-300 font-bold'} text-[10px] tracking-wide whitespace-nowrap">
-          ${isMaster ? '👑 MASTER' : '🛡️ ADMIN'}
+          ${topNavIco('admin', 12)} <span>${isMaster ? 'MASTER' : 'ADMIN'}</span>
         </span>
         <span class="hidden sm:inline font-bold text-emerald-400 truncate max-w-[140px]">${esc(session.adminName || 'Admin')}</span>
       `;
@@ -1307,27 +1338,27 @@ window.SMPL_APP = (function () {
           ${window.SMPL_SECURITY && typeof window.SMPL_SECURITY.renderHeaderChipHtml === 'function' ? window.SMPL_SECURITY.renderHeaderChipHtml() : ''}
           ${
             !isPublic
-              ? `<button type="button" onclick="SMPL_APP.switchTab('${activeTab === 'admin' ? 'standings' : 'admin'}')" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-white/15 font-bold text-[11px]">
-                   ${activeTab === 'admin' ? '🏆 Tabele' : '🛡️ Panel Admina'}
+              ? `<button type="button" onclick="SMPL_APP.switchTab('${activeTab === 'admin' ? 'standings' : 'admin'}')" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-white/15 font-bold text-[11px]" style="--smpl-nav-accent:#fbbf24">
+                   ${activeTab === 'admin' ? topNavIco('standings', 13) + ' <span>Tabele</span>' : topNavIco('admin', 13) + ' <span>Panel Admina</span>'}
                  </button>`
               : (!isAuthenticated
-                  ? `<button type="button" onclick="SMPL_APP.handleGateLock()" class="smpl-topbar-login-btn px-2 sm:px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-black text-[10px] sm:text-[11px] uppercase shadow transition whitespace-nowrap inline-flex items-center justify-center gap-1">
-                       🔑 Zaloguj
+                  ? `<button type="button" onclick="SMPL_APP.handleGateLock()" class="smpl-topbar-login-btn px-2.5 sm:px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-black text-[10px] sm:text-[11px] uppercase shadow transition whitespace-nowrap inline-flex items-center justify-center gap-1.5" style="--smpl-nav-accent:#020617">
+                       ${topUiIco('ui-key', 13)} <span>Zaloguj</span>
                      </button>`
                   : '')
           }
-          <button type="button" onclick="SMPL_APP.openNotificationsCenterModal()" class="smpl-topbar-icon-btn ${isPublic && !notifOn ? 'opacity-65' : ''}" title="${isPublic ? (notifOn ? 'Centrum Powiadomień — kliknij, aby otworzyć skrzynkę lub wyciszyć alerty' : 'Powiadomienia WYŁĄCZONE — kliknij, aby otworzyć Centrum Powiadomień lub włączyć alerty') : 'Centrum Powiadomień i alerty zarządu'}">
-            <span>${isPublic ? (notifOn ? '🔔' : '🔕') : '🔔'}</span>
+          <button type="button" onclick="SMPL_APP.openNotificationsCenterModal()" class="smpl-topbar-icon-btn ${isPublic && !notifOn ? 'opacity-65' : ''}" aria-label="Centrum Powiadomień" style="--smpl-nav-accent:#fbbf24" title="${isPublic ? (notifOn ? 'Centrum Powiadomień — kliknij, aby otworzyć skrzynkę lub wyciszyć alerty' : 'Powiadomienia WYŁĄCZONE — kliknij, aby otworzyć Centrum Powiadomień lub włączyć alerty') : 'Centrum Powiadomień i alerty zarządu'}">
+            ${isPublic && !notifOn ? topUiIco('ui-bell-off', 15) : topUiIco('ui-bell', 15)}
             ${bellBadgeCount > 0 && (!isPublic || notifOn) ? `<span class="px-1 ml-0.5 rounded-full bg-rose-600 text-white text-[9px] font-black">${bellBadgeCount}</span>` : ''}
           </button>
-          <button type="button" onclick="SMPL_APP.cycleThemePreference()" class="smpl-topbar-icon-btn" title="Motyw: ${esc(curThemeObj.name)} (${esc(getThemeEffectiveLabel(curThemeEff))}) — kliknij aby zmienić">
-            <span>${curThemeObj.icon}</span>
+          <button type="button" onclick="SMPL_APP.cycleThemePreference()" class="smpl-topbar-icon-btn" aria-label="Zmień motyw portalu" style="--smpl-nav-accent:#fde047" title="Motyw: ${esc(curThemeObj.name)} (${esc(getThemeEffectiveLabel(curThemeEff))}) — kliknij aby zmienić">
+            ${topUiIco('ui-palette', 15)}
           </button>
-          <button type="button" onclick="SMPL_APP.toggleFullscreenMode()" class="smpl-topbar-icon-btn hidden sm:inline-flex" title="${isFullscreenNow ? 'Wyjdź z pełnego ekranu' : 'Włącz pełny ekran'}">
-            <span>⛶</span>
+          <button type="button" onclick="SMPL_APP.toggleFullscreenMode()" class="smpl-topbar-icon-btn hidden sm:inline-flex" aria-label="${isFullscreenNow ? 'Wyjdź z pełnego ekranu' : 'Włącz pełny ekran'}" title="${isFullscreenNow ? 'Wyjdź z pełnego ekranu' : 'Włącz pełny ekran'}">
+            ${topUiIco('ui-fullscreen', 14)}
           </button>
-          <button type="button" id="smpl-gear-menu-btn" aria-expanded="${settingsDrawerOpen ? 'true' : 'false'}" onclick="SMPL_APP.toggleSettingsDrawer()" class="smpl-gear-trigger relative" title="Otwórz ustawienia, profil, motywy i menu">
-            <span>⚙️</span>
+          <button type="button" id="smpl-gear-menu-btn" aria-expanded="${settingsDrawerOpen ? 'true' : 'false'}" aria-label="Menu ustawień" onclick="SMPL_APP.toggleSettingsDrawer()" class="smpl-gear-trigger relative" style="--smpl-nav-accent:#fbbf24" title="Otwórz ustawienia, profil, motywy i menu">
+            ${topUiIco('ui-gear', 15)}
             <span class="hidden sm:inline">Menu</span>
             ${hasGearDot ? '<span class="w-2 h-2 rounded-full bg-amber-400"></span>' : ''}
           </button>

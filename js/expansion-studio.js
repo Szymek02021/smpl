@@ -3244,6 +3244,21 @@ window.SMPL_STUDIO = (function () {
    */
   var BUILTIN_PLAYER_UPDATES = [
     {
+      id: 'BUILTIN_V2_28',
+      version: 'V2.28',
+      date: '2026-12-06',
+      category: 'ULEPSZENIE',
+      title: '💎 Szlif Premium V2.28: Podium 3D w Tabelach, Kapsuły Medalowe All-Time, Wektorowy Pasek Górny, Tytuły Enamel i Nowa Stopka!',
+      summary: 'Domknęliśmy oprawę wizualną każdego zakątka portalu: od górnego paska logowania i powiadomień, przez tarcze #1–#3 i kapsuły medalowe w tabelach i Archiwum S1–S55, aż po jubilerskie herby 35 tytułów specjalnych i elegancki pasek kapsuł w stopce!',
+      highlights: [
+        'Wektorowy Pasek Górny, Bramka Logowania & Telemetria Hero HUD: jednolity zestaw ikon E-Sport TV na przyciskach Zaloguj, Gość, Powiadomienia, Motyw (koniec z fioletową emotką budynku!), Menu, NA ŻYWO oraz na kartach wyboru Ekstraklasy i 2. Ligi.',
+        'Podium 3D & Sześciokątne Tarcze Miejsc #1–#3 + Kapsuły Medalowe: karty Podium Tabeli Głównej i Żelaznej Kurtyny prezentują rzeźby 3D pucharów/rękawic, kolumny miejsc #1–#3 mają metaliczne odznaki w przestrzeni barw OKLab, a tabele All-Time i Kariery mają 3-pigułkowe kapsuły złotych/srebrnych/brązowych pucharów.',
+        'Jubilerskie Tytuły Specjalne, Plakietki TOTW/Coins & Nowa Stopka: 35 tytułów nadawanych przez Zarząd, wstęgi SMPL Coins i odznaki TOTW otrzymały wektorowe herby, a dolna stopka zyskała czytelne obsydianowo-złote kapsuły nawigacyjne.'
+      ],
+      author: 'Szymon Komenda & Zespół SMPL',
+      isBuiltin: true
+    },
+    {
       id: 'BUILTIN_V2_27',
       version: 'V2.27',
       date: '2026-12-06',

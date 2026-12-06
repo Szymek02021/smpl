@@ -2516,35 +2516,41 @@ window.SMPL_FORMS_ADMIN = (function () {
           <button
             type="button"
             onclick="SMPL_APP.setGateMode('login')"
+            style="${activeGateTab === 'login' ? '' : '--smpl-nav-accent:#fbbf24'}"
             class="py-2.5 px-2 sm:px-4 rounded-xl font-display font-black text-[11px] sm:text-xs uppercase tracking-wide transition flex items-center justify-center gap-1.5 min-w-0 ${
               activeGateTab === 'login'
                 ? 'btn-league shadow-xl'
-                : 'bg-slate-900/75 hover:bg-slate-800 text-slate-300'
+                : 'bg-slate-900/75 hover:bg-slate-800 text-slate-200'
             }"
           >
-            <span class="truncate">🔑 <span class="sm:hidden">Loguj</span><span class="hidden sm:inline">1. Zaloguj się</span></span>
+            ${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.uiIconSvgHtml === 'function' ? window.SMPL_MEDIA.uiIconSvgHtml('ui-key', 14) : ''}
+            <span class="truncate"><span class="sm:hidden">Loguj</span><span class="hidden sm:inline">1. Zaloguj się</span></span>
           </button>
           <button
             type="button"
             onclick="SMPL_APP.setGateMode('register')"
+            style="${activeGateTab === 'register' ? '' : '--smpl-nav-accent:#34d399'}"
             class="py-2.5 px-2 sm:px-4 rounded-xl font-display font-black text-[11px] sm:text-xs uppercase tracking-wide transition flex items-center justify-center gap-1.5 min-w-0 ${
               activeGateTab === 'register'
                 ? 'btn-league shadow-xl'
-                : 'bg-slate-900/75 hover:bg-slate-800 text-slate-300'
+                : 'bg-slate-900/75 hover:bg-slate-800 text-slate-200'
             }"
           >
-            <span class="truncate">📝 <span class="sm:hidden">Zapisy</span><span class="hidden sm:inline">2. Rejestracja</span></span>
+            ${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.navIconSvgHtml === 'function' ? window.SMPL_MEDIA.navIconSvgHtml('register', 14) : ''}
+            <span class="truncate"><span class="sm:hidden">Zapisy</span><span class="hidden sm:inline">2. Rejestracja</span></span>
           </button>
           <button
             type="button"
             onclick="SMPL_APP.setGateMode('guest')"
+            style="${activeGateTab === 'guest' ? '' : '--smpl-nav-accent:#60a5fa'}"
             class="py-2.5 px-2 sm:px-4 rounded-xl font-display font-black text-[11px] sm:text-xs uppercase tracking-wide transition flex items-center justify-center gap-1.5 min-w-0 ${
               activeGateTab === 'guest'
                 ? 'btn-league shadow-xl'
-                : 'bg-slate-900/75 hover:bg-slate-800 text-slate-300'
+                : 'bg-slate-900/75 hover:bg-slate-800 text-slate-200'
             }"
           >
-            <span class="truncate">👁️ <span class="sm:hidden">Gość</span><span class="hidden sm:inline">3. Tryb Gościa</span></span>
+            ${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.uiIconSvgHtml === 'function' ? window.SMPL_MEDIA.uiIconSvgHtml('ui-eye', 14) : ''}
+            <span class="truncate"><span class="sm:hidden">Gość</span><span class="hidden sm:inline">3. Tryb Gościa</span></span>
           </button>
         </div>
 
@@ -2554,8 +2560,8 @@ window.SMPL_FORMS_ADMIN = (function () {
             ? `
               <div class="glass-panel-league auth-card-login-pro rounded-3xl p-4 sm:p-6 max-w-xl mx-auto border border-league shadow-2xl">
                 <div class="flex items-center gap-3 pb-3 mb-4 border-b border-white/10">
-                  <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-400/20 border border-amber-400/50 flex items-center justify-center text-lg flex-shrink-0">
-                    🔑
+                  <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-400/20 border border-amber-400/50 flex items-center justify-center text-amber-300 flex-shrink-0" style="--smpl-nav-accent:#fde047">
+                    ${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.uiIconSvgHtml === 'function' ? window.SMPL_MEDIA.uiIconSvgHtml('ui-key', 18) : ''}
                   </div>
                   <div class="min-w-0">
                     <h3 class="font-display font-black text-base sm:text-lg text-white uppercase leading-tight">Logowanie do Konta Gracza</h3>

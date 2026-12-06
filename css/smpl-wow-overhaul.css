@@ -4501,7 +4501,6 @@ html[data-smpl-theme="dawn"] .smpl-ut-card-trophy-strip {
   display: inline-block;
   flex: none;
   pointer-events: none;
-  forced-color-adjust: none;
   vertical-align: middle;
 }
 
@@ -4913,6 +4912,151 @@ dialog.smpl-trophy-3d-dialog[open] {
     animation: smplUtWalkoutBeam 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 }
+
+/* ============================================================================
+   V86 (UPDATE V2.28): OKLAB METALLIC GRADIENTS, PODIUM HEX BADGES,
+   MEDAL CAPSULES, SPECIAL TITLE EMBLEMS, HERO HUD & FOOTER PILLS
+   ============================================================================ */
+:root {
+  --in-oklab: ;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+  }
+}
+
+/* Tarcze miejsc #1, #2, #3 w Tabeli Głównej, Czystych Kontach i Archiwum */
+.smpl-podium-hex-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22rem;
+  min-width: 38px;
+  height: 28px;
+  padding: 0 0.45rem;
+  border-radius: 0.62rem;
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.smpl-podium-hex-badge.is-gold {
+  background: linear-gradient(135deg var(--in-oklab), #fef08a 0%, #facc15 52%, #d97706 100%);
+  color: #020617;
+  border: 1px solid rgba(254, 249, 195, 0.9);
+  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.smpl-podium-hex-badge.is-silver {
+  background: linear-gradient(135deg var(--in-oklab), #ffffff 0%, #e2e8f0 52%, #94a3b8 100%);
+  color: #020617;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 5px 14px rgba(148, 163, 184, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.smpl-podium-hex-badge.is-bronze {
+  background: linear-gradient(135deg var(--in-oklab), #9a3412 0%, #7c2d12 58%, #431407 100%);
+  color: #fff7ed;
+  border: 1px solid rgba(253, 186, 116, 0.65);
+  box-shadow: 0 5px 14px rgba(194, 65, 12, 0.32), inset 0 1px 0 rgba(254, 215, 170, 0.35);
+}
+
+/* 3-pigułkowe kapsuły medalowe w Archiwum All-Time, Karierze i 5 Sezonach */
+.smpl-medal-capsule-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+}
+
+.smpl-medal-cap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.14rem 0.42rem;
+  border-radius: 0.5rem;
+  background: rgba(6, 11, 24, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.smpl-medal-cap b {
+  font-weight: 900;
+}
+
+.smpl-medal-cap.is-gold {
+  border-color: rgba(250, 204, 21, 0.45);
+  color: #fde047;
+}
+
+.smpl-medal-cap.is-silver {
+  border-color: rgba(203, 213, 225, 0.38);
+  color: #e2e8f0;
+}
+
+.smpl-medal-cap.is-bronze {
+  border-color: rgba(251, 146, 60, 0.42);
+  color: #fdba74;
+}
+
+/* Szklane orby ikon KPI oraz wyrównanie tytułów specjalnych */
+.smpl-kpi-icon-orb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 0.72rem;
+  background: radial-gradient(circle at 50% 30%, rgba(250, 204, 21, 0.16) 0%, rgba(4, 8, 18, 0.92) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.smpl-title .rk-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+/* Pasek kapsuł nawigacyjnych w stopce portalu */
+.smpl-footer-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.68rem;
+  border-radius: 0.72rem;
+  background: linear-gradient(180deg var(--in-oklab), rgba(15, 23, 42, 0.9) 0%, rgba(4, 8, 18, 0.95) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-decoration: none !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.smpl-footer-nav-pill:hover {
+  border-color: rgba(250, 204, 21, 0.55);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55), 0 0 14px rgba(250, 204, 21, 0.15);
+  color: #ffffff;
+}
+
+html.light :is(.smpl-medal-cap, .smpl-footer-nav-pill),
+html[data-smpl-theme="light"] :is(.smpl-medal-cap, .smpl-footer-nav-pill),
+html[data-smpl-theme="dawn"] :is(.smpl-medal-cap, .smpl-footer-nav-pill) {
+  color: #f8fafc !important;
+}
+
 
 
 

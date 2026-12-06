@@ -445,6 +445,20 @@ window.SMPL_VIEWS = (function () {
   // =========================================================================
   // 1. WIDOK TABELI GŁÓWNEJ LIGI (NA ŻYWO)
   // =========================================================================
+  function renderPodiumBadgeSafe(pos, fallbackCls) {
+    if (window.SMPL_MEDIA && typeof window.SMPL_MEDIA.podiumRankBadgeHtml === 'function') {
+      return window.SMPL_MEDIA.podiumRankBadgeHtml(pos, fallbackCls);
+    }
+    return `<span class="inline-flex items-center justify-center min-w-[28px] px-1 h-7 rounded-lg text-xs font-display ${fallbackCls || 'bg-slate-800 text-slate-300'}">${pos}</span>`;
+  }
+
+  function renderMedalCapsulesSafe(gold, silver, bronze) {
+    if (window.SMPL_MEDIA && typeof window.SMPL_MEDIA.medalCountCapsulesHtml === 'function') {
+      return window.SMPL_MEDIA.medalCountCapsulesHtml(gold, silver, bronze);
+    }
+    return `<span class="text-xs font-bold">${Number(gold || 0)} / ${Number(silver || 0)} / ${Number(bronze || 0)}</span>`;
+  }
+
   function renderStandingsView(state, leagueId) {
     const standings = window.SMPL_ENGINE.calculateStandings(state, leagueId);
     const cleanSheets = window.SMPL_ENGINE.calculateCleanSheetsRanking(state, leagueId);
@@ -565,7 +579,8 @@ window.SMPL_VIEWS = (function () {
         orderCls: 'order-1 md:order-2 md:-translate-y-3',
         cardCls: 'smpl-podium-gold smpl-podium-1',
         crownCls: 'smpl-crown-gold',
-        crownLabel: '👑 #1 LIDER TABELI',
+        crownLabel: '#1 LIDER TABELI',
+        trophySample: leagueId === 'L1' ? { id: 'tr_l1_gold', title: 'Mistrz Polski Ekstraklasa' } : { id: 'tr_div_gold', title: 'Mistrz 2. Ligi' },
         avatarBorder: 'border-amber-400',
         ptsColor: 'text-amber-300'
       },
@@ -573,7 +588,8 @@ window.SMPL_VIEWS = (function () {
         orderCls: 'order-2 md:order-1',
         cardCls: 'smpl-podium-silver smpl-podium-2',
         crownCls: 'smpl-crown-silver',
-        crownLabel: '🥈 #2 WICELIDER',
+        crownLabel: '#2 WICELIDER',
+        trophySample: { id: 'tr_silver', title: 'Wicemistrz' },
         avatarBorder: 'border-slate-300',
         ptsColor: 'text-slate-100'
       },
@@ -581,7 +597,8 @@ window.SMPL_VIEWS = (function () {
         orderCls: 'order-3 md:order-3',
         cardCls: 'smpl-podium-bronze smpl-podium-3',
         crownCls: 'smpl-crown-bronze',
-        crownLabel: '🥉 #3 PODIUM',
+        crownLabel: '#3 PODIUM',
+        trophySample: { id: 'tr_bronze', title: '3. Miejsce' },
         avatarBorder: 'border-amber-600',
         ptsColor: 'text-amber-400'
       }
@@ -628,14 +645,22 @@ window.SMPL_VIEWS = (function () {
                   : '';
                 const diffStr = row.diff > 0 ? '+' + row.diff : String(row.diff);
 
+                const pod3dHtml = (window.SMPL_MEDIA && typeof window.SMPL_MEDIA.renderTrophy3DPedestalHtml === 'function')
+                  ? window.SMPL_MEDIA.renderTrophy3DPedestalHtml(cfg.trophySample, 42, 'flex-shrink-0')
+                  : '';
+
                 return `
                   <div onclick="SMPL_APP.openPlayerModal('${row.playerId}')" class="smpl-podium-card ${cfg.cardCls} ${cfg.orderCls} flex flex-col justify-between">
                     <div>
                       <div class="flex items-center justify-between gap-2 mb-3">
-                        <span class="smpl-crown-pill ${cfg.crownCls}">
+                        <span class="smpl-crown-pill ${cfg.crownCls} inline-flex items-center gap-1.5">
+                          ${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.medalSvgUseHtml === 'function' ? window.SMPL_MEDIA.medalSvgUseHtml(idx === 0 ? 'gold-cup' : idx === 1 ? 'silver-cup' : 'bronze-cup', 13) : ''}
                           <span class="${idx === 0 ? 'smpl-crown-float' : ''}">${cfg.crownLabel}</span>
                         </span>
-                        ${renderTrendBadge(row)}
+                        <div class="flex items-center gap-1.5">
+                          ${renderTrendBadge(row)}
+                          ${pod3dHtml}
+                        </div>
                       </div>
                       <div class="flex items-center gap-3">
                         ${pAvatar}
@@ -720,7 +745,7 @@ window.SMPL_VIEWS = (function () {
         <div class="glass-panel smpl-kpi-card rounded-2xl p-4 border-l-4 border-league">
           <div class="flex items-center justify-between gap-2">
             <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Lider Tabeli (${escapeHtml(state.leagues[leagueId].shortName)})</div>
-            <span class="smpl-kpi-icon-orb text-amber-300">👑</span>
+            <span class="smpl-kpi-icon-orb text-amber-300" style="--smpl-nav-accent:#fde047">${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.navIconSvgHtml === 'function' ? window.SMPL_MEDIA.navIconSvgHtml('admin', 16) : ''}</span>
           </div>
           <div class="mt-2 flex items-center gap-3">
             ${leader ? `<img src="${leader.avatar}" class="w-10 h-10 rounded-full object-cover border border-amber-400/50 shadow" alt=""/>` : ''}
@@ -734,13 +759,13 @@ window.SMPL_VIEWS = (function () {
         <div class="glass-panel smpl-kpi-card rounded-2xl p-4 border-l-4 border-emerald-500">
           <div class="flex items-center justify-between gap-2">
             <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Lider „Żelazna Kurtyna”</div>
-            <span class="smpl-kpi-icon-orb text-emerald-300">🧤</span>
+            <span class="smpl-kpi-icon-orb text-emerald-300" style="--smpl-nav-accent:#34d399">${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.navIconSvgHtml === 'function' ? window.SMPL_MEDIA.navIconSvgHtml('cleansheets', 16) : ''}</span>
           </div>
           <div class="mt-2 flex items-center gap-3">
             ${topKeeper ? `<img src="${topKeeper.avatar}" class="w-10 h-10 rounded-full object-cover border border-emerald-400/50 shadow" alt=""/>` : ''}
             <div class="min-w-0">
               <div class="font-display font-bold text-sm sm:text-base text-white truncate">${topKeeper ? escapeHtml(topKeeper.name) : 'Brak'}</div>
-              <div class="text-xs text-emerald-400 font-bold">🧤 ${topKeeper ? `${topKeeper.cleanSheets} Czystych Kont (${topKeeper.cleanSheetPct}%)` : '0 CK'}</div>
+              <div class="text-xs text-emerald-400 font-bold">${topKeeper ? `${topKeeper.cleanSheets} Czystych Kont (${topKeeper.cleanSheetPct}%)` : '0 CK'}</div>
             </div>
           </div>
         </div>
@@ -748,13 +773,13 @@ window.SMPL_VIEWS = (function () {
         <div class="glass-panel smpl-kpi-card rounded-2xl p-4 border-l-4 border-blue-500">
           <div class="flex items-center justify-between gap-2">
             <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Rozegrane Mecze</div>
-            <span class="smpl-kpi-icon-orb text-blue-300">⚡</span>
+            <span class="smpl-kpi-icon-orb text-blue-300" style="--smpl-nav-accent:#38bdf8">${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.uiIconSvgHtml === 'function' ? window.SMPL_MEDIA.uiIconSvgHtml('ui-chart', 16) : ''}</span>
           </div>
           <div class="mt-2 flex items-baseline justify-between">
             <div class="font-display font-black text-2xl text-white font-mono-num">${playedMatches.length} <span class="text-xs font-normal text-slate-400">/ ${leagueMatches.length}</span></div>
             ${
               pendingMatches.length > 0
-                ? `<button onclick="SMPL_APP.switchTab('submit')" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold animate-pulse">⏳ ${pendingMatches.length} w poczekalni</button>`
+                ? `<button onclick="SMPL_APP.switchTab('submit')" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold animate-pulse">VAR ${pendingMatches.length} w poczekalni</button>`
                 : `<span class="text-[11px] text-emerald-400 font-semibold">100% na bieżąco</span>`
             }
           </div>
@@ -766,10 +791,10 @@ window.SMPL_VIEWS = (function () {
         <div class="glass-panel smpl-kpi-card rounded-2xl p-4 border-l-4 border-amber-500">
           <div class="flex items-center justify-between gap-2">
             <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Bramki w Tabeli (Sezon ${state.season || 56})</div>
-            <span class="smpl-kpi-icon-orb text-amber-300">⚽</span>
+            <span class="smpl-kpi-icon-orb text-amber-300" style="--smpl-nav-accent:#fbbf24">${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.uiIconSvgHtml === 'function' ? window.SMPL_MEDIA.uiIconSvgHtml('ui-ball', 16) : ''}</span>
           </div>
           <div class="mt-2 flex items-baseline justify-between">
-            <div class="font-display font-black text-2xl text-amber-400 font-mono-num">⚽ ${totalGoals}</div>
+            <div class="font-display font-black text-2xl text-amber-400 font-mono-num">${totalGoals}</div>
             <div class="text-xs text-slate-300 font-semibold">Śr. <span class="text-white font-bold">${avgGoals}</span> / mecz</div>
           </div>
           <div class="mt-1 text-[11px] text-slate-400">Automatyczne przeliczanie H2H i bilansu</div>
@@ -958,9 +983,7 @@ window.SMPL_VIEWS = (function () {
                   return `
                     <tr class="zone-row ${row.zone.colorClass} group cursor-pointer" onclick="SMPL_APP.openPlayerModal('${row.playerId}')">
                       <td class="py-3 pl-4 pr-2 text-center">
-                        <span class="inline-flex items-center justify-center min-w-[28px] px-1 h-7 rounded-lg text-xs font-display ${posBadgeClass}">
-                          ${posLabel}
-                        </span>
+                        ${renderPodiumBadgeSafe(row.position, posBadgeClass)}
                       </td>
                       <td class="py-3 px-2 text-center">
                         ${renderTrendBadge(row)}
@@ -1175,7 +1198,7 @@ window.SMPL_VIEWS = (function () {
                         const badgeCls = r.pos === 1 ? 'bg-amber-400 text-slate-950 font-black' : r.pos === 2 ? 'bg-slate-300 text-slate-950 font-bold' : r.pos === 3 ? 'bg-amber-700 text-white font-bold' : 'bg-slate-800 text-slate-300';
                         return `
                           <tr class="hover:bg-white/5 transition">
-                            <td class="py-2.5 pl-4 pr-2 text-center"><span class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs font-display ${badgeCls}">${r.pos}</span></td>
+                            <td class="py-2.5 pl-4 pr-2 text-center">${renderPodiumBadgeSafe(r.pos, badgeCls)}</td>
                             <td class="py-2.5 px-3 font-sans">
                               <div class="flex items-center justify-between gap-2">
                                 <div>
@@ -1220,7 +1243,7 @@ window.SMPL_VIEWS = (function () {
                      <div onclick="SMPL_APP.openPlayerModal('${item.playerId}')" class="cursor-pointer rounded-2xl p-5 bg-gradient-to-br ${m.bg} border-2 ${m.border} ${m.glow} shadow-xl hover:scale-[1.01] transition relative overflow-hidden">
                        <div class="flex items-center justify-between mb-4">
                          <span class="px-2.5 py-1 rounded-lg font-display font-black text-[11px] ${m.badge}">${m.label}</span>
-                         <span class="text-2xl">${m.icon}</span>
+                         ${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.renderTrophy3DPedestalHtml === 'function' ? window.SMPL_MEDIA.renderTrophy3DPedestalHtml(idx === 0 ? { id: 'tr_s55_iron_curtain', title: 'Złote Rękawice' } : { id: 'tr_s55_silver_gloves', title: 'Srebrne Rękawice' }, 44) : `<span class="text-2xl">${m.icon}</span>`}
                        </div>
                        <div class="flex items-center gap-4">
                          ${csAv}
@@ -1312,9 +1335,7 @@ window.SMPL_VIEWS = (function () {
                   return `
                     <tr onclick="SMPL_APP.openPlayerModal('${r.playerId}')" class="hover:bg-white/5 transition cursor-pointer">
                       <td class="py-3 pl-4 pr-2 text-center">
-                        <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs font-display ${rankBadge}">
-                          ${r.rank}
-                        </span>
+                        ${renderPodiumBadgeSafe(r.rank, rankBadge)}
                       </td>
                       <td class="py-3 px-3 font-sans">
                         ${(() => {
@@ -4697,7 +4718,7 @@ window.SMPL_VIEWS = (function () {
                 <th class="py-3.5 px-2 text-center">Bramki</th>
                 <th class="py-3.5 px-2 text-center">Win %</th>
                 <th class="py-3.5 px-2 text-center">PKT Meczowe</th>
-                <th class="py-3.5 px-3 text-center">Medale (👑 / 🥈 / 🥉)</th>
+                <th class="py-3.5 px-3 text-center">Medale (1–3)</th>
                 <th class="py-3.5 pl-2 pr-4 text-center text-amber-300 font-black bg-amber-400/10">TOTAL PKT</th>
               </tr>
             </thead>
@@ -4707,7 +4728,7 @@ window.SMPL_VIEWS = (function () {
                 const safeJsName = escapeHtml(r.name).replace(/'/g, "\\'");
                 return `
                   <tr onclick="SMPL_APP.openArchivePlayerCareer('${safeJsName}')" class="hover:bg-white/5 transition cursor-pointer">
-                    <td class="py-3 pl-4 pr-2 text-center"><span class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs font-display ${badgeCls}">${r.rank}</span></td>
+                    <td class="py-3 pl-4 pr-2 text-center">${renderPodiumBadgeSafe(r.rank, badgeCls)}</td>
                     <td class="py-3 px-3 font-sans">
                       <div class="flex items-center justify-between gap-2">
                         <div>
@@ -4728,11 +4749,7 @@ window.SMPL_VIEWS = (function () {
                     <td class="py-3 px-2 text-center text-blue-300 font-semibold">${r.winPct}%</td>
                     <td class="py-3 px-2 text-center font-bold text-white">${r.points}</td>
                     <td class="py-3 px-3 text-center">
-                      <div class="inline-flex items-center gap-2 text-xs font-bold">
-                        <span class="text-amber-300">👑 ${r.gold}</span>
-                        <span class="text-slate-300">🥈 ${r.silver}</span>
-                        <span class="text-amber-600">🥉 ${r.bronze}</span>
-                      </div>
+                      ${renderMedalCapsulesSafe(r.gold, r.silver, r.bronze)}
                     </td>
                     <td class="py-3 pl-2 pr-4 text-center bg-amber-400/5 font-display font-black text-base text-amber-300">${r.total}</td>
                   </tr>`;
@@ -5002,7 +5019,7 @@ window.SMPL_VIEWS = (function () {
                       const safeJsName = escapeHtml(r.name).replace(/'/g, "\\'");
                       return `
                         <tr onclick="SMPL_APP.openArchivePlayerCareer('${safeJsName}')" class="hover:bg-white/5 transition cursor-pointer">
-                          <td class="py-3 pl-4 pr-2 text-center font-display font-bold text-white">#${r.rank}</td>
+                          <td class="py-3 pl-4 pr-2 text-center font-display font-bold text-white">${renderPodiumBadgeSafe(r.rank, 'bg-slate-800 text-slate-300')}</td>
                           <td class="py-3 px-3 font-sans font-bold text-white hover:text-amber-300">${escapeHtml(r.name)} <span class="text-[11px] text-slate-400 font-normal">(${escapeHtml(r.bestPos)})</span></td>
                           <td class="py-3 px-2 text-center text-slate-300">${r.seasons}</td>
                           <td class="py-3 px-2 text-center text-slate-200">${r.matches}</td>
@@ -5011,7 +5028,7 @@ window.SMPL_VIEWS = (function () {
                           <td class="py-3 px-2 text-center text-rose-400">${r.losses}</td>
                           <td class="py-3 px-2 text-center text-slate-300">${r.gf}:${r.ga} (${r.gd >= 0 ? '+' + r.gd : r.gd})</td>
                           <td class="py-3 px-2 text-center text-blue-300">${r.winPct}%</td>
-                          <td class="py-3 px-3 text-center text-xs font-bold">👑 ${r.gold} 🥈 ${r.silver} 🥉 ${r.bronze}</td>
+                          <td class="py-3 px-3 text-center">${renderMedalCapsulesSafe(r.gold, r.silver, r.bronze)}</td>
                           <td class="py-3 pl-2 pr-4 text-center bg-amber-400/5 font-display font-black text-amber-300">${r.total}</td>
                         </tr>`;
                     }).join('')}

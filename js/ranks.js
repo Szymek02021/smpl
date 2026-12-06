@@ -1026,12 +1026,40 @@ window.SMPL_RANKS = (function () {
     return badgeHtml(badgeObj, size, playerId, reason);
   }
 
+  function titleIconSvgHtml(titleObj, size) {
+    const px = size === 'lg' ? 15 : size === 'sm' ? 11 : 13;
+    if (typeof window !== 'undefined' && window.SMPL_MEDIA) {
+      const cat = String((titleObj && titleObj.category) || '').toUpperCase();
+      if ((cat === 'STATUS' || (titleObj && titleObj.id === 'BANNED')) && typeof window.SMPL_MEDIA.rankSvgHtml === 'function') {
+        return window.SMPL_MEDIA.rankSvgHtml('rk-blacklisted', px, 'smpl-tt-vec-ico');
+      }
+      if (typeof window.SMPL_MEDIA.uiIconSvgHtml === 'function') {
+        if (cat === 'ELITE') return window.SMPL_MEDIA.uiIconSvgHtml('tt-elite', px, 'smpl-tt-vec-ico');
+        if (cat === 'SKILL') return window.SMPL_MEDIA.uiIconSvgHtml('tt-skill', px, 'smpl-tt-vec-ico');
+        if (cat === 'PRESTIGE') return window.SMPL_MEDIA.uiIconSvgHtml('tt-prestige', px, 'smpl-tt-vec-ico');
+        const rawIco = String((titleObj && titleObj.icon) || '');
+        if (!rawIco || rawIco === '🌟' || rawIco === '🏆') {
+          return window.SMPL_MEDIA.uiIconSvgHtml('tt-prestige', px, 'smpl-tt-vec-ico');
+        }
+      }
+    }
+    return esc((titleObj && titleObj.icon) || '★');
+  }
+
+  function coinRibbonSvgHtml(px) {
+    if (typeof window !== 'undefined' && window.SMPL_MEDIA && typeof window.SMPL_MEDIA.uiIconSvgHtml === 'function') {
+      return window.SMPL_MEDIA.uiIconSvgHtml('tt-coin', px || 13, 'smpl-coin-vec-ico');
+    }
+    return '🪙';
+  }
+
   function titleHtml(titleObj, size) {
     if (!titleObj) return '';
     const sz = size === 'lg' ? 'rk-lg' : size === 'sm' ? 'rk-sm' : '';
     const descAttr = titleObj.description
       ? esc(titleObj.name + ' — ' + titleObj.description)
       : 'Tytuł / Ranga nadana przez Administrację';
+    const ttIco = titleIconSvgHtml(titleObj, size);
     if ((titleObj.isCustom || titleObj.css === 'tt-custom') && titleObj.colorHex) {
       const hex = normalizeHexColor(titleObj.colorHex, '#fbbf24');
       const txtHex = normalizeHexColor(titleObj.textColor, '#ffffff');
@@ -1044,9 +1072,9 @@ window.SMPL_RANKS = (function () {
       };
       const varCls = varMap[String(titleObj.styleVariant || 'HOLO_GOLD').toUpperCase()] || 'tt-var-holo';
       const customStyle = `--tt-accent:${hex};border-color:${hex};color:${txtHex};background:linear-gradient(135deg, ${hex}52 0%, rgba(15,23,42,0.92) 52%, ${hex}3a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 4px rgba(0,0,0,0.5), 0 4px 14px -3px ${hex}88;`;
-      return `<span class="smpl-title tt-custom ${varCls} ${sz}" style="${customStyle}" title="${descAttr}"><span class="rk-ico">${esc(titleObj.icon || '🌟')}</span><span class="rk-txt">${esc(titleObj.name)}</span></span>`;
+      return `<span class="smpl-title tt-custom ${varCls} ${sz}" style="${customStyle}" title="${descAttr}"><span class="rk-ico">${ttIco}</span><span class="rk-txt">${esc(titleObj.name)}</span></span>`;
     }
-    return `<span class="smpl-title ${titleObj.css} ${sz}" title="${descAttr}"><span class="rk-ico">${esc(titleObj.icon || '🏆')}</span><span class="rk-txt">${esc(titleObj.name)}</span></span>`;
+    return `<span class="smpl-title ${titleObj.css} ${sz}" title="${descAttr}"><span class="rk-ico">${ttIco}</span><span class="rk-txt">${esc(titleObj.name)}</span></span>`;
   }
 
   function roleBadgesHtml(r, size) {
@@ -1078,7 +1106,10 @@ window.SMPL_RANKS = (function () {
       ? window.SMPL_STUDIO.isPlayerInCurrentTotw(state, playerId)
       : null;
     if (!hit) return '';
-    return '<span class="smpl-totw-badge" title="Druzyna Kolejki / TOTW Tydzien #' + esc(hit.week || 1) + '">⚡ TOTW</span>';
+    const totwIco = (window.SMPL_MEDIA && typeof window.SMPL_MEDIA.uiIconSvgHtml === 'function')
+      ? window.SMPL_MEDIA.uiIconSvgHtml('tt-totw', 13, 'smpl-totw-vec-ico')
+      : '⚡';
+    return '<span class="smpl-totw-badge inline-flex items-center gap-1" title="Druzyna Kolejki / TOTW Tydzien #' + esc(hit.week || 1) + '">' + totwIco + ' <span>TOTW</span></span>';
   }
 
   function expansionBadgesHtml(state, player, compact) {
@@ -1106,7 +1137,7 @@ window.SMPL_RANKS = (function () {
         );
       }
       if (!compact && cos && cos.customTitle) {
-        parts.push('<span class="smpl-coin-title-ribbon" title="Tytuł kolekcjonerski ze Sklepiku SMPL Coins">🪙 ' + esc(cos.customTitle) + '</span>');
+        parts.push('<span class="smpl-coin-title-ribbon inline-flex items-center gap-1" title="Tytuł kolekcjonerski ze Sklepiku SMPL Coins">' + coinRibbonSvgHtml(13) + ' <span>' + esc(cos.customTitle) + '</span></span>');
       }
     }
     return parts.join(' ');
@@ -1357,7 +1388,7 @@ window.SMPL_RANKS = (function () {
       ? `<span class="smpl-shop-badge-pill" style="border-color:${esc(shopCos.badgeColor || '#38bdf8')};color:${esc(shopCos.badgeColor || '#38bdf8')};box-shadow:0 0 12px ${esc(shopCos.badgeColor || '#38bdf8')}44;">${esc(shopCos.badgeLabel)}</span>`
       : '';
     const shopTitleHeroHtml = shopCos && shopCos.customTitle
-      ? `<span class="smpl-coin-title-ribbon">🪙 ${esc(shopCos.customTitle)}</span>`
+      ? `<span class="smpl-coin-title-ribbon inline-flex items-center gap-1">${coinRibbonSvgHtml(14)} <span>${esc(shopCos.customTitle)}</span></span>`
       : '';
 
     const emblemIcon = rankEmblemSvgHtml(glassObj, 64, 'smpl-rk-hero-svg');

@@ -183,6 +183,11 @@
     var nextSpot = findNextSpotlightMatch(state, lgId, session);
     var nextHome = nextSpot && nextSpot.match ? playersMap[nextSpot.match.homeId] : null;
     var nextAway = nextSpot && nextSpot.match ? playersMap[nextSpot.match.awayId] : null;
+    var wowNavIco = function (id, px) {
+      return (window.SMPL_MEDIA && typeof window.SMPL_MEDIA.navIconSvgHtml === 'function')
+        ? window.SMPL_MEDIA.navIconSvgHtml(id, px || 13)
+        : '';
+    };
 
     hudEl.className = 'wow-hero-hud-card space-y-2';
     hudEl.innerHTML =
@@ -191,7 +196,7 @@
       '    <span class="smpl-live-beacon-dot flex-shrink-0"></span>' +
       '    <span class="truncate">STUDIO • ' + escHtml(lgObj.shortName || lgId) + ' • T' + curWeek + ' (K' + rStart + '–' + rEnd + ')</span>' +
       '  </span>' +
-      '  <span class="text-slate-300 font-mono-num whitespace-nowrap flex-shrink-0">' + playedCount + '/' + totalCount + ' (' + pct + '%)' + (pendingCount > 0 ? ' • ⏳' + pendingCount : '') + '</span>' +
+      '  <span class="text-slate-300 font-mono-num whitespace-nowrap flex-shrink-0">' + playedCount + '/' + totalCount + ' (' + pct + '%)' + (pendingCount > 0 ? ' • VAR ' + pendingCount : '') + '</span>' +
       '</div>' +
       '<div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">' +
       '  <div class="h-full rounded-full transition-all duration-300" style="width:' + pct + '%;background:linear-gradient(90deg,var(--league-primary),var(--wow-accent-prism))"></div>' +
@@ -199,25 +204,25 @@
       '<div class="grid grid-cols-2 gap-1.5 sm:gap-2 pt-0.5">' +
       (leader
         ? '<button type="button" onclick="SMPL_APP.openPlayerProfileTab(\'' + escHtml(leader.playerId) + '\')" class="wow-hud-mini-tile text-left p-2 sm:p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition flex items-center gap-2 min-w-0">' +
-          (leader.avatar ? '<img src="' + escHtml(leader.avatar) + '" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover border border-amber-400/70 flex-shrink-0" alt=""/>' : '<div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-amber-400/20 border border-amber-400/60 flex items-center justify-center flex-shrink-0">👑</div>') +
+          (leader.avatar ? '<img src="' + escHtml(leader.avatar) + '" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover border border-amber-400/70 flex-shrink-0" alt=""/>' : '<div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-amber-400/20 border border-amber-400/60 flex items-center justify-center flex-shrink-0 text-amber-300" style="--smpl-nav-accent:#fde047">' + wowNavIco('admin', 15) + '</div>') +
           '  <div class="min-w-0 flex-1">' +
-          '    <div class="text-[9px] font-display font-black uppercase text-amber-300 tracking-wider truncate">👑 Lider</div>' +
+          '    <div class="text-[9px] font-display font-black uppercase text-amber-300 tracking-wider truncate inline-flex items-center gap-1" style="--smpl-nav-accent:#fde047">' + wowNavIco('admin', 11) + ' <span>Lider</span></div>' +
           '    <div class="text-[11px] sm:text-xs font-display font-bold text-white truncate">' + escHtml(leader.name) + '</div>' +
           '    <div class="text-[10px] text-slate-300 font-mono-num truncate">' + Number(leader.PKT || 0) + ' pkt • ' + Number(leader.W || 0) + '-' + Number(leader.R || 0) + '-' + Number(leader.P || 0) + '</div>' +
           '  </div>' +
           '</button>'
-        : '<div class="wow-hud-mini-tile p-2 sm:p-2.5 rounded-xl bg-white/5 border border-white/10 text-[11px] text-slate-300">👑 Lider po 1. meczu</div>') +
+        : '<div class="wow-hud-mini-tile p-2 sm:p-2.5 rounded-xl bg-white/5 border border-white/10 text-[11px] text-slate-200 inline-flex items-center gap-1.5" style="--smpl-nav-accent:#fde047">' + wowNavIco('admin', 14) + ' <span>Lider po 1. meczu</span></div>') +
       (nextSpot && nextHome && nextAway
         ? '<button type="button" onclick="SMPL_APP.switchTab(\'' + (nextSpot.isOwn ? 'submit' : 'schedule') + '\')" class="wow-hud-mini-tile text-left p-2 sm:p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition flex flex-col justify-center min-w-0">' +
           '  <div class="flex items-center justify-between gap-1 text-[9px] font-display font-black uppercase tracking-wider ' + (nextSpot.isOwn ? 'text-emerald-300' : 'text-blue-300') + '">' +
-          '    <span class="truncate">' + (nextSpot.isOwn ? '⚡ Twój Mecz' : '📅 Kolejka ' + Number(nextSpot.match.round || 1)) + '</span>' +
+          '    <span class="truncate inline-flex items-center gap-1" style="--smpl-nav-accent:' + (nextSpot.isOwn ? '#34d399' : '#60a5fa') + '">' + (nextSpot.isOwn ? wowNavIco('updates', 11) + ' Twój Mecz' : wowNavIco('schedule', 11) + ' Kolejka ' + Number(nextSpot.match.round || 1)) + '</span>' +
           '    <span>›</span>' +
           '  </div>' +
           '  <div class="text-[11px] sm:text-xs font-display font-bold text-white truncate mt-0.5">' + escHtml(nextHome.name) + ' <span class="text-amber-300">vs</span> ' + escHtml(nextAway.name) + '</div>' +
           '  <div class="text-[10px] text-slate-300 truncate">' + (nextSpot.isOwn ? 'Wpisz wynik po meczu' : 'Otwórz terminarz') + '</div>' +
           '</button>'
         : '<button type="button" onclick="SMPL_APP.switchTab(\'schedule\')" class="wow-hud-mini-tile text-left p-2 sm:p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition flex flex-col justify-center min-w-0">' +
-          '  <div class="text-[9px] font-display font-black uppercase text-blue-300 truncate">📅 Terminarz</div>' +
+          '  <div class="text-[9px] font-display font-black uppercase text-blue-300 truncate inline-flex items-center gap-1" style="--smpl-nav-accent:#60a5fa">' + wowNavIco('schedule', 11) + ' <span>Terminarz</span></div>' +
           '  <div class="text-[11px] sm:text-xs font-bold text-white truncate mt-0.5">Kolejki i wyniki</div>' +
           '  <div class="text-[10px] text-slate-300 truncate">' + (totalCount > 0 ? 'Wszystkie rozegrane' : 'Czeka na generowanie') + '</div>' +
           '</button>') +
@@ -256,6 +261,11 @@
         return m.leagueId === lg.id && m.status === 'PENDING';
       }).length;
 
+      var segUiIco = function (id, px) {
+        return (window.SMPL_MEDIA && typeof window.SMPL_MEDIA.uiIconSvgHtml === 'function')
+          ? window.SMPL_MEDIA.uiIconSvgHtml(id, px || 12)
+          : '';
+      };
       html +=
         '<div role="button" tabindex="0" onclick="SMPL_APP.switchLeague(\'' + escHtml(lg.id) + '\')" ' +
         'onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();SMPL_APP.switchLeague(\'' + escHtml(lg.id) + '\');}" ' +
@@ -266,10 +276,10 @@
         '    <span class="font-display font-black text-xs sm:text-sm text-white truncate">' + escHtml(titleText) + '</span>' +
         (isActive ? '<span class="smpl-live-beacon-dot flex-shrink-0" title="Aktywna liga"></span>' : '') +
         '  </div>' +
-        '  <div class="flex items-center flex-wrap gap-1.5 mt-0.5 text-[10px] font-bold">' +
-        '    <span class="text-slate-300" style="color:' + (isActive ? accent : '') + '">👥 ' + pCount + '</span>' +
-        '    <span class="wow-seg-meta text-emerald-300">• ⚽ ' + mPlayed + '</span>' +
-        (mPending > 0 ? '<span class="px-1.5 py-0.2 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">⏳ ' + mPending + '</span>' : '') +
+        '  <div class="flex items-center flex-wrap gap-2 mt-1 text-[10px] font-bold">' +
+        '    <span class="inline-flex items-center gap-1 text-slate-200" style="color:' + (isActive ? accent : '') + ';--smpl-nav-accent:' + accent + '">' + segUiIco('ui-users', 12) + ' <span>' + pCount + '</span></span>' +
+        '    <span class="wow-seg-meta inline-flex items-center gap-1 text-emerald-300" style="--smpl-nav-accent:#34d399">• ' + segUiIco('ui-ball', 11) + ' <span>' + mPlayed + '</span></span>' +
+        (mPending > 0 ? '<span class="px-1.5 py-0.2 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">VAR ' + mPending + '</span>' : '') +
         '  </div>' +
         '</div>' +
         '</div>';
