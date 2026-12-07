@@ -875,6 +875,150 @@ window.SMPL_STUDIO = (function () {
       '</div>';
   }
 
+  function renderUtAttributesRadarSvg(attrsA, attrsB, labelA, labelB) {
+    var a = attrsA || {};
+    var b = attrsB || null;
+    var axes = [
+      { key: 'ATA', altKey: 'ATK', label: 'ATA', full: 'Atak' },
+      { key: 'SKT', altKey: 'STR', label: 'SKT', full: 'Skuteczność' },
+      { key: 'FOR', altKey: 'FOR', label: 'FOR', full: 'Forma' },
+      { key: 'DEF', altKey: 'DEF', label: 'DEF', full: 'Obrona' },
+      { key: 'MEN', altKey: 'PRS', label: 'MEN', full: 'Mentalność' },
+      { key: 'DOS', altKey: 'KON', label: 'DOS', full: 'Doświadczenie' }
+    ];
+    function getVal(src, ax) {
+      if (!src) return 60;
+      var raw = src[ax.key] != null ? src[ax.key] : (src[ax.altKey] != null ? src[ax.altKey] : 60);
+      return Math.max(1, Math.min(99, Math.round(Number(raw || 60))));
+    }
+
+    var W = 336;
+    var H = 264;
+    var cx = 168;
+    var cy = 132;
+    var maxR = 80;
+    var rings = [0.25, 0.5, 0.75, 1];
+    var uid = 'utRad_' + Math.random().toString(36).slice(2, 7);
+
+    function ptAt(idx, radius) {
+      var ang = (-Math.PI / 2) + (idx * Math.PI) / 3;
+      return {
+        x: Number((cx + Math.cos(ang) * radius).toFixed(1)),
+        y: Number((cy + Math.sin(ang) * radius).toFixed(1))
+      };
+    }
+
+    var webSvg = '';
+    for (var ri = 0; ri < rings.length; ri++) {
+      var rr = maxR * rings[ri];
+      var ringPts = [];
+      for (var vi = 0; vi < 6; vi++) {
+        var rp = ptAt(vi, rr);
+        ringPts.push(rp.x + ',' + rp.y);
+      }
+      var isOuter = ri === rings.length - 1;
+      webSvg += '<polygon points="' + ringPts.join(' ') + '" fill="' + (ri === 0 ? 'rgba(250,204,21,0.03)' : 'none') + '" stroke="' + (isOuter ? 'rgba(250,204,21,0.34)' : 'rgba(148,163,184,0.18)') + '" stroke-width="' + (isOuter ? '1.4' : '1') + '"' + (isOuter ? '' : ' stroke-dasharray="3 3"') + '/>';
+    }
+
+    var spokesSvg = '';
+    for (var si = 0; si < 6; si++) {
+      var op = ptAt(si, maxR);
+      spokesSvg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + op.x + '" y2="' + op.y + '" stroke="rgba(148,163,184,0.2)" stroke-width="1"/>';
+    }
+
+    var valsA = axes.map(function (ax) { return getVal(a, ax); });
+    var ptsA = valsA.map(function (v, idx) {
+      var ratio = Math.max(0.16, Math.min(1, v / 99));
+      return ptAt(idx, ratio * maxR);
+    });
+    var polyStrA = ptsA.map(function (p) { return p.x + ',' + p.y; }).join(' ');
+
+    var valsB = b ? axes.map(function (ax) { return getVal(b, ax); }) : null;
+    var ptsB = valsB
+      ? valsB.map(function (v, idx) {
+          var ratio = Math.max(0.16, Math.min(1, v / 99));
+          return ptAt(idx, ratio * maxR);
+        })
+      : null;
+    var polyStrB = ptsB ? ptsB.map(function (p) { return p.x + ',' + p.y; }).join(' ') : '';
+
+    var polySvgB = ptsB
+      ? '<polygon points="' + polyStrB + '" fill="url(#' + uid + '_b)" stroke="#34d399" stroke-width="2.1" stroke-linejoin="round" stroke-dasharray="5 2.5"/>' +
+        ptsB.map(function (p) {
+          return '<circle cx="' + p.x + '" cy="' + p.y + '" r="3.4" fill="#34d399" stroke="#040814" stroke-width="1.3"/>';
+        }).join('')
+      : '';
+
+    var polySvgA =
+      '<polygon points="' + polyStrA + '" fill="url(#' + uid + '_a)" stroke="#facc15" stroke-width="2.4" stroke-linejoin="round"/>' +
+      ptsA.map(function (p) {
+        return '<circle cx="' + p.x + '" cy="' + p.y + '" r="3.9" fill="#fde047" stroke="#040814" stroke-width="1.4"/>';
+      }).join('');
+
+    var labelsSvg = axes.map(function (ax, idx) {
+      var lp = ptAt(idx, maxR + 27);
+      var anchor = 'middle';
+      if (idx === 1 || idx === 2) anchor = 'start';
+      else if (idx === 4 || idx === 5) anchor = 'end';
+      var lx = lp.x + (anchor === 'start' ? -4 : (anchor === 'end' ? 4 : 0));
+      var lyTop = lp.y - 4;
+      var lyBot = lp.y + 11;
+      if (idx === 0) {
+        lyTop = lp.y - 7;
+        lyBot = lp.y + 8;
+      } else if (idx === 3) {
+        lyTop = lp.y - 1;
+        lyBot = lp.y + 14;
+      }
+      var numMarkup = valsB
+        ? ('<tspan fill="#fde047">' + valsA[idx] + '</tspan><tspan fill="#64748b">/</tspan><tspan fill="#6ee7b7">' + valsB[idx] + '</tspan>')
+        : ('<tspan fill="#fde047">' + valsA[idx] + '</tspan>');
+      return (
+        '<text x="' + lx.toFixed(1) + '" y="' + lyTop.toFixed(1) + '" text-anchor="' + anchor + '" fill="#cbd5e1" font-size="10.5" font-weight="800" font-family="\'Exo 2\', sans-serif" letter-spacing="0.06em">' + ax.label + '</text>' +
+        '<text x="' + lx.toFixed(1) + '" y="' + lyBot.toFixed(1) + '" text-anchor="' + anchor + '" font-size="11.5" font-weight="900" font-family="\'Exo 2\', sans-serif">' + numMarkup + '</text>'
+      );
+    }).join('');
+
+    var nameASafe = String(labelA || 'Zawodnik #1');
+    var nameBSafe = String(labelB || 'Zawodnik #2');
+    var summaryPartsA = axes.map(function (ax, i) { return ax.label + ' ' + valsA[i]; }).join(', ');
+    var ariaSummary = valsB
+      ? ('Wykres radarowy 6 statystyk UT: ' + nameASafe + ' (' + summaryPartsA + ') kontra ' + nameBSafe + ' (' + axes.map(function (ax, i) { return ax.label + ' ' + valsB[i]; }).join(', ') + ')')
+      : ('Wykres radarowy 6 statystyk UT zawodnika ' + nameASafe + ': ' + summaryPartsA);
+
+    var legendHtml = valsB
+      ? '<div class="smpl-ut-radar-legend">' +
+          '<span class="smpl-ut-radar-leg-item is-gold"><span class="smpl-ut-radar-dot is-gold"></span><span>' + escHtml(nameASafe) + '</span></span>' +
+          '<span class="smpl-ut-radar-leg-item is-emerald"><span class="smpl-ut-radar-dot is-emerald"></span><span>' + escHtml(nameBSafe) + '</span></span>' +
+        '</div>'
+      : '';
+
+    return (
+      '<div class="smpl-ut-radar-box">' +
+        '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + escHtml(ariaSummary) + '" class="smpl-ut-radar-svg">' +
+          '<title>' + escHtml(ariaSummary) + '</title>' +
+          '<defs>' +
+            '<radialGradient id="' + uid + '_a" cx="50%" cy="50%" r="55%">' +
+              '<stop offset="0%" stop-color="#fde047" stop-opacity="0.42"/>' +
+              '<stop offset="100%" stop-color="#d97706" stop-opacity="0.16"/>' +
+            '</radialGradient>' +
+            '<radialGradient id="' + uid + '_b" cx="50%" cy="50%" r="55%">' +
+              '<stop offset="0%" stop-color="#34d399" stop-opacity="0.36"/>' +
+              '<stop offset="100%" stop-color="#059669" stop-opacity="0.12"/>' +
+            '</radialGradient>' +
+          '</defs>' +
+          webSvg +
+          spokesSvg +
+          '<circle cx="' + cx + '" cy="' + cy + '" r="2.2" fill="rgba(250,204,21,0.55)"/>' +
+          polySvgB +
+          polySvgA +
+          labelsSvg +
+        '</svg>' +
+        legendHtml +
+      '</div>'
+    );
+  }
+
   function computeHistoricalH2H(nameA, nameB, archA, archB) {
     var trajA = computePlayerCareerTrajectory(nameA, archA);
     var trajB = computePlayerCareerTrajectory(nameB, archB);
@@ -1732,7 +1876,31 @@ window.SMPL_STUDIO = (function () {
     }
   }
 
-  function renderStandingsCanvas(s, lid, lCfg, rows, bgImg, posterTheme) {
+  function draw3dTrophyTileOnCanvas(ctx, img, x, y, size, borderCol, radius, fallbackTxt) {
+    var r = radius != null ? radius : 10;
+    fillRoundedRect(ctx, x, y, size, size, r, '#050811');
+    if (img && img.width && img.height) {
+      try {
+        ctx.save();
+        drawRoundedRectPath(ctx, x + 1.5, y + 1.5, size - 3, size - 3, Math.max(4, r - 1.5));
+        ctx.clip();
+        ctx.drawImage(img, x + 1.5, y + 1.5, size - 3, size - 3);
+        ctx.restore();
+      } catch (eDraw) {
+        try { ctx.restore(); } catch (eR) {}
+      }
+    } else if (fallbackTxt) {
+      ctx.save();
+      ctx.fillStyle = borderCol || '#facc15';
+      ctx.font = '900 ' + Math.max(10, Math.round(size * 0.28)) + 'px ' + FONT_DISPLAY;
+      ctx.textAlign = 'center';
+      ctx.fillText(String(fallbackTxt), x + size / 2, y + size * 0.62);
+      ctx.restore();
+    }
+    strokeRoundedRect(ctx, x, y, size, size, r, borderCol || 'rgba(250, 204, 21, 0.75)', 1.5);
+  }
+
+  function renderStandingsCanvas(s, lid, lCfg, rows, bgImg, posterTheme, extraAssets) {
     var W = 1080;
     var H = 1350;
     var canvas = document.createElement('canvas');
@@ -1741,8 +1909,9 @@ window.SMPL_STUDIO = (function () {
     var ctx = canvas.getContext('2d');
     if (!ctx) return null;
 
+    var assets = extraAssets || {};
     var th = posterTheme || POSTER_THEMES_MAP['default'];
-    var badgeText = 'SEZON ' + (s.season || 56) + ' • OFICJALNA TABELA' + (th.label ? (' • 🎨 ' + th.label) : '');
+    var badgeText = 'SEZON ' + (s.season || 56) + ' • OFICJALNA TABELA' + (th.label ? (' • ' + th.label) : '');
     paintStudioBackdrop(
       ctx, W, H,
       badgeText,
@@ -1750,6 +1919,23 @@ window.SMPL_STUDIO = (function () {
       'Klasyfikacja po zatwierdzonych kolejkach • Liczba graczy: ' + rows.length,
       { bgImg: bgImg, bgAlpha: 0.22, bg0: th.bg0, bg1: th.bg1, bg2: th.bg2, accent: th.accent, accentRgb: th.accentRgb, accentRightRgb: th.accentRightRgb, skipFooter: true }
     );
+
+    if (assets.crestImg && assets.crestImg.width && assets.crestImg.height) {
+      try {
+        ctx.save();
+        var crGlow = ctx.createRadialGradient(W - 104, 110, 8, W - 104, 110, 68);
+        crGlow.addColorStop(0, 'rgba(' + th.accentRgb + ', 0.36)');
+        crGlow.addColorStop(1, 'rgba(' + th.accentRgb + ', 0)');
+        ctx.fillStyle = crGlow;
+        ctx.beginPath();
+        ctx.arc(W - 104, 110, 68, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.drawImage(assets.crestImg, W - 152, 48, 96, 112);
+        ctx.restore();
+      } catch (eCr) {
+        try { ctx.restore(); } catch (eCr2) {}
+      }
+    }
 
     // Table header capsule
     fillRoundedRect(ctx, 48, 192, W - 96, 44, 12, 'rgba(15, 23, 42, 0.92)');
@@ -1801,18 +1987,25 @@ window.SMPL_STUDIO = (function () {
       else if (totalRows > 6 && idx >= totalRows - rel) barCol = '#ef4444';
       fillRoundedRect(ctx, 50, y + 8, 6, rowH - 16, 3, barCol);
 
-      // Rank badge
+      // Rank badge + 3D Podium Trophy Medallion for #1-#3
       ctx.save();
+      var podiumImgs = [assets.goldImg, assets.silverImg, assets.bronzeImg];
+      var podiumBorders = ['rgba(250, 204, 21, 0.85)', 'rgba(226, 232, 240, 0.82)', 'rgba(251, 146, 60, 0.82)'];
+      var xName = 130;
       if (idx === 0 || idx === 1 || idx === 2) {
         var medalCols = ['#facc15', '#cbd5e1', '#d97706'];
         ctx.beginPath();
-        ctx.arc(88, cy, 17, 0, Math.PI * 2);
+        ctx.arc(82, cy, 16, 0, Math.PI * 2);
         ctx.fillStyle = medalCols[idx];
         ctx.fill();
         ctx.fillStyle = '#090d16';
-        ctx.font = '900 18px ' + FONT_DISPLAY;
+        ctx.font = '900 17px ' + FONT_DISPLAY;
         ctx.textAlign = 'center';
-        ctx.fillText(String(idx + 1), 88, cy + 6);
+        ctx.fillText(String(idx + 1), 82, cy + 6);
+
+        var trSize = Math.min(42, rowH - 12);
+        draw3dTrophyTileOnCanvas(ctx, podiumImgs[idx], 108, cy - trSize / 2, trSize, podiumBorders[idx], 9, '#' + (idx + 1));
+        xName = 108 + trSize + 12;
       } else {
         ctx.fillStyle = '#94a3b8';
         ctx.font = '800 19px ' + FONT_DISPLAY;
@@ -1822,7 +2015,6 @@ window.SMPL_STUDIO = (function () {
 
       // Player + Clan Tag
       var clanTag = (r.player && r.player.clanTag) ? ('[' + r.player.clanTag + '] ') : '';
-      var xName = 130;
       if (clanTag) {
         ctx.fillStyle = '#fbbf24';
         ctx.font = '800 17px ' + FONT_BODY;
@@ -1889,26 +2081,27 @@ window.SMPL_STUDIO = (function () {
       var hiY = Math.max(tableBottomY + 28, H - 306);
       var hiW = 312;
       var hiCards = [
-        { tag: '👑 LIDER TABELI', col: '#facc15', name: leader.name, stat: (leader.PKT || 0) + ' PKT  •  ' + (leader.W || 0) + 'Z-' + (leader.R || 0) + 'R-' + (leader.P || 0) + 'P' },
-        { tag: '⚽ KRÓL STRZELCÓW', col: '#22c55e', name: topScorer ? topScorer.name : '-', stat: (topScorer ? (topScorer.BZ || 0) : 0) + ' zdobytych bramek' },
-        { tag: '🛡️ ŻELAZNA OBRONA', col: '#38bdf8', name: activeDef ? activeDef.name : '-', stat: (activeDef ? (activeDef.BS || 0) : 0) + ' straconych (' + (activeDef ? (activeDef.cleanSheets || 0) : 0) + ' CS)' }
+        { tag: '#1 LIDER TABELI', col: '#facc15', img: assets.goldImg, name: leader.name, stat: (leader.PKT || 0) + ' PKT  •  ' + (leader.W || 0) + 'Z-' + (leader.R || 0) + 'R-' + (leader.P || 0) + 'P' },
+        { tag: 'ZŁOTY BUT (STRZELCY)', col: '#22c55e', img: assets.bootImg, name: topScorer ? topScorer.name : '-', stat: (topScorer ? (topScorer.BZ || 0) : 0) + ' zdobytych bramek' },
+        { tag: 'ŻELAZNA OBRONA', col: '#38bdf8', img: assets.glovesImg, name: activeDef ? activeDef.name : '-', stat: (activeDef ? (activeDef.BS || 0) : 0) + ' straconych (' + (activeDef ? (activeDef.cleanSheets || 0) : 0) + ' CS)' }
       ];
       hiCards.forEach(function (hc, hi) {
         var hx = 48 + hi * (hiW + 24);
         fillRoundedRect(ctx, hx, hiY, hiW, 146, 18, 'rgba(15, 23, 42, 0.88)');
         strokeRoundedRect(ctx, hx, hiY, hiW, 146, 18, 'rgba(148, 163, 184, 0.2)', 1.2);
         fillRoundedRect(ctx, hx + 18, hiY, hiW - 36, 4, 2, hc.col);
+        draw3dTrophyTileOnCanvas(ctx, hc.img, hx + hiW - 64, hiY + 18, 46, hc.col, 11, '3D');
         ctx.save();
         ctx.textAlign = 'left';
         ctx.fillStyle = hc.col;
         ctx.font = '800 13px ' + FONT_BODY;
-        ctx.fillText(hc.tag, hx + 20, hiY + 34);
+        ctx.fillText(hc.tag, hx + 20, hiY + 38);
         ctx.fillStyle = '#ffffff';
-        ctx.font = '900 24px ' + FONT_DISPLAY;
-        ctx.fillText(fitTextTruncate(ctx, String(hc.name || ''), hiW - 40), hx + 20, hiY + 80);
+        ctx.font = '900 23px ' + FONT_DISPLAY;
+        ctx.fillText(fitTextTruncate(ctx, String(hc.name || ''), hiW - 92), hx + 20, hiY + 84);
         ctx.fillStyle = '#94a3b8';
         ctx.font = '700 15px ' + FONT_BODY;
-        ctx.fillText(fitTextTruncate(ctx, hc.stat, hiW - 40), hx + 20, hiY + 114);
+        ctx.fillText(fitTextTruncate(ctx, hc.stat, hiW - 40), hx + 20, hiY + 118);
         ctx.restore();
       });
     }
@@ -1953,11 +2146,36 @@ window.SMPL_STUDIO = (function () {
     var outName = 'SMPL-Tabela-' + lid + '-S' + (s.season || 56) + '.png';
     var posterTheme = viewerPlayerId ? getPlayerCosmetics(s, viewerPlayerId).posterThemeMeta : POSTER_THEMES_MAP['default'];
 
+    var crestSrc = (typeof window !== 'undefined' && window.SMPL_MEDIA && typeof window.SMPL_MEDIA.getDefaultCrest === 'function')
+      ? window.SMPL_MEDIA.getDefaultCrest(lid, lCfg)
+      : '';
+    var goldPath = String(lid).toUpperCase() === 'L1' ? './img/trophies/ekstraklasa-cup.jpg' : './img/trophies/division-gold.jpg';
+
     return waitFontsBrief().then(function () {
-      return loadSafeImage('./img/hero-league-stage-banner.jpg').then(function (bgImg) {
-        var res = buildPosterResult(renderStandingsCanvas(s, lid, lCfg, rows, bgImg, posterTheme), outName);
+      return Promise.all([
+        loadSafeImage('./img/hero-league-stage-banner.jpg'),
+        loadSafeImage(crestSrc),
+        loadSafeImage(goldPath),
+        loadSafeImage('./img/trophies/silver-cup.jpg'),
+        loadSafeImage('./img/trophies/bronze-cup.jpg'),
+        loadSafeImage('./img/trophies/golden-boot.jpg'),
+        loadSafeImage('./img/trophies/golden-gloves.jpg')
+      ]).then(function (loaded) {
+        var bgImg = loaded[0];
+        var extraAssets = {
+          crestImg: loaded[1],
+          goldImg: loaded[2],
+          silverImg: loaded[3],
+          bronzeImg: loaded[4],
+          bootImg: loaded[5],
+          glovesImg: loaded[6]
+        };
+        var res = buildPosterResult(renderStandingsCanvas(s, lid, lCfg, rows, bgImg, posterTheme, extraAssets), outName);
         if (!res.ok && bgImg) {
-          res = buildPosterResult(renderStandingsCanvas(s, lid, lCfg, rows, null, posterTheme), outName);
+          res = buildPosterResult(renderStandingsCanvas(s, lid, lCfg, rows, null, posterTheme, extraAssets), outName);
+        }
+        if (!res.ok) {
+          res = buildPosterResult(renderStandingsCanvas(s, lid, lCfg, rows, null, posterTheme, {}), outName);
         }
         return res;
       });
@@ -2021,11 +2239,12 @@ window.SMPL_STUDIO = (function () {
     ctx.fillRect(W / 2, 0, W / 2, H);
 
     // Center Broadcast Header
-    drawPillBadge(ctx, W / 2, 42, '⚡ HIT KOLEJKI • ' + String(lCfg.name || m.leagueId || 'L1').toUpperCase() + ' • SEZON ' + (s.season || 56) + (th.label ? (' • 🎨 ' + th.label) : ''), {
+    drawPillBadge(ctx, W / 2, 42, 'HIT KOLEJKI • ' + String(lCfg.name || m.leagueId || 'L1').toUpperCase() + ' • SEZON ' + (s.season || 56) + (th.label ? (' • ' + th.label) : ''), {
       align: 'center',
       bg: 'rgba(' + th.accentRgb + ', 0.16)',
       border: 'rgba(' + th.accentRgb + ', 0.48)',
       color: th.headerFill || '#fde047',
+      dotColor: th.accent || '#facc15',
       height: 34,
       padX: 22
     });
@@ -2037,7 +2256,7 @@ window.SMPL_STUDIO = (function () {
     ctx.restore();
 
     function drawSideCard(player, img, xCard, isHome) {
-      var wCard = 434;
+      var wCard = 426;
       var yCard = 152;
       var hCard = 434;
       var cx = xCard + wCard / 2;
@@ -2052,11 +2271,12 @@ window.SMPL_STUDIO = (function () {
       strokeRoundedRect(ctx, xCard, yCard, wCard, hCard, 24, borderCol, 2);
 
       // Top team role pill
-      drawPillBadge(ctx, cx, yCard + 18, isHome ? '🏠 GOSPODARZ' : '✈️ GOŚĆ', {
+      drawPillBadge(ctx, cx, yCard + 18, isHome ? 'DOM • GOSPODARZ' : 'WYJAZD • GOŚĆ', {
         align: 'center',
         bg: accentSoft,
         border: borderCol,
         color: accent,
+        dotColor: accent,
         height: 30,
         padX: 16,
         font: '800 13px ' + FONT_BODY
@@ -2089,48 +2309,100 @@ window.SMPL_STUDIO = (function () {
     }
 
     drawSideCard(hp, imgs && imgs[0], 46, true);
-    drawSideCard(ap, imgs && imgs[1], 720, false);
+    drawSideCard(ap, imgs && imgs[1], 728, false);
 
-    // Centerpiece energy beam + Hexagon medallion
+    // Centerpiece: Vector League Crest + TV Broadcast Scorebug + 3D Trophy Emblem
     ctx.save();
-    var beamGrad = ctx.createLinearGradient(600, 154, 600, 584);
+    var beamGrad = ctx.createLinearGradient(600, 150, 600, 590);
     beamGrad.addColorStop(0, 'rgba(250, 204, 21, 0)');
     beamGrad.addColorStop(0.5, 'rgba(250, 204, 21, 0.55)');
     beamGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
     ctx.strokeStyle = beamGrad;
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(600, 154);
-    ctx.lineTo(600, 584);
+    ctx.moveTo(600, 150);
+    ctx.lineTo(600, 590);
     ctx.stroke();
 
-    var hexCy = 368;
-    var hexR = 92;
-    drawHexagonPath(ctx, 600, hexCy, hexR);
-    var hexGrad = ctx.createLinearGradient(508, hexCy - hexR, 692, hexCy + hexR);
-    hexGrad.addColorStop(0, '#1e293b');
-    hexGrad.addColorStop(0.5, '#0b1326');
-    hexGrad.addColorStop(1, '#1a1205');
-    ctx.fillStyle = hexGrad;
-    ctx.fill();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = '#facc15';
-    ctx.stroke();
+    var crestImg = imgs && imgs[2];
+    var cup3dImg = imgs && imgs[3];
+    if (crestImg && crestImg.width && crestImg.height) {
+      try {
+        ctx.drawImage(crestImg, 600 - 38, 156, 76, 88);
+      } catch (eMc) {}
+    }
 
-    drawHexagonPath(ctx, 600, hexCy, hexR - 9);
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-    ctx.stroke();
+    var sbX = 486;
+    var sbY = 256;
+    var sbW = 228;
+    var sbH = 196;
+    var sbGrad = ctx.createLinearGradient(sbX, sbY, sbX, sbY + sbH);
+    sbGrad.addColorStop(0, 'rgba(15, 23, 42, 0.96)');
+    sbGrad.addColorStop(0.55, 'rgba(5, 9, 20, 0.98)');
+    sbGrad.addColorStop(1, 'rgba(20, 14, 5, 0.96)');
+    fillRoundedRect(ctx, sbX, sbY, sbW, sbH, 20, sbGrad);
+    strokeRoundedRect(ctx, sbX, sbY, sbW, sbH, 20, 'rgba(250, 204, 21, 0.72)', 2.4);
+    strokeRoundedRect(ctx, sbX + 5, sbY + 5, sbW - 10, sbH - 10, 16, 'rgba(255, 255, 255, 0.12)', 1);
 
+    // Top broadcast header bar inside scorebug
+    fillRoundedRect(ctx, sbX + 10, sbY + 10, sbW - 20, 28, 9, 'rgba(250, 204, 21, 0.14)');
     var isDone = (m.status === 'APPROVED' || m.status === 'WALKOVER');
-    var centerTxt = isDone ? ((m.homeScore || 0) + ' : ' + (m.awayScore || 0)) : 'VS';
-    ctx.textAlign = 'center';
+    var ledCol = m.status === 'WALKOVER' ? '#ef4444' : (isDone ? '#10b981' : '#facc15');
+    ctx.beginPath();
+    ctx.arc(sbX + 24, sbY + 24, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = ledCol;
+    ctx.fill();
+    ctx.textAlign = 'left';
     ctx.fillStyle = '#fde047';
-    ctx.font = '900 ' + (isDone ? 62 : 76) + 'px ' + FONT_DISPLAY;
-    ctx.fillText(centerTxt, 600, hexCy + (isDone ? 18 : 26));
+    ctx.font = '800 11px ' + FONT_BODY;
+    ctx.fillText(m.status === 'WALKOVER' ? 'WALKOWER • WO' : (isDone ? 'KONIEC • FT' : 'TRANSMISJA TV'), sbX + 35, sbY + 28);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillText('K' + (m.round || 1), sbX + sbW - 18, sbY + 28);
+
+    if (isDone) {
+      var hsVal = Number(m.homeScore || 0);
+      var asVal = Number(m.awayScore || 0);
+      fillRoundedRect(ctx, sbX + 16, sbY + 50, 84, 84, 14, hsVal > asVal ? 'rgba(250, 204, 21, 0.18)' : 'rgba(15, 23, 42, 0.92)');
+      strokeRoundedRect(ctx, sbX + 16, sbY + 50, 84, 84, 14, hsVal > asVal ? '#facc15' : 'rgba(148, 163, 184, 0.25)', 1.5);
+      fillRoundedRect(ctx, sbX + sbW - 100, sbY + 50, 84, 84, 14, asVal > hsVal ? 'rgba(56, 189, 248, 0.20)' : 'rgba(15, 23, 42, 0.92)');
+      strokeRoundedRect(ctx, sbX + sbW - 100, sbY + 50, 84, 84, 14, asVal > hsVal ? '#38bdf8' : 'rgba(148, 163, 184, 0.25)', 1.5);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = hsVal >= asVal ? '#fde047' : '#e2e8f0';
+      ctx.font = '900 54px ' + FONT_DISPLAY;
+      ctx.fillText(String(hsVal), sbX + 58, sbY + 111);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '900 34px ' + FONT_DISPLAY;
+      ctx.fillText(':', 600, sbY + 104);
+      ctx.fillStyle = asVal >= hsVal ? '#7dd3fc' : '#e2e8f0';
+      ctx.font = '900 54px ' + FONT_DISPLAY;
+      ctx.fillText(String(asVal), sbX + sbW - 58, sbY + 111);
+    } else {
+      drawHexagonPath(ctx, 600, sbY + 92, 46);
+      ctx.fillStyle = '#090f20';
+      ctx.fill();
+      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = '#facc15';
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fde047';
+      ctx.font = '900 42px ' + FONT_DISPLAY;
+      ctx.fillText('VS', 600, sbY + 107);
+    }
+
+    // Bottom scorebug strip with 3D trophy medallion in center
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#facc15';
+    ctx.font = '900 12px ' + FONT_DISPLAY;
+    ctx.fillText('DOM', sbX + 20, sbY + 168);
+    draw3dTrophyTileOnCanvas(ctx, cup3dImg, 600 - 18, sbY + 144, 36, 'rgba(250, 204, 21, 0.85)', 9, '3D');
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillText('WYJAZD', sbX + sbW - 20, sbY + 168);
 
     if (m.status === 'WALKOVER') {
-      drawPillBadge(ctx, 600, hexCy + 104, 'WALKOWER ' + (m.homeScore || 0) + ':' + (m.awayScore || 0) + ' WO', {
+      drawPillBadge(ctx, 600, 474, 'WALKOWER ' + (m.homeScore || 0) + ':' + (m.awayScore || 0) + ' WO', {
         align: 'center',
         bg: 'rgba(239, 68, 68, 0.2)',
         border: 'rgba(239, 68, 68, 0.55)',
@@ -2140,7 +2412,7 @@ window.SMPL_STUDIO = (function () {
         font: '800 13px ' + FONT_BODY
       });
     } else if (m.status === 'APPROVED') {
-      drawPillBadge(ctx, 600, hexCy + 104, 'WYNIK OFICJALNY', {
+      drawPillBadge(ctx, 600, 474, 'WYNIK OFICJALNY', {
         align: 'center',
         bg: 'rgba(16, 185, 129, 0.18)',
         border: 'rgba(16, 185, 129, 0.5)',
@@ -2150,7 +2422,7 @@ window.SMPL_STUDIO = (function () {
         font: '800 13px ' + FONT_BODY
       });
     } else {
-      drawPillBadge(ctx, 600, hexCy + 104, 'GRA DO 2 BRAMEK', {
+      drawPillBadge(ctx, 600, 474, 'GRA DO 2 BRAMEK', {
         align: 'center',
         bg: 'rgba(255, 255, 255, 0.08)',
         border: 'rgba(250, 204, 21, 0.35)',
@@ -2174,22 +2446,29 @@ window.SMPL_STUDIO = (function () {
     var lCfg = (s.leagues && s.leagues[m.leagueId]) ? s.leagues[m.leagueId] : { name: m.leagueId || 'L1' };
     var outName = 'SMPL-Hit-K' + (m.round || 1) + '-' + foldName(hp.name).replace(/\s+/g, '-') + '-vs-' + foldName(ap.name).replace(/\s+/g, '-') + '.png';
     var posterTheme = viewerPlayerId ? getPlayerCosmetics(s, viewerPlayerId).posterThemeMeta : POSTER_THEMES_MAP['default'];
+    var crestSrc = (typeof window !== 'undefined' && window.SMPL_MEDIA && typeof window.SMPL_MEDIA.getDefaultCrest === 'function')
+      ? window.SMPL_MEDIA.getDefaultCrest(m.leagueId || 'L1', lCfg)
+      : '';
+    var cupSrc = String(m.leagueId || 'L1').toUpperCase() === 'L1' ? './img/trophies/ekstraklasa-cup.jpg' : './img/trophies/division-gold.jpg';
 
     return waitFontsBrief().then(function () {
-      return loadSafeImage('./img/match-arena-banner.jpg').then(function (bgImg) {
-        return loadSafeImage(hp.avatar).then(function (hImg) {
-          return loadSafeImage(ap.avatar).then(function (aImg) {
-            var imgs = [hImg, aImg];
-            var res = buildPosterResult(renderMatchdayCanvas(s, m, hp, ap, lCfg, imgs, bgImg, posterTheme), outName);
-            if (!res.ok && (hImg || aImg)) {
-              res = buildPosterResult(renderMatchdayCanvas(s, m, hp, ap, lCfg, [], bgImg, posterTheme), outName);
-            }
-            if (!res.ok && bgImg) {
-              res = buildPosterResult(renderMatchdayCanvas(s, m, hp, ap, lCfg, [], null, posterTheme), outName);
-            }
-            return res;
-          });
-        });
+      return Promise.all([
+        loadSafeImage('./img/match-arena-banner.jpg'),
+        loadSafeImage(hp.avatar),
+        loadSafeImage(ap.avatar),
+        loadSafeImage(crestSrc),
+        loadSafeImage(cupSrc)
+      ]).then(function (loaded) {
+        var bgImg = loaded[0];
+        var imgs = [loaded[1], loaded[2], loaded[3], loaded[4]];
+        var res = buildPosterResult(renderMatchdayCanvas(s, m, hp, ap, lCfg, imgs, bgImg, posterTheme), outName);
+        if (!res.ok && (loaded[1] || loaded[2])) {
+          res = buildPosterResult(renderMatchdayCanvas(s, m, hp, ap, lCfg, [null, null, loaded[3], loaded[4]], bgImg, posterTheme), outName);
+        }
+        if (!res.ok && bgImg) {
+          res = buildPosterResult(renderMatchdayCanvas(s, m, hp, ap, lCfg, [], null, posterTheme), outName);
+        }
+        return res;
       });
     });
   }
@@ -2779,7 +3058,7 @@ window.SMPL_STUDIO = (function () {
     });
   }
 
-  function renderWrappedCanvas(wrapped, img, bgImg) {
+  function renderWrappedCanvas(wrapped, img, bgImg, extraAssets) {
     var W = 1080;
     var H = 1350;
     var canvas = document.createElement('canvas');
@@ -2788,6 +3067,7 @@ window.SMPL_STUDIO = (function () {
     var ctx = canvas.getContext('2d');
     if (!ctx) return null;
 
+    var assets = extraAssets || {};
     var player = wrapped.player || {};
     var th = wrapped.posterTheme || POSTER_THEMES_MAP['default'];
     paintStudioBackdrop(
@@ -2807,13 +3087,20 @@ window.SMPL_STUDIO = (function () {
       }
     );
 
-    // Header Identity Block (with circular portrait + chips)
+    // Header Identity Block (with circular portrait + chips + division crest)
     drawClippedAvatar(ctx, img, 128, 128, 60, String(player.name || 'S'), th.accent, '#172542');
 
-    drawPillBadge(ctx, 216, 56, '✨ SMPL WRAPPED • SEZON ' + wrapped.season + (th.label ? (' • 🎨 ' + th.label) : ''), {
+    if (assets.crestImg && assets.crestImg.width && assets.crestImg.height) {
+      try {
+        ctx.drawImage(assets.crestImg, W - 144, 58, 86, 100);
+      } catch (eWc) {}
+    }
+
+    drawPillBadge(ctx, 216, 56, 'SMPL WRAPPED • SEZON ' + wrapped.season + (th.label ? (' • ' + th.label) : ''), {
       bg: 'rgba(' + th.accentRgb + ', 0.16)',
       border: 'rgba(' + th.accentRgb + ', 0.45)',
       color: th.headerFill || '#fde047',
+      dotColor: th.accent || '#facc15',
       height: 32,
       padX: 16,
       font: '800 14px ' + FONT_BODY
@@ -2822,7 +3109,7 @@ window.SMPL_STUDIO = (function () {
     ctx.save();
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'left';
-    var pHead = fitFontSize(ctx, String(player.name || '').toUpperCase(), 48, 28, '900', FONT_DISPLAY, 790);
+    var pHead = fitFontSize(ctx, String(player.name || '').toUpperCase(), 48, 28, '900', FONT_DISPLAY, 700);
     ctx.fillText(pHead, 216, 136);
 
     var chipX = 216;
@@ -2929,7 +3216,7 @@ window.SMPL_STUDIO = (function () {
     var streak = Number(wrapped.maxWinStreak || 0);
     drawBentoCard(
       56, 472,
-      '🔥 SERIA BEZ PORAŻKI / ZWYCIĘSTW',
+      'SERIA BEZ PORAŻKI / ZWYCIĘSTW',
       '#f59e0b',
       streak > 0 ? (streak + (streak === 1 ? ' wygrana' : ' z rzędu')) : 'ROZGRZEWKA SEZONU',
       streak > 0 ? 'Najdłuższa zwycięska passa w S' + wrapped.season : 'Czas na pierwsze ligowe zwycięstwa!',
@@ -2945,15 +3232,18 @@ window.SMPL_STUDIO = (function () {
 
     drawBentoCard(
       552, 472,
-      '🏆 NAJWYŻSZE ZWYCIĘSTWO',
+      'NAJWYŻSZE ZWYCIĘSTWO',
       '#22c55e',
       wrapped.bestWin ? (wrapped.bestWin.myG + ' : ' + wrapped.bestWin.opG + '  W') : 'CZEKA NA 2:0',
-      wrapped.bestWin ? ('Przeciwko: ' + wrapped.bestWin.oppName) : 'Najlepszy mecz jeszcze przed Tobą!'
+      wrapped.bestWin ? ('Przeciwko: ' + wrapped.bestWin.oppName) : 'Najlepszy mecz jeszcze przed Tobą!',
+      function (bx, by) {
+        draw3dTrophyTileOnCanvas(ctx, assets.goldImg, bx + 408, by + 20, 44, 'rgba(34, 197, 94, 0.65)', 10, 'W');
+      }
     );
 
     drawBentoCard(
       56, 686,
-      '🎯 ULUBIONY RYWAL',
+      'ULUBIONY RYWAL (H2H)',
       '#38bdf8',
       wrapped.favoriteVictim ? String(wrapped.favoriteVictim.name || '') : 'BRAK DANYCH H2H',
       wrapped.favoriteVictim
@@ -2963,7 +3253,7 @@ window.SMPL_STUDIO = (function () {
 
     drawBentoCard(
       552, 686,
-      '⚔️ NAJTRUDNIEJSZY KOSZMAR',
+      'NAJTRUDNIEJSZY RYWAL (NEMEZIS)',
       '#fb7185',
       wrapped.nemesis ? String(wrapped.nemesis.name || '') : 'NIEPOKONANY!',
       wrapped.nemesis
@@ -2971,7 +3261,7 @@ window.SMPL_STUDIO = (function () {
         : 'Nikt jeszcze nie znalazł na Ciebie sposobu!'
     );
 
-    // Row 4: Career All-Time Showcase S1-S56
+    // Row 4: Career All-Time Showcase S1-S56 with 3D Trophy Pedestals
     var carGrad = ctx.createLinearGradient(56, 900, 1024, 1072);
     carGrad.addColorStop(0, 'rgba(250, 204, 21, 0.14)');
     carGrad.addColorStop(0.6, 'rgba(15, 23, 42, 0.90)');
@@ -2983,36 +3273,49 @@ window.SMPL_STUDIO = (function () {
     ctx.fillStyle = '#fde047';
     ctx.font = '800 15px ' + FONT_BODY;
     ctx.textAlign = 'left';
-    ctx.fillText('🏛️ KARIERA WSZECH CZASÓW (SEZONY S1–S56)', 86, 938);
+    ctx.fillText('KARIERA WSZECH CZASÓW & TROFEA 3D (SEZONY S1–S56)', 86, 938);
 
     if (wrapped.careerEntry) {
       var ce = wrapped.careerEntry;
       var cPts = ce.total != null ? ce.total : (ce.points != null ? ce.points : 0);
       drawPillBadge(ctx, 86, 964, '#' + ce.rank + ' W HISTORII', {
-        bg: 'rgba(250, 204, 21, 0.22)', border: '#facc15', color: '#fde047', height: 64, padX: 26, font: '900 30px ' + FONT_DISPLAY
+        bg: 'rgba(250, 204, 21, 0.22)', border: '#facc15', color: '#fde047', height: 64, padX: 22, font: '900 28px ' + FONT_DISPLAY
       });
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = '900 36px ' + FONT_DISPLAY;
-      ctx.fillText(String(cPts) + ' PKT', 390, 1004);
+      ctx.font = '900 34px ' + FONT_DISPLAY;
+      ctx.fillText(String(cPts) + ' PKT', 362, 1004);
       ctx.fillStyle = '#94a3b8';
-      ctx.font = '700 16px ' + FONT_BODY;
-      ctx.fillText('Suma punktów S1–S55', 390, 1032);
+      ctx.font = '700 15px ' + FONT_BODY;
+      ctx.fillText('Suma punktów S1–S55', 362, 1032);
 
       ctx.fillStyle = '#38bdf8';
-      ctx.font = '900 36px ' + FONT_DISPLAY;
-      ctx.fillText(String(ce.matches || 0) + ' M', 626, 1004);
+      ctx.font = '900 34px ' + FONT_DISPLAY;
+      ctx.fillText(String(ce.matches || 0) + ' M', 562, 1004);
       ctx.fillStyle = '#94a3b8';
-      ctx.font = '700 16px ' + FONT_BODY;
-      ctx.fillText('Rozegranych meczów', 626, 1032);
+      ctx.font = '700 15px ' + FONT_BODY;
+      ctx.fillText('Rozegranych meczów', 562, 1032);
 
-      var medals = '🥇' + (ce.gold || 0) + '  🥈' + (ce.silver || 0) + '  🥉' + (ce.bronze || 0);
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '800 24px ' + FONT_BODY;
-      ctx.fillText(medals, 830, 1004);
+      var medalSpec = [
+        { img: assets.goldImg, cnt: ce.gold || 0, border: 'rgba(250, 204, 21, 0.82)', txtCol: '#fde047', code: '1' },
+        { img: assets.silverImg, cnt: ce.silver || 0, border: 'rgba(226, 232, 240, 0.8)', txtCol: '#e2e8f0', code: '2' },
+        { img: assets.bronzeImg, cnt: ce.bronze || 0, border: 'rgba(251, 146, 60, 0.8)', txtCol: '#fdba74', code: '3' }
+      ];
+      medalSpec.forEach(function (ms, mIdx) {
+        var mx = 740 + mIdx * 88;
+        var my = 960;
+        fillRoundedRect(ctx, mx, my, 80, 50, 12, 'rgba(6, 10, 22, 0.92)');
+        strokeRoundedRect(ctx, mx, my, 80, 50, 12, ms.border, 1.4);
+        draw3dTrophyTileOnCanvas(ctx, ms.img, mx + 6, my + 6, 38, ms.border, 8, ms.code);
+        ctx.fillStyle = ms.txtCol;
+        ctx.font = '900 22px ' + FONT_DISPLAY;
+        ctx.textAlign = 'center';
+        ctx.fillText(String(ms.cnt), mx + 60, my + 33);
+      });
+      ctx.textAlign = 'left';
       ctx.fillStyle = '#94a3b8';
-      ctx.font = '700 16px ' + FONT_BODY;
-      ctx.fillText('Medale ligowe', 830, 1032);
+      ctx.font = '700 15px ' + FONT_BODY;
+      ctx.fillText('Trofea 3D (Złoto / Srebro / Brąz)', 740, 1036);
     } else {
       ctx.fillStyle = '#ffffff';
       ctx.font = '900 36px ' + FONT_DISPLAY;
@@ -3033,7 +3336,7 @@ window.SMPL_STUDIO = (function () {
     ctx.textAlign = 'left';
     ctx.fillStyle = '#c084fc';
     ctx.font = '800 15px ' + FONT_BODY;
-    ctx.fillText('🎖️ OSIĄGNIĘCIA & ODZNAKI', 84, 1134);
+    ctx.fillText('KAMIENIE MILOWE & ODZNAKI', 84, 1134);
     ctx.fillStyle = '#ffffff';
     ctx.font = '900 40px ' + FONT_DISPLAY;
     ctx.fillText(achUnl + ' / ' + achTot + ' odznak', 84, 1190);
@@ -3052,7 +3355,7 @@ window.SMPL_STUDIO = (function () {
     ctx.textAlign = 'left';
     ctx.fillStyle = '#fde047';
     ctx.font = '800 15px ' + FONT_BODY;
-    ctx.fillText('🪙 SKARBIEC SMPL COINS', 644, 1134);
+    ctx.fillText('SKARBIEC SMPL COINS', 644, 1134);
     ctx.fillStyle = '#ffffff';
     ctx.font = '900 44px ' + FONT_DISPLAY;
     ctx.fillText(coinBal + ' COINS', 644, 1192);
@@ -3067,19 +3370,39 @@ window.SMPL_STUDIO = (function () {
   function generateWrappedPosterPng(wrapped) {
     if (typeof document === 'undefined' || !wrapped) return Promise.resolve({ ok: false, error: 'Brak danych Wrapped.' });
     var outName = 'SMPL-Wrapped-S' + wrapped.season + '-' + foldName((wrapped.player && wrapped.player.name) || 'Gracz').replace(/\s+/g, '-') + '.png';
+    var lid = String((wrapped.player && wrapped.player.leagueId) || 'L1').toUpperCase();
+    var crestSrc = (typeof window !== 'undefined' && window.SMPL_MEDIA && typeof window.SMPL_MEDIA.getDefaultCrest === 'function')
+      ? window.SMPL_MEDIA.getDefaultCrest(lid, null)
+      : '';
 
     return waitFontsBrief().then(function () {
-      return loadSafeImage('./img/hall-of-fame-bg.jpg').then(function (bgImg) {
-        return loadSafeImage(wrapped.player && wrapped.player.avatar).then(function (img) {
-          var res = buildPosterResult(renderWrappedCanvas(wrapped, img, bgImg), outName);
-          if (!res.ok && img) {
-            res = buildPosterResult(renderWrappedCanvas(wrapped, null, bgImg), outName);
-          }
-          if (!res.ok && bgImg) {
-            res = buildPosterResult(renderWrappedCanvas(wrapped, null, null), outName);
-          }
-          return res;
-        });
+      return Promise.all([
+        loadSafeImage('./img/hall-of-fame-bg.jpg'),
+        loadSafeImage(wrapped.player && wrapped.player.avatar),
+        loadSafeImage(crestSrc),
+        loadSafeImage('./img/trophies/ekstraklasa-cup.jpg'),
+        loadSafeImage('./img/trophies/silver-cup.jpg'),
+        loadSafeImage('./img/trophies/bronze-cup.jpg')
+      ]).then(function (loaded) {
+        var bgImg = loaded[0];
+        var img = loaded[1];
+        var extraAssets = {
+          crestImg: loaded[2],
+          goldImg: loaded[3],
+          silverImg: loaded[4],
+          bronzeImg: loaded[5]
+        };
+        var res = buildPosterResult(renderWrappedCanvas(wrapped, img, bgImg, extraAssets), outName);
+        if (!res.ok && img) {
+          res = buildPosterResult(renderWrappedCanvas(wrapped, null, bgImg, extraAssets), outName);
+        }
+        if (!res.ok && bgImg) {
+          res = buildPosterResult(renderWrappedCanvas(wrapped, null, null, extraAssets), outName);
+        }
+        if (!res.ok) {
+          res = buildPosterResult(renderWrappedCanvas(wrapped, null, null, {}), outName);
+        }
+        return res;
       });
     });
   }
@@ -3243,6 +3566,21 @@ window.SMPL_STUDIO = (function () {
    * Uwaga: opisujemy wyłącznie funkcje i poprawki dla graczy (zero wewnętrznych detali serwera).
    */
   var BUILTIN_PLAYER_UPDATES = [
+    {
+      id: 'BUILTIN_V2_29',
+      version: 'V2.29',
+      date: '2026-12-07',
+      category: 'ULEPSZENIE',
+      title: '🏆 Finałowy Szlif AAA V2.29: Scena 3D Złotej Piłki, Pajączek Radarowy UT & H2H, Trofea 3D na Wszystkich PNG i Żywe Miniatury Sklepiku!',
+      summary: 'Wdrożyliśmy komplet głębokich ulepszeń wizualnych w pozostałych modułach portalu: od sceny 3D w plebiscycie Złotej Piłki i telewizyjnej drabinki Pucharu Ligi KO, przez sześciokątny wykres radarowy 6 statystyk UT i H2H, aż po trofea 3D na wszystkich plakatach PNG oraz żywe miniatury w Sklepiku Coins i Szufladzie Ustawień!',
+      highlights: [
+        'Scena 3D Złotej Piłki & Telewizyjna Drabinka Pucharu Ligi KO: powiększalna rzeźba 3D Złotej Piłki w banerze i na podium, kołowe wskaźniki SI 0–100 pkt, mini-piedestały 3D w Konkursach oraz drabinka pucharowa KO w stylu transmisji Ligi Mistrzów.',
+        'Sześciokątny Radar 6 Atrybutów UT (`ATA/SKT/FOR/DEF/MEN/DOS`) & Plakaty PNG z Pucharami 3D: „pajączek” statystyk na każdej Karcie UT i w porównywarkach 1v1 (Archiwum + H2H), a generatory „Tabela PNG”, „Hit Kolejki VS PNG” i „SMPL Wrapped PNG” rysują teraz prawdziwe puchary 3D, herby dywizji i tablicowy Scorebug TV!',
+        'Żywe Miniatury w Sklepiku `SMPL Coins` & Karty Motywów w Menu: interaktywne mini-podglądy ramek UT, animowanego blasku nicku, skórek PNG, odznak, tytułów i dźwięków przed zakupem oraz wizualne próbki 5 motywów w Szufladzie Ustawień.'
+      ],
+      author: 'Szymon Komenda & Zespół SMPL',
+      isBuiltin: true
+    },
     {
       id: 'BUILTIN_V2_28',
       version: 'V2.28',
@@ -3992,6 +4330,7 @@ window.SMPL_STUDIO = (function () {
     calculatePlayerAchievements: calculatePlayerAchievements,
     computePlayerCareerTrajectory: computePlayerCareerTrajectory,
     renderCareerTrajectorySvg: renderCareerTrajectorySvg,
+    renderUtAttributesRadarSvg: renderUtAttributesRadarSvg,
     computeHistoricalH2H: computeHistoricalH2H,
     computeAllTimeSeasonRecords: computeAllTimeSeasonRecords,
     computeWeeklyTotwCandidates: computeWeeklyTotwCandidates,

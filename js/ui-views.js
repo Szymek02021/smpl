@@ -2135,8 +2135,32 @@ window.SMPL_VIEWS = (function () {
             ${renderComparisonBar('Bramki Zdobyte (BZ)', statsA.BZ || 0, statsB.BZ || 0, true)}
             ${renderComparisonBar('Średnia Goli Zdobytych / Mecz', statsA.goalsForAvg || 0, statsB.goalsForAvg || 0, true)}
             ${renderComparisonBar('Średnia Goli Straconych / Mecz', statsA.goalsAgainstAvg || 0, statsB.goalsAgainstAvg || 0, false)}
-            ${renderComparisonBar('Czyste Konta (Żelazna Kurtyna)', statsA.cleanSheets || 0, statsB.cleanSheets || 0, true, ' 🧤')}
+            ${renderComparisonBar('Czyste Konta (Żelazna Kurtyna)', statsA.cleanSheets || 0, statsB.cleanSheets || 0, true, ' CK')}
           </div>
+          ${(() => {
+            const utCardA = (window.SMPL_ENGINE && typeof window.SMPL_ENGINE.calculatePlayerUTCard === 'function')
+              ? window.SMPL_ENGINE.calculatePlayerUTCard(state, pAId)
+              : null;
+            const utCardB = (window.SMPL_ENGINE && typeof window.SMPL_ENGINE.calculatePlayerUTCard === 'function')
+              ? window.SMPL_ENGINE.calculatePlayerUTCard(state, pBId)
+              : null;
+            if (!utCardA || !utCardB || !window.SMPL_STUDIO || typeof window.SMPL_STUDIO.renderUtAttributesRadarSvg !== 'function') return '';
+            return `
+              <div class="mt-5 pt-5 border-t border-white/10">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                  <h4 class="font-display font-black text-xs sm:text-sm uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                    ${window.SMPL_MEDIA && window.SMPL_MEDIA.uiIconSvgHtml ? window.SMPL_MEDIA.uiIconSvgHtml('ui-radar', 14) : ''}
+                    <span>Radar 6 Atrybutów UT 1v1</span>
+                  </h4>
+                  <div class="flex items-center gap-2 text-[11px] font-display font-black font-mono-num">
+                    <span class="px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-300 border border-amber-400/45">${escapeHtml(playerA.name.split(' ')[0])}: ${utCardA.ovr} OVR</span>
+                    <span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/45">${escapeHtml(playerB.name.split(' ')[0])}: ${utCardB.ovr} OVR</span>
+                  </div>
+                </div>
+                ${window.SMPL_STUDIO.renderUtAttributesRadarSvg(utCardA.attributes, utCardB.attributes, playerA.name, playerB.name)}
+              </div>
+            `;
+          })()}
         </div>
 
         <!-- Kolumna prawa: Bezpośredni Bilans H2H i Historia Spotkań -->
@@ -2962,6 +2986,11 @@ window.SMPL_VIEWS = (function () {
                   </div>
                 </div>
 
+                ${
+                  window.SMPL_STUDIO && typeof window.SMPL_STUDIO.renderUtAttributesRadarSvg === 'function'
+                    ? `<div class="mb-4">${window.SMPL_STUDIO.renderUtAttributesRadarSvg(utData.attributes, cmpUt.attributes, p.name + ' (' + utData.ovr + ')', cmpUt.player.name + ' (' + cmpUt.ovr + ')')}</div>`
+                    : ''
+                }
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div class="space-y-2 text-xs font-mono-num">
                     ${cmpRows.map((cr) => {
@@ -3709,12 +3738,14 @@ window.SMPL_VIEWS = (function () {
 
           ${window.SMPL_SECURITY && typeof window.SMPL_SECURITY.renderProfileTrustCardHtml === 'function' ? window.SMPL_SECURITY.renderProfileTrustCardHtml() : ''}
 
-          <!-- Raport Mentalny, Ulubiony Rywal i Nemezis / Analiza Kariery -->
+          <!-- Raport Mentalny, Pajączek 6 Statystyk UT, Ulubiony Rywal i Nemezis / Analiza Kariery -->
           <div class="glass-panel rounded-2xl p-5 mt-5 border border-white/10 space-y-3 text-xs">
-            <h3 class="font-display font-black text-sm uppercase text-amber-300 tracking-wider border-b border-white/10 pb-2">
-              📊 ${isArchOnly ? 'Raport Skautingowy z Archiwum S1–S55' : 'Raport Analityczny z Arkusza SMPL'}
+            <h3 class="font-display font-black text-sm uppercase text-amber-300 tracking-wider border-b border-white/10 pb-2 flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5">${window.SMPL_MEDIA && window.SMPL_MEDIA.uiIconSvgHtml ? window.SMPL_MEDIA.uiIconSvgHtml('ui-radar', 15) : ''}<span>${isArchOnly ? 'Radar UT &amp; Skauting S1–S55' : 'Radar UT &amp; Analiza SMPL'}</span></span>
+              <span class="text-[10px] font-mono-num text-amber-200/90">${utData.ovr} OVR</span>
             </h3>
-            <div class="flex items-start justify-between gap-2">
+            ${window.SMPL_STUDIO && typeof window.SMPL_STUDIO.renderUtAttributesRadarSvg === 'function' ? window.SMPL_STUDIO.renderUtAttributesRadarSvg(attr, null, p.name, '') : ''}
+            <div class="flex items-start justify-between gap-2 pt-1">
               <span class="text-slate-400">⚡ Styl Gry:</span>
               <span class="font-bold text-white text-right">${escapeHtml(utData.playstyle)}</span>
             </div>
@@ -4227,31 +4258,52 @@ window.SMPL_VIEWS = (function () {
     const overallTop = gbData.overallLeader || null;
     const topBd = (aiTop && aiTop.aiBreakdown) || { pointsPower: 0, attackPower: 0, defensePower: 0, formConsistency: 0, fairPlayScore: 0 };
 
+    const gbSeasonNum = (state.goldenBall && state.goldenBall.season) || state.season || 56;
+    const gbHeroHolder = (winnerPlayer && winnerPlayer.name) || (overallTop && overallTop.name) || 'Plebiscyt SMPL';
+    const gbSafeHolder = escapeJsAttrQuote(gbHeroHolder);
+    const gbMedia = window.SMPL_MEDIA || null;
+    const gb3dHeroPedestal = (gbMedia && typeof gbMedia.renderTrophy3DPedestalHtml === 'function')
+      ? gbMedia.renderTrophy3DPedestalHtml({ id: 'tr_ballon_dor_hero', title: 'Złota Piłka SMPL' }, 82, 'smpl-gb-hero-pedestal')
+      : '';
+
     return `
-      <!-- Banner Plebiscytu Złota Piłka SMPL -->
+      <!-- Banner Plebiscytu Złota Piłka SMPL ze Sceną 3D -->
       <div class="goldenball-showcase-banner rounded-3xl p-5 sm:p-7 mb-6">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div>
-            <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-display font-black text-xs uppercase tracking-widest">
-              🏆⚽ OFICJALNY PLEBISCYT SCORE MATCH LIGA (SEZON ${(state.goldenBall && state.goldenBall.season) || state.season || 56})
-            </span>
-            <h2 class="font-display font-black text-2xl sm:text-3xl text-white uppercase mt-2">
-              Złota Piłka — Ranking SI & Społeczności
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-200 mt-1 max-w-3xl">
-              Nowe, sprawiedliwe zasady Złotej Piłki (Sezon ${(state.goldenBall && state.goldenBall.season) || state.season || 56}): ranking łączy <strong>analitykę boiskową SI (${gbData.meritWeightPct}%)</strong> z <strong>głosami graczy (${gbData.voteWeightPct}%)</strong>. Obowiązuje ścisły limit: <strong>1 gracz = 1 głos</strong> oraz <strong>zakaz głosowania na siebie</strong>!
-            </p>
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+            <button
+              type="button"
+              onclick="SMPL_APP.openTrophy3DModal('ballon-dor', 'ZŁOTA PIŁKA SMPL', 'Oficjalny Plebiscyt Złotej Piłki Score Match Liga', 'Sezon ${gbSeasonNum}', '${gbSafeHolder}')"
+              class="smpl-gb-3d-stage-btn self-start sm:self-center"
+              title="Kliknij, aby obejrzeć rzeźbę 3D Złotej Piłki SMPL w pełnym powiększeniu"
+            >
+              ${gb3dHeroPedestal}
+              <span class="smpl-gb-3d-stage-tag">3D SCENA ↗</span>
+            </button>
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-display font-black text-xs uppercase tracking-widest">
+                ${gbMedia && gbMedia.medalSvgUseHtml ? gbMedia.medalSvgUseHtml('gold-cup', 14) : ''}
+                <span>OFICJALNY PLEBISCYT SCORE MATCH LIGA (SEZON ${gbSeasonNum})</span>
+              </span>
+              <h2 class="font-display font-black text-2xl sm:text-3xl text-white uppercase mt-2">
+                Złota Piłka 3D — Ranking SI &amp; Społeczności
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-200 mt-1 max-w-3xl">
+                Nowe, sprawiedliwe zasady Złotej Piłki (Sezon ${gbSeasonNum}): ranking łączy <strong>analitykę boiskową SI (${gbData.meritWeightPct}%)</strong> z <strong>głosami graczy (${gbData.voteWeightPct}%)</strong>. Obowiązuje ścisły limit: <strong>1 gracz = 1 głos</strong> oraz <strong>zakaz głosowania na siebie</strong>!
+              </p>
+            </div>
           </div>
           <div class="flex flex-wrap items-center gap-3">
             <div class="px-4 py-2.5 rounded-2xl bg-slate-950/90 border border-amber-400/40 text-center">
               <div class="text-[10px] font-display uppercase text-slate-400">Ważnych głosów (1/1)</div>
-              <div class="font-display font-black text-2xl text-amber-300">${gbData.totalVotes}</div>
-              ${blockedCount > 0 ? `<div class="text-[10px] text-emerald-400 font-bold">🛡️ Odrzucono ${blockedCount} dupl./auto</div>` : ''}
+              <div class="font-display font-black text-2xl text-amber-300 font-mono-num">${gbData.totalVotes}</div>
+              ${blockedCount > 0 ? `<div class="text-[10px] text-emerald-400 font-bold">Odrzucono ${blockedCount} dupl./auto</div>` : ''}
             </div>
             ${
               isAdmin
-                ? `<button onclick="SMPL_APP.handleAdminAwardGoldenBall()" class="btn-league px-4 py-3 rounded-2xl text-xs font-display font-black uppercase shadow-xl">
-                     👑 Wręcz Złotą Piłkę Liderowi (#1)
+                ? `<button onclick="SMPL_APP.handleAdminAwardGoldenBall()" class="btn-league px-4 py-3 rounded-2xl text-xs font-display font-black uppercase shadow-xl inline-flex items-center gap-1.5">
+                     ${gbMedia && gbMedia.medalSvgUseHtml ? gbMedia.medalSvgUseHtml('gold-cup', 14) : ''}
+                     <span>Wręcz Złotą Piłkę Liderowi (#1)</span>
                    </button>`
                 : ''
             }
@@ -4259,8 +4311,9 @@ window.SMPL_VIEWS = (function () {
         </div>
         ${
           winnerPlayer
-            ? `<div class="mt-4 p-3.5 rounded-2xl bg-amber-400/20 border border-amber-400 text-amber-200 text-xs sm:text-sm font-bold flex items-center gap-2">
-                 <span>👑 OFICJALNY LAUREAT ZŁOTEJ PIŁKI SCORE MATCH LIGA: <strong>${escapeHtml(winnerPlayer.name)} (@${escapeHtml(winnerPlayer.nick)})</strong>! Trofeum zostało dopisane do Gabloty Gracza.</span>
+            ? `<div class="mt-4 p-3.5 rounded-2xl bg-amber-400/20 border border-amber-400 text-amber-200 text-xs sm:text-sm font-bold flex items-center gap-2.5">
+                 ${gbMedia && gbMedia.renderTrophy3DPedestalHtml ? gbMedia.renderTrophy3DPedestalHtml({ id: 'tr_ballon_dor_win', title: 'Złota Piłka' }, 38) : ''}
+                 <span>OFICJALNY LAUREAT ZŁOTEJ PIŁKI SCORE MATCH LIGA: <strong>${escapeHtml(winnerPlayer.name)} (@${escapeHtml(winnerPlayer.nick)})</strong>! Trofeum 3D zostało dopisane do Gabloty Gracza.</span>
                </div>`
             : ''
         }
@@ -4270,53 +4323,52 @@ window.SMPL_VIEWS = (function () {
       <div class="glass-panel rounded-3xl p-5 sm:p-6 mb-6 border border-sky-500/40 bg-slate-950/90">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4 pb-3 border-b border-white/10">
           <div>
-            <div class="text-[11px] font-display uppercase tracking-widest text-sky-300 font-bold">🤖 Analityka Boiskowa SI • Kto Najbardziej Zasługuje na Złotą Piłkę?</div>
+            <div class="text-[11px] font-display uppercase tracking-widest text-sky-300 font-bold inline-flex items-center gap-1.5">
+              ${gbMedia && gbMedia.uiIconSvgHtml ? gbMedia.uiIconSvgHtml('ui-bot', 14) : ''}
+              <span>Analityka Boiskowa SI • Kto Najbardziej Zasługuje na Złotą Piłkę?</span>
+            </div>
             <h3 class="font-display font-black text-lg text-white mt-0.5">Model Oceny Zasług MVP (0–100 pkt)</h3>
-            <p class="text-[11px] text-slate-400">Wagi obliczeń: Dominacja i Liga (34%) • Atak BZ/M (22%) • Obrona & CK (18%) • Forma (16%) • Fair Play (10%). Poziom L1 ma pełny mnożnik ×1.00.</p>
+            <p class="text-[11px] text-slate-400">Wagi obliczeń: Dominacja i Liga (34%) • Atak BZ/M (22%) • Obrona &amp; CK (18%) • Forma (16%) • Fair Play (10%). Poziom L1 ma pełny mnożnik ×1.00.</p>
           </div>
           <button
             type="button"
             onclick="SMPL_APP.handleGoldenBallAiAnalysis()"
-            class="px-4 py-2.5 rounded-xl bg-sky-600/25 hover:bg-sky-600/40 border border-sky-500/40 text-sky-300 font-display font-black text-xs uppercase shadow-lg transition shrink-0"
+            class="px-4 py-2.5 rounded-xl bg-sky-600/25 hover:bg-sky-600/40 border border-sky-500/40 text-sky-300 font-display font-black text-xs uppercase shadow-lg transition shrink-0 inline-flex items-center gap-1.5"
           >
-            ${gbFormState && gbFormState.aiAnalysisLoading ? '⏳ Vanessa analizuje statystyki...' : '🤖 Poproś Vanessę AI o pełny werdykt'}
+            ${gbMedia && gbMedia.uiIconSvgHtml ? gbMedia.uiIconSvgHtml('ui-bot', 14) : ''}
+            <span>${gbFormState && gbFormState.aiAnalysisLoading ? 'Vanessa analizuje statystyki...' : 'Poproś Vanessę AI o pełny werdykt'}</span>
           </button>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="p-4 rounded-2xl bg-slate-950/85 border border-amber-400/40">
-            <div class="text-[10px] font-display uppercase text-amber-300 font-bold">👑 Lider Łączny Złotej Piłki</div>
+            <div class="text-[10px] font-display uppercase text-amber-300 font-bold inline-flex items-center gap-1">${gbMedia && gbMedia.medalSvgUseHtml ? gbMedia.medalSvgUseHtml('gold-cup', 12) : ''}<span>Lider Łączny Złotej Piłki</span></div>
             ${
               overallTop
                 ? `<div class="flex items-center justify-between gap-2 mt-2">
-                     <div>
-                       <div class="font-display font-black text-base text-white">${escapeHtml(overallTop.name)}</div>
+                     <div class="min-w-0">
+                       <div class="font-display font-black text-base text-white truncate">${escapeHtml(overallTop.name)}</div>
                        <div class="text-[11px] text-slate-400">${overallTop.leagueId} Poz. #${overallTop.leaguePos} • ${overallTop.PKT} PKT</div>
+                       <div class="text-[10px] text-amber-200/90 mt-0.5">SI ${overallTop.meritScore} • ${overallTop.votes} gł.</div>
                      </div>
-                     <div class="text-right">
-                       <div class="font-display font-black text-2xl text-amber-300 font-mono-num">${overallTop.finalScore}</div>
-                       <div class="text-[10px] text-slate-400">SI ${overallTop.meritScore} • ${overallTop.votes} gł.</div>
-                     </div>
+                     ${gbMedia && gbMedia.siRadialGaugeSvgHtml ? gbMedia.siRadialGaugeSvgHtml(overallTop.finalScore, '#facc15', 56, 'PKT') : `<div class="font-display font-black text-2xl text-amber-300 font-mono-num">${overallTop.finalScore}</div>`}
                    </div>`
                 : '<div class="text-xs text-slate-400 mt-2">Brak aktywnych kandydatów w sezonie.</div>'
             }
           </div>
 
           <div class="p-4 rounded-2xl bg-slate-950/85 border border-sky-500/40">
-            <div class="text-[10px] font-display uppercase text-sky-300 font-bold">🧠 #1 Najlepsze Statystyki (SI)</div>
+            <div class="text-[10px] font-display uppercase text-sky-300 font-bold inline-flex items-center gap-1">${gbMedia && gbMedia.uiIconSvgHtml ? gbMedia.uiIconSvgHtml('ui-chart', 12) : ''}<span>#1 Najlepsze Statystyki (SI)</span></div>
             ${
               aiTop
                 ? `<div class="flex items-center justify-between gap-2 mt-2">
-                     <div>
-                       <div class="font-display font-black text-base text-white">${escapeHtml(aiTop.name)}</div>
+                     <div class="min-w-0">
+                       <div class="font-display font-black text-base text-white truncate">${escapeHtml(aiTop.name)}</div>
                        <div class="text-[11px] text-emerald-400 font-bold">${aiTop.M}M • ${aiTop.ppg} PKT/M • ${aiTop.cleanSheets} CK</div>
                      </div>
-                     <div class="text-right">
-                       <div class="font-display font-black text-2xl text-sky-300 font-mono-num">${aiTop.meritScore}</div>
-                       <div class="text-[10px] text-slate-400">/ 100 SI</div>
-                     </div>
+                     ${gbMedia && gbMedia.siRadialGaugeSvgHtml ? gbMedia.siRadialGaugeSvgHtml(aiTop.meritScore, '#38bdf8', 56, 'SI') : `<div class="font-display font-black text-2xl text-sky-300 font-mono-num">${aiTop.meritScore}</div>`}
                    </div>
-                   <div class="mt-2.5 grid grid-cols-5 gap-1 text-center text-[10px]">
+                   <div class="mt-2.5 grid grid-cols-5 gap-1 text-center text-[10px] font-mono-num">
                      <div class="p-1 rounded bg-slate-900"><div class="text-slate-400">PKT</div><div class="font-bold text-amber-300">${topBd.pointsPower}</div></div>
                      <div class="p-1 rounded bg-slate-900"><div class="text-slate-400">ATA</div><div class="font-bold text-rose-300">${topBd.attackPower}</div></div>
                      <div class="p-1 rounded bg-slate-900"><div class="text-slate-400">DEF</div><div class="font-bold text-sky-300">${topBd.defensePower}</div></div>
@@ -4328,18 +4380,16 @@ window.SMPL_VIEWS = (function () {
           </div>
 
           <div class="p-4 rounded-2xl bg-slate-950/85 border border-emerald-400/40">
-            <div class="text-[10px] font-display uppercase text-emerald-300 font-bold">🗳️ Lider Głosów Kibiców (1/1)</div>
+            <div class="text-[10px] font-display uppercase text-emerald-300 font-bold inline-flex items-center gap-1">${gbMedia && gbMedia.uiIconSvgHtml ? gbMedia.uiIconSvgHtml('ui-users', 12) : ''}<span>Lider Głosów Kibiców (1/1)</span></div>
             ${
               fanTop
                 ? `<div class="flex items-center justify-between gap-2 mt-2">
-                     <div>
-                       <div class="font-display font-black text-base text-white">${escapeHtml(fanTop.name)}</div>
+                     <div class="min-w-0">
+                       <div class="font-display font-black text-base text-white truncate">${escapeHtml(fanTop.name)}</div>
                        <div class="text-[11px] text-slate-400">${fanTop.leagueId} • SI ${fanTop.meritScore}/100</div>
+                       <div class="text-[10px] text-emerald-300 font-bold mt-0.5">${fanTop.votes} ważnych głosów</div>
                      </div>
-                     <div class="text-right">
-                       <div class="font-display font-black text-2xl text-emerald-300 font-mono-num">${fanTop.votes}</div>
-                       <div class="text-[10px] text-slate-400">${fanTop.votePct}% ważnych</div>
-                     </div>
+                     ${gbMedia && gbMedia.siRadialGaugeSvgHtml ? gbMedia.siRadialGaugeSvgHtml(fanTop.votePct, '#34d399', 56, '% GŁ') : `<div class="font-display font-black text-2xl text-emerald-300 font-mono-num">${fanTop.votes}</div>`}
                    </div>`
                 : '<div class="text-xs text-slate-400 mt-2">Brak ważnych głosów społeczności — głosuj poniżej!</div>'
             }
@@ -4350,7 +4400,7 @@ window.SMPL_VIEWS = (function () {
           gbFormState && gbFormState.aiAnalysisText
             ? `<div id="gb-ai-report-box" class="mt-4 p-4 rounded-2xl bg-slate-950/95 border border-sky-500/40 text-xs sm:text-sm text-slate-100 leading-relaxed whitespace-pre-wrap">
                  <div class="flex items-center justify-between gap-2 mb-1.5 pb-1.5 border-b border-white/10">
-                   <span class="font-display font-black text-xs uppercase text-sky-300">💋 Werdykt Analityczny — ${escapeHtml(gbFormState.aiAnalysisSource || 'Silnik Analityczny SMPL')}</span>
+                   <span class="font-display font-black text-xs uppercase text-sky-300">Werdykt Analityczny — ${escapeHtml(gbFormState.aiAnalysisSource || 'Silnik Analityczny SMPL')}</span>
                  </div>
                  ${escapeHtml(gbFormState.aiAnalysisText)}
                </div>`
@@ -4358,27 +4408,51 @@ window.SMPL_VIEWS = (function () {
         }
       </div>
 
-      <!-- Podium Top 3 Złotej Piłki (Ranking Łączny) -->
+      <!-- Podium Top 3 Złotej Piłki 3D (Ranking Łączny) -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
         ${top3
           .map((c, idx) => {
-            const labels = ['👑 #1 FAWORYT ZŁOTEJ PIŁKI', '🥈 #2 DRUGIE MIEJSCE', '🥉 #3 TRZECIE MIEJSCE'];
+            const labels = ['#1 FAWORYT ZŁOTEJ PIŁKI', '#2 DRUGIE MIEJSCE', '#3 TRZECIE MIEJSCE'];
+            const medalKinds = ['gold-cup', 'silver-cup', 'bronze-cup'];
+            const trophySamples = [
+              { id: 'tr_gb_1', title: 'Złota Piłka SMPL', slug: 'ballon-dor', badge: 'ZŁOTA PIŁKA SMPL' },
+              { id: 'tr_gb_2', title: 'Srebrna Piłka / Podium #2', slug: 'silver-cup', badge: 'PODIUM #2 PLEBISCYTU' },
+              { id: 'tr_gb_3', title: 'Brązowa Piłka / Podium #3', slug: 'bronze-cup', badge: 'PODIUM #3 PLEBISCYTU' }
+            ];
+            const gaugeCols = ['#facc15', '#e2e8f0', '#fb923c'];
             const borders = ['border-amber-400', 'border-slate-300', 'border-amber-700'];
             const podCards = ['smpl-podium-card smpl-podium-gold smpl-podium-1', 'smpl-podium-card smpl-podium-silver smpl-podium-2', 'smpl-podium-card smpl-podium-bronze smpl-podium-3'];
             const crownBadges = ['smpl-crown-pill smpl-crown-gold', 'smpl-crown-pill smpl-crown-silver', 'smpl-crown-pill smpl-crown-bronze'];
+            const ts = trophySamples[idx];
+            const safeCand = escapeJsAttrQuote(c.name);
             return `
-              <div onclick="SMPL_APP.openPlayerProfileTab('${c.playerId}')" class="${podCards[idx]} p-5">
+              <div onclick="SMPL_APP.openPlayerProfileTab('${c.playerId}')" class="${podCards[idx]} p-5 cursor-pointer">
                 <div class="flex items-center justify-between gap-2 mb-3">
-                  <span class="${crownBadges[idx]}">${labels[idx]}</span>
+                  <span class="${crownBadges[idx]} inline-flex items-center gap-1">${gbMedia && gbMedia.medalSvgUseHtml ? gbMedia.medalSvgUseHtml(medalKinds[idx], 13) : ''}<span>${labels[idx]}</span></span>
                   <span class="font-display font-black text-xl text-amber-300 font-mono-num">${c.finalScore} pkt</span>
                 </div>
-                <div class="flex items-center gap-3.5">
-                  <img src="${c.avatar}" class="w-16 h-16 rounded-full object-cover border-2 ${borders[idx]} shadow-xl" alt=""/>
-                  <div>
-                    <div class="font-display font-black text-base text-white">${escapeHtml(c.name)}</div>
-                    <div class="text-xs text-slate-300">@${escapeHtml(c.nick)} • ${c.leagueId} (Poz. #${c.leaguePos})</div>
-                    <div class="text-xs text-sky-300 font-bold mt-1">🤖 SI: ${c.meritScore}/100 • 🗳️ ${c.votes} gł. (${c.votePct}%)</div>
-                    <div class="text-[11px] text-emerald-400 font-bold mt-0.5">${c.PKT} PKT • ⚽ ${c.BZ} Goli • 🧤 ${c.cleanSheets} CK</div>
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="relative flex-shrink-0">
+                      <img src="${c.avatar || (gbMedia && gbMedia.generatePlayerAvatar ? gbMedia.generatePlayerAvatar(c.name, c.nick, idx) : '')}" class="w-15 h-15 rounded-full object-cover border-2 ${borders[idx]} shadow-xl" style="width:60px;height:60px" alt=""/>
+                      <button
+                        type="button"
+                        onclick="event.stopPropagation(); SMPL_APP.openTrophy3DModal('${ts.slug}', '${ts.badge}', '${ts.title}', 'Sezon ${gbSeasonNum}', '${safeCand}')"
+                        class="smpl-gb-podium-3d-mini"
+                        title="Powiększ trofeum 3D"
+                      >
+                        ${gbMedia && gbMedia.renderTrophy3DPedestalHtml ? gbMedia.renderTrophy3DPedestalHtml(ts, 32) : ''}
+                      </button>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="font-display font-black text-base text-white truncate">${escapeHtml(c.name)}</div>
+                      <div class="text-xs text-slate-300 truncate">@${escapeHtml(c.nick)} • ${c.leagueId} (Poz. #${c.leaguePos})</div>
+                      <div class="text-xs text-sky-300 font-bold mt-1">SI: ${c.meritScore}/100 • ${c.votes} gł. (${c.votePct}%)</div>
+                      <div class="text-[11px] text-emerald-400 font-bold mt-0.5">${c.PKT} PKT • ${c.BZ} Goli • ${c.cleanSheets} CK</div>
+                    </div>
+                  </div>
+                  <div class="flex-shrink-0">
+                    ${gbMedia && gbMedia.siRadialGaugeSvgHtml ? gbMedia.siRadialGaugeSvgHtml(c.meritScore, gaugeCols[idx], 52, 'SI') : ''}
                   </div>
                 </div>
               </div>
@@ -4500,20 +4574,20 @@ window.SMPL_VIEWS = (function () {
             ${gbData.candidates.slice(0, 20).map((c, idx) => `
               <div onclick="SMPL_APP.openPlayerProfileTab('${c.playerId}')" class="cursor-pointer p-3.5 rounded-xl bg-slate-950/85 border border-white/10 hover:border-amber-400/50 transition">
                 <div class="flex items-center justify-between gap-3 mb-1.5">
-                  <div class="flex items-center gap-3">
-                    <span class="w-7 h-7 rounded-lg flex items-center justify-center font-display font-black text-xs ${idx === 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">${idx + 1}</span>
-                    <img src="${c.avatar}" class="w-9 h-9 rounded-full object-cover border border-white/20" alt=""/>
-                    <div>
-                      <div class="font-bold text-white text-sm">${escapeHtml(c.name)} <span class="text-xs text-slate-400">(@${escapeHtml(c.nick)} • ${c.leagueId} #${c.leaguePos})</span></div>
-                      <div class="text-[11px] text-slate-400">${c.M}M • ${c.PKT} PKT (${c.ppg}/M) • ⚽ ${c.BZ} Goli • 🧤 ${c.cleanSheets} CK • 🏆 ${c.trophiesCount}</div>
+                  <div class="flex items-center gap-3 min-w-0">
+                    ${gbMedia && gbMedia.podiumRankBadgeHtml ? gbMedia.podiumRankBadgeHtml(idx + 1, 'bg-slate-800 text-slate-300 font-black') : `<span class="w-7 h-7 rounded-lg flex items-center justify-center font-display font-black text-xs ${idx === 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">${idx + 1}</span>`}
+                    <img src="${c.avatar || (gbMedia && gbMedia.generatePlayerAvatar ? gbMedia.generatePlayerAvatar(c.name, c.nick, idx) : '')}" class="w-9 h-9 rounded-full object-cover border border-white/20 flex-shrink-0" alt=""/>
+                    <div class="min-w-0">
+                      <div class="font-bold text-white text-sm truncate">${escapeHtml(c.name)} <span class="text-xs text-slate-400">(@${escapeHtml(c.nick)} • ${c.leagueId} #${c.leaguePos})</span></div>
+                      <div class="text-[11px] text-slate-400">${c.M}M • ${c.PKT} PKT (${c.ppg}/M) • ${c.BZ} Goli • ${c.cleanSheets} CK • ${c.trophiesCount} trof.</div>
                     </div>
                   </div>
-                  <div class="text-right shrink-0">
+                  <div class="text-right shrink-0 font-mono-num">
                     <div class="font-display font-black text-base text-amber-300">${c.finalScore} pkt</div>
-                    <div class="text-[11px] text-sky-300 font-bold">SI: ${c.meritScore} • 🗳️ ${c.votes} gł.</div>
+                    <div class="text-[11px] text-sky-300 font-bold">SI: ${c.meritScore} • ${c.votes} gł.</div>
                   </div>
                 </div>
-                <div class="text-[10px] text-slate-300 mb-2">🤖 ${escapeHtml(c.aiVerdict)}</div>
+                <div class="text-[10px] text-slate-300 mb-2">${escapeHtml(c.aiVerdict)}</div>
                 <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
                   <div class="h-full bg-gradient-to-r from-amber-400 to-yellow-500 rounded-full" style="width: ${Math.max(3, c.finalScore)}%"></div>
                 </div>
@@ -5748,14 +5822,18 @@ window.SMPL_VIEWS = (function () {
     return `
       <div class="space-y-6">
         <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-amber-400/35 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div>
-            <h3 class="font-display font-black text-lg sm:text-xl text-white uppercase flex items-center gap-2">
-              <span>👟 Złoty But (Król Strzelców — European Golden Shoe)</span>
-            </h3>
-            <p class="text-xs text-slate-300 mt-1">
-              W klasyfikacji ogólnej <strong class="text-amber-300">Cała SMPL</strong> gole mnożone są jak w Europie przez prestiż ligi (L1: <strong class="text-amber-300">×1.5</strong>, L2: <strong class="text-blue-300">×1.25</strong>, L3+: <strong class="text-emerald-300">×1.0</strong>). Ponieważ gramy do <strong class="text-white">max 2 bramek</strong>, w ramach jednej ligi decyduje liczba goli, <strong class="text-emerald-300">dublety (2 gole)</strong> i średnia na mecz.
-            </p>
-            ${honor ? `<div class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-[11px] font-bold text-amber-200">👑 Oficjalny Złoty But Sezonu: ${escapeHtml(honor.playerName)} (${honor.goals} goli)</div>` : ''}
+          <div class="flex items-start gap-3">
+            ${window.SMPL_MEDIA && window.SMPL_MEDIA.renderTrophy3DPedestalHtml ? window.SMPL_MEDIA.renderTrophy3DPedestalHtml({ id: 'tr_s55_golden_boot', title: 'Złoty But SMPL' }, 54) : ''}
+            <div>
+              <h3 class="font-display font-black text-lg sm:text-xl text-white uppercase flex items-center gap-2">
+                ${window.SMPL_MEDIA && window.SMPL_MEDIA.uiIconSvgHtml ? window.SMPL_MEDIA.uiIconSvgHtml('ui-boot', 18) : ''}
+                <span>Złoty But (Król Strzelców — European Golden Shoe)</span>
+              </h3>
+              <p class="text-xs text-slate-300 mt-1">
+                W klasyfikacji ogólnej <strong class="text-amber-300">Cała SMPL</strong> gole mnożone są jak w Europie przez prestiż ligi (L1: <strong class="text-amber-300">×1.5</strong>, L2: <strong class="text-blue-300">×1.25</strong>, L3+: <strong class="text-emerald-300">×1.0</strong>). Ponieważ gramy do <strong class="text-white">max 2 bramek</strong>, w ramach jednej ligi decyduje liczba goli, <strong class="text-emerald-300">dublety (2 gole)</strong> i średnia na mecz.
+              </p>
+              ${honor ? `<div class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-[11px] font-bold text-amber-200">${window.SMPL_MEDIA && window.SMPL_MEDIA.medalSvgUseHtml ? window.SMPL_MEDIA.medalSvgUseHtml('golden-boot', 13) : ''} Oficjalny Złoty But Sezonu: ${escapeHtml(honor.playerName)} (${honor.goals} goli)</div>` : ''}
+            </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="SMPL_APP.setGoldenBootLeague('ALL')" class="px-3 py-1.5 rounded-xl text-xs font-display font-bold uppercase transition ${lgFilter === 'ALL' ? 'btn-league shadow-lg' : 'bg-slate-900 hover:bg-slate-800 text-slate-300 border border-white/10'}">🌍 Cała SMPL</button>
@@ -5858,7 +5936,7 @@ window.SMPL_VIEWS = (function () {
                         .map(function (r) {
                           return `
                             <tr class="hover:bg-white/5 transition">
-                              <td class="py-2.5 pl-4 pr-2 text-center font-display font-black text-amber-300">#${r.displayRank}</td>
+                              <td class="py-2.5 pl-4 pr-2 text-center font-display font-black text-amber-300">${window.SMPL_MEDIA && window.SMPL_MEDIA.podiumRankBadgeHtml ? window.SMPL_MEDIA.podiumRankBadgeHtml(r.displayRank, 'bg-slate-800/85 text-amber-300 font-black') : ('#' + r.displayRank)}</td>
                               <td class="py-2.5 px-3 font-sans">
                                 <div class="flex items-center justify-between gap-2">
                                   <div>
@@ -5946,7 +6024,7 @@ window.SMPL_VIEWS = (function () {
                   <tbody class="divide-y divide-white/5 text-xs sm:text-sm font-mono-num">
                     ${ranking.map((r) => `
                       <tr onclick="SMPL_APP.openPlayerModal('${r.playerId}')" class="cursor-pointer hover:bg-white/5 transition">
-                        <td class="py-3 pl-4 pr-2 text-center font-display font-black text-amber-300">#${r.rank}</td>
+                        <td class="py-3 pl-4 pr-2 text-center font-display font-black text-amber-300">${window.SMPL_MEDIA && window.SMPL_MEDIA.podiumRankBadgeHtml ? window.SMPL_MEDIA.podiumRankBadgeHtml(r.rank, 'bg-slate-800/85 text-amber-300 font-black') : ('#' + r.rank)}</td>
                         <td class="py-3 px-3">
                           <div class="flex items-center gap-2.5">
                             <img src="${r.avatar}" class="w-8 h-8 rounded-full object-cover border border-white/20" alt=""/>
@@ -5985,18 +6063,32 @@ window.SMPL_VIEWS = (function () {
       if (pid === 'BYE') return { name: 'WOLNY LOS (BYE)', nick: 'Automatyczny awans', avatar: '', isBye: true, isTbd: false };
       if (!pid || !playersMap[pid]) return { name: 'Oczekuje na rywala...', nick: 'Zwycięzca poprzedniej rundy', avatar: '', isBye: false, isTbd: true };
       const p = playersMap[pid];
-      return { name: p.name, nick: '@' + (p.nick || 'SMPL') + ' • ' + (p.leagueId || ''), avatar: p.avatar || '', isBye: false, isTbd: false };
+      const fallbackAv = (window.SMPL_MEDIA && typeof window.SMPL_MEDIA.generatePlayerAvatar === 'function')
+        ? window.SMPL_MEDIA.generatePlayerAvatar(p.name, p.nick, 0)
+        : '';
+      return { name: p.name, nick: '@' + (p.nick || 'SMPL') + ' • ' + (p.leagueId || ''), avatar: p.avatar || fallbackAv, isBye: false, isTbd: false };
     }
+
+    const cupMedia = window.SMPL_MEDIA || null;
+    const cupHeroPedestal = (cupMedia && typeof cupMedia.renderTrophy3DPedestalHtml === 'function')
+      ? cupMedia.renderTrophy3DPedestalHtml({ id: 'tr_s55_L1_1', title: 'Puchar Ligi SMPL' }, 58)
+      : '';
 
     return `
       <div class="space-y-6">
         <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-amber-400/40 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div>
-            <h3 class="font-display font-black text-lg sm:text-xl text-white uppercase">🏆 Puchar Ligi SMPL — Turniej Pucharowy (Knockout)</h3>
-            <p class="text-xs text-slate-300 mt-1">
-              Prawdziwy system pucharowy jak FA Cup / Puchar Polski łączący zawodników ze wszystkich aktywnych lig! Przegrany odpada, przy remisie decydują rzuty karne, a triumfator Wielkiego Finału zgarnia legendarny puchar do Gabloty.
-            </p>
-            ${cupWinner ? `<div class="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400 text-amber-200 text-xs font-bold">👑 TRIUMFATOR PUCHARU LIGI SMPL: ${escapeHtml(cupWinner.name)} (@${escapeHtml(cupWinner.nick)})${honor ? ' • 🏆 Trofeum wręczone' : ''}</div>` : ''}
+          <div class="flex items-center gap-3.5">
+            ${cupHeroPedestal}
+            <div>
+              <h3 class="font-display font-black text-lg sm:text-xl text-white uppercase flex items-center gap-2">
+                ${cupMedia && cupMedia.medalSvgUseHtml ? cupMedia.medalSvgUseHtml('gold-cup', 18) : ''}
+                <span>Puchar Ligi SMPL — Drabinka Telewizyjna (Knockout)</span>
+              </h3>
+              <p class="text-xs text-slate-300 mt-1">
+                Prawdziwy system pucharowy jak FA Cup / Puchar Polski łączący zawodników ze wszystkich aktywnych lig! Przegrany odpada, przy remisie decydują rzuty karne, a triumfator Wielkiego Finału zgarnia legendarny puchar 3D do Gabloty.
+              </p>
+              ${cupWinner ? `<div class="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400 text-amber-200 text-xs font-bold">${cupMedia && cupMedia.medalSvgUseHtml ? cupMedia.medalSvgUseHtml('gold-cup', 13) : ''} TRIUMFATOR PUCHARU LIGI SMPL: ${escapeHtml(cupWinner.name)} (@${escapeHtml(cupWinner.nick)})${honor ? ' • Trofeum 3D wręczone' : ''}</div>` : ''}
+            </div>
           </div>
           ${
             isAdmin
@@ -6010,9 +6102,9 @@ window.SMPL_VIEWS = (function () {
                      <option value="TOP_RANKED" ${cup.mode === 'TOP_RANKED' ? 'selected' : ''}>Rozstawienie wg Tabeli</option>
                      <option value="RANDOM_DRAW" ${cup.mode === 'RANDOM_DRAW' ? 'selected' : ''}>Otwarte Losowanie Pucharu</option>
                    </select>
-                   <button type="submit" class="btn-league px-4 py-2 rounded-xl text-xs font-display font-black uppercase shadow-lg">🎲 Rozlosuj Puchar</button>
-                   ${cup.winnerPlayerId ? `<button type="button" onclick="SMPL_APP.handleAdminAwardCompetition('cup')" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400 text-amber-200 text-xs font-display font-black uppercase">👑 Wręcz Puchar Zwycięzcy</button>` : ''}
-                   ${cup.rounds && cup.rounds.length > 0 ? `<button type="button" onclick="SMPL_APP.handleClearCupBracket()" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 text-xs font-bold">🧹 Reset</button>` : ''}
+                   <button type="submit" class="btn-league px-4 py-2 rounded-xl text-xs font-display font-black uppercase shadow-lg">Rozlosuj Puchar</button>
+                   ${cup.winnerPlayerId ? `<button type="button" onclick="SMPL_APP.handleAdminAwardCompetition('cup')" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400 text-amber-200 text-xs font-display font-black uppercase">Wręcz Puchar Zwycięzcy</button>` : ''}
+                   ${cup.rounds && cup.rounds.length > 0 ? `<button type="button" onclick="SMPL_APP.handleClearCupBracket()" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 text-xs font-bold">Reset</button>` : ''}
                  </form>`
               : ''
           }
@@ -6020,66 +6112,74 @@ window.SMPL_VIEWS = (function () {
 
         ${
           !cup.rounds || cup.rounds.length === 0
-            ? `<div class="p-8 rounded-2xl bg-slate-950/80 border border-white/10 text-center space-y-2">
-                 <div class="text-4xl">🏆⚔️</div>
-                 <div class="font-display font-black text-base text-white uppercase">Drabinka Pucharu Ligi czeka na losowanie</div>
-                 <p class="text-xs text-slate-400 max-w-xl mx-auto">Gdy w ligach znajdzie się min. 2 aktywnych zawodników, Administracja może jednym kliknięciem rozlosować drabinkę 1/8, 1/4 lub Półfinałów Pucharu Ligi SMPL.</p>
+            ? `<div class="smpl-ko-empty-stage p-8 rounded-3xl border border-amber-400/25 text-center space-y-3">
+                 <div class="flex justify-center">${cupMedia && cupMedia.renderTrophy3DPedestalHtml ? cupMedia.renderTrophy3DPedestalHtml({ id: 'tr_s55_L1_1', title: 'Puchar Ligi SMPL' }, 76) : ''}</div>
+                 <div class="font-display font-black text-base sm:text-lg text-white uppercase tracking-wider">Drabinka Pucharu Ligi czeka na oficjalne losowanie</div>
+                 <p class="text-xs text-slate-400 max-w-xl mx-auto">Gdy w ligach znajdzie się min. 2 aktywnych zawodników, Administracja może jednym kliknięciem rozlosować telewizyjną drabinkę 1/8, 1/4 lub Półfinałów Pucharu Ligi SMPL.</p>
                </div>`
-            : `<div class="overflow-x-auto pb-2">
-                 <div class="flex gap-4 min-w-[740px]">
-                   ${cup.rounds.map((rd) => `
-                     <div class="flex-1 space-y-3">
-                       <div class="px-3 py-2 rounded-xl bg-slate-900 border border-amber-400/30 text-center font-display font-black text-xs uppercase text-amber-300 tracking-wider">
-                         ${escapeHtml(rd.name)}
-                       </div>
-                       <div class="space-y-3">
-                         ${(rd.matches || []).map((cm) => {
-                           const hInfo = resolveSlot(cm.homeId);
-                           const aInfo = resolveSlot(cm.awayId);
-                           const canRecord = isAdmin && cm.homeId && cm.awayId && cm.homeId !== 'BYE' && cm.awayId !== 'BYE';
-                           const hWin = cm.winnerId && cm.winnerId === cm.homeId;
-                           const aWin = cm.winnerId && cm.winnerId === cm.awayId;
-                           const penMarkH = cm.penaltyWinnerId === cm.homeId ? ' (k.)' : '';
-                           const penMarkA = cm.penaltyWinnerId === cm.awayId ? ' (k.)' : '';
-                           return `
-                             <div class="p-3 rounded-2xl bg-slate-950/90 border ${cm.status === 'FINISHED' ? 'border-emerald-500/40' : 'border-white/15'} space-y-2 shadow-lg">
-                               <div class="flex items-center justify-between gap-2 p-2 rounded-xl ${hWin ? 'bg-amber-400/15 border border-amber-400/40' : 'bg-slate-900/70'}">
-                                 <div class="flex items-center gap-2 min-w-0">
-                                   ${hInfo.avatar ? `<img src="${hInfo.avatar}" class="w-7 h-7 rounded-full object-cover border border-white/20" alt=""/>` : `<span class="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center text-xs">${hInfo.isBye ? '⏩' : '❓'}</span>`}
-                                   <div class="min-w-0">
-                                     <div class="font-bold text-xs truncate ${hWin ? 'text-amber-300' : hInfo.isBye || hInfo.isTbd ? 'text-slate-400 italic' : 'text-white'}">${escapeHtml(hInfo.name)}</div>
-                                     <div class="text-[10px] text-slate-400 truncate">${escapeHtml(hInfo.nick)}</div>
-                                   </div>
+            : `<div class="overflow-x-auto pb-3">
+                 <div class="smpl-ko-bracket-stage min-w-[760px]">
+                   ${cup.rounds.map((rd, rdIdx) => {
+                     const isFinalRound = rdIdx === cup.rounds.length - 1;
+                     return `
+                       <div class="smpl-ko-round-col ${isFinalRound ? 'is-final' : ''}">
+                         <div class="smpl-ko-round-hdr ${isFinalRound ? 'is-final' : ''}">
+                           ${isFinalRound && cupMedia && cupMedia.medalSvgUseHtml ? cupMedia.medalSvgUseHtml('gold-cup', 15) : ''}
+                           <span>${escapeHtml(rd.name)}</span>
+                         </div>
+                         <div class="smpl-ko-round-matches">
+                           ${(rd.matches || []).map((cm, mIdx) => {
+                             const hInfo = resolveSlot(cm.homeId);
+                             const aInfo = resolveSlot(cm.awayId);
+                             const canRecord = isAdmin && cm.homeId && cm.awayId && cm.homeId !== 'BYE' && cm.awayId !== 'BYE';
+                             const hWin = cm.winnerId && cm.winnerId === cm.homeId;
+                             const aWin = cm.winnerId && cm.winnerId === cm.awayId;
+                             const penMarkH = cm.penaltyWinnerId === cm.homeId ? ' k.' : '';
+                             const penMarkA = cm.penaltyWinnerId === cm.awayId ? ' k.' : '';
+                             return `
+                               <div class="smpl-ko-match-card ${cm.status === 'FINISHED' ? 'is-finished' : ''} ${isFinalRound ? 'is-final-match' : ''}">
+                                 <div class="smpl-ko-match-topbar">
+                                   <span class="font-mono-num">MECZ #${mIdx + 1}</span>
+                                   <span class="${cm.status === 'FINISHED' ? 'text-emerald-400' : cm.status === 'BYE' ? 'text-amber-300' : 'text-slate-400'}">${cm.status === 'FINISHED' ? 'KONIEC (FT)' : cm.status === 'BYE' ? 'WOLNY LOS' : 'DO ROZEGRANIA'}</span>
                                  </div>
-                                 <span class="font-display font-black text-sm ${hWin ? 'text-amber-300' : 'text-slate-300'}">${cm.homeScore !== null && cm.homeScore !== undefined ? cm.homeScore + penMarkH : '-'}</span>
-                               </div>
-
-                               <div class="flex items-center justify-between gap-2 p-2 rounded-xl ${aWin ? 'bg-amber-400/15 border border-amber-400/40' : 'bg-slate-900/70'}">
-                                 <div class="flex items-center gap-2 min-w-0">
-                                   ${aInfo.avatar ? `<img src="${aInfo.avatar}" class="w-7 h-7 rounded-full object-cover border border-white/20" alt=""/>` : `<span class="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center text-xs">${aInfo.isBye ? '⏩' : '❓'}</span>`}
-                                   <div class="min-w-0">
-                                     <div class="font-bold text-xs truncate ${aWin ? 'text-amber-300' : aInfo.isBye || aInfo.isTbd ? 'text-slate-400 italic' : 'text-white'}">${escapeHtml(aInfo.name)}</div>
-                                     <div class="text-[10px] text-slate-400 truncate">${escapeHtml(aInfo.nick)}</div>
+                                 <div class="smpl-ko-team-slot ${hWin ? 'is-winner' : ''}">
+                                   <div class="flex items-center gap-2 min-w-0">
+                                     ${hInfo.avatar ? `<img src="${hInfo.avatar}" class="w-7 h-7 rounded-full object-cover border border-white/20 flex-shrink-0" alt=""/>` : `<span class="w-7 h-7 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center text-[10px] font-display font-black text-slate-300 flex-shrink-0">${hInfo.isBye ? 'BYE' : 'TBD'}</span>`}
+                                     <div class="min-w-0">
+                                       <div class="font-bold text-xs truncate ${hWin ? 'text-amber-300' : hInfo.isBye || hInfo.isTbd ? 'text-slate-400 italic' : 'text-white'}">${escapeHtml(hInfo.name)}</div>
+                                       <div class="text-[10px] text-slate-400 truncate">${escapeHtml(hInfo.nick)}</div>
+                                     </div>
                                    </div>
+                                   <span class="smpl-ko-score-pill ${hWin ? 'is-winner' : ''}">${cm.homeScore !== null && cm.homeScore !== undefined ? cm.homeScore + penMarkH : '-'}</span>
                                  </div>
-                                 <span class="font-display font-black text-sm ${aWin ? 'text-amber-300' : 'text-slate-300'}">${cm.awayScore !== null && cm.awayScore !== undefined ? cm.awayScore + penMarkA : '-'}</span>
-                               </div>
 
-                               ${
-                                 cm.status === 'BYE'
-                                   ? `<div class="text-[10px] text-center text-emerald-400 font-bold uppercase">Wolny Los — automatyczny awans</div>`
-                                   : canRecord
-                                   ? `<button type="button" onclick="SMPL_APP.openCupMatchModal('${escapeHtml(cm.id)}')" class="w-full py-1.5 rounded-xl bg-blue-500/20 hover:bg-blue-500/35 border border-blue-400/40 text-blue-200 text-[11px] font-display font-bold uppercase transition">
-                                        ${cm.status === 'FINISHED' ? '✏️ Popraw Wynik Pucharu' : '⚽ Wpisz Wynik Meczu'}
-                                      </button>`
-                                   : ''
-                               }
-                             </div>
-                           `;
-                         }).join('')}
+                                 <div class="smpl-ko-team-slot ${aWin ? 'is-winner' : ''}">
+                                   <div class="flex items-center gap-2 min-w-0">
+                                     ${aInfo.avatar ? `<img src="${aInfo.avatar}" class="w-7 h-7 rounded-full object-cover border border-white/20 flex-shrink-0" alt=""/>` : `<span class="w-7 h-7 rounded-full bg-slate-800 border border-white/10 flex items-center justify-center text-[10px] font-display font-black text-slate-300 flex-shrink-0">${aInfo.isBye ? 'BYE' : 'TBD'}</span>`}
+                                     <div class="min-w-0">
+                                       <div class="font-bold text-xs truncate ${aWin ? 'text-amber-300' : aInfo.isBye || aInfo.isTbd ? 'text-slate-400 italic' : 'text-white'}">${escapeHtml(aInfo.name)}</div>
+                                       <div class="text-[10px] text-slate-400 truncate">${escapeHtml(aInfo.nick)}</div>
+                                     </div>
+                                   </div>
+                                   <span class="smpl-ko-score-pill ${aWin ? 'is-winner' : ''}">${cm.awayScore !== null && cm.awayScore !== undefined ? cm.awayScore + penMarkA : '-'}</span>
+                                 </div>
+
+                                 ${
+                                   cm.status === 'BYE'
+                                     ? `<div class="text-[10px] text-center text-emerald-400 font-bold uppercase pt-1">Wolny Los — automatyczny awans</div>`
+                                     : canRecord
+                                     ? `<button type="button" onclick="SMPL_APP.openCupMatchModal('${escapeHtml(cm.id)}')" class="w-full py-1.5 mt-1 rounded-xl bg-blue-500/20 hover:bg-blue-500/35 border border-blue-400/40 text-blue-200 text-[11px] font-display font-bold uppercase transition">
+                                          ${cm.status === 'FINISHED' ? 'Popraw Wynik Pucharu' : 'Wpisz Wynik Meczu'}
+                                        </button>`
+                                     : ''
+                                 }
+                               </div>
+                             `;
+                           }).join('')}
+                         </div>
                        </div>
-                     </div>
-                   `).join('')}
+                     `;
+                   }).join('')}
                  </div>
                </div>`
         }
@@ -6981,18 +7081,29 @@ window.SMPL_VIEWS = (function () {
     const overview = window.SMPL_ENGINE.getCompetitionsOverviewSummary(state);
     const clansOn = isClansUiEnabled(state);
 
+    const compMedia = window.SMPL_MEDIA || null;
+    const compIco = function (uiId, px) {
+      return compMedia && typeof compMedia.uiIconSvgHtml === 'function' ? compMedia.uiIconSvgHtml(uiId, px || 14) : '';
+    };
+    const compMedal = function (kind, px) {
+      return compMedia && typeof compMedia.medalSvgUseHtml === 'function' ? compMedia.medalSvgUseHtml(kind, px || 14) : '';
+    };
+    const compPedestal = function (sample, px) {
+      return compMedia && typeof compMedia.renderTrophy3DPedestalHtml === 'function' ? compMedia.renderTrophy3DPedestalHtml(sample, px || 36) : '';
+    };
+
     const subTabs = [
-      { id: 'golden_boot', label: '👟 Złoty But (Strzelcy)' },
-      { id: 'cup', label: '🏆 Puchar Ligi SMPL (KO)' },
-      { id: 'typer', label: '🔮 Typer Kolejki (' + ((comp.typerPredictions || []).length) + ')' },
-      { id: 'puskas', label: '🥅 Nagroda Puskása (' + ((comp.puskasNominations || []).length) + ')' },
-      { id: 'totw', label: '⚡ Drużyna Kolejki TOTW' },
-      { id: 'playoffs', label: '🥊 Baraże' },
-      { id: 'supercup', label: '🌟 Superpuchar' },
-      { id: 'blitz', label: '⚡ Blitz Cup' },
-      { id: 'smpl_tv', label: '📺 SMPL TV & Gazeta' },
-      { id: 'form_mvp', label: '🔥 Forma, Invincibles & Rekordy' },
-      { id: 'fairplay_clans', label: clansOn ? '🕊️ Fair Play & Liga Klanów' : '🕊️ Klasyfikacja Fair Play' }
+      { id: 'golden_boot', ico: compIco('ui-boot', 14), label: 'Złoty But (Strzelcy)' },
+      { id: 'cup', ico: compMedal('gold-cup', 14), label: 'Puchar Ligi SMPL (KO)' },
+      { id: 'typer', ico: compIco('ui-crystal', 14), label: 'Typer Kolejki (' + ((comp.typerPredictions || []).length) + ')' },
+      { id: 'puskas', ico: compIco('ui-net', 14), label: 'Nagroda Puskása (' + ((comp.puskasNominations || []).length) + ')' },
+      { id: 'totw', ico: compIco('tt-totw', 14), label: 'Drużyna Kolejki TOTW' },
+      { id: 'playoffs', ico: compIco('ui-gloves-duel', 14), label: 'Baraże' },
+      { id: 'supercup', ico: compIco('ui-star-crown', 14), label: 'Superpuchar' },
+      { id: 'blitz', ico: compIco('ui-bolt', 14), label: 'Blitz Cup' },
+      { id: 'smpl_tv', ico: compIco('ui-tv', 14), label: 'SMPL TV & Gazeta' },
+      { id: 'form_mvp', ico: compIco('ui-flame', 14), label: 'Forma, Invincibles & Rekordy' },
+      { id: 'fairplay_clans', ico: compIco('ui-dove', 14), label: clansOn ? 'Fair Play & Liga Klanów' : 'Klasyfikacja Fair Play' }
     ];
 
     let innerHtml = '';
@@ -7014,52 +7125,71 @@ window.SMPL_VIEWS = (function () {
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div class="max-w-2xl">
             <div class="inline-flex flex-wrap items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-display font-black text-[10px] sm:text-xs uppercase tracking-wider max-w-full">
-              <span>🏟️ GALA &amp; PUCHARY SMPL • SEZON ${(state && state.season) || 56}</span>
+              ${compMedal('gold-cup', 13)}
+              <span>GALA &amp; PUCHARY SMPL • SEZON ${(state && state.season) || 56}</span>
             </div>
             <h2 class="font-display font-black text-xl sm:text-3xl text-white uppercase mt-2">
               Konkursy Piłkarskie &amp; Puchar Ligi SMPL
             </h2>
             <p class="text-xs sm:text-sm text-slate-200 mt-1">
-              Komplet prawdziwych futbolowych trofeów obok tabeli ligowej: <strong class="text-amber-300">Złoty But</strong>, <strong class="text-emerald-300">Puchar Ligi (Knockout)</strong>, <strong class="text-purple-300">Typer Kolejki</strong>, <strong class="text-blue-300">Nagroda Puskása</strong>, <strong class="text-amber-200">Klub Invincibles</strong>${clansOn ? `, <strong class="text-emerald-200">Fair Play</strong> oraz <strong class="text-white">Liga Mistrzów Klanów</strong>!` : ` oraz <strong class="text-emerald-200">Puchar Fair Play</strong>!`}
+              Komplet prawdziwych futbolowych trofeów 3D obok tabeli ligowej: <strong class="text-amber-300">Złoty But</strong>, <strong class="text-emerald-300">Puchar Ligi (Knockout)</strong>, <strong class="text-purple-300">Typer Kolejki</strong>, <strong class="text-blue-300">Nagroda Puskása</strong>, <strong class="text-amber-200">Klub Invincibles</strong>${clansOn ? `, <strong class="text-emerald-200">Fair Play</strong> oraz <strong class="text-white">Liga Mistrzów Klanów</strong>!` : ` oraz <strong class="text-emerald-200">Puchar Fair Play</strong>!`}
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="SMPL_APP.switchTab('goldenball')" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-xs font-display font-black uppercase transition">🏆 Złota Piłka</button>
-            <button type="button" onclick="SMPL_APP.switchTab('cleansheets')" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 text-xs font-display font-black uppercase transition">🧤 Żelazna Kurtyna</button>
+            <button type="button" onclick="SMPL_APP.switchTab('goldenball')" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-xs font-display font-black uppercase transition inline-flex items-center gap-1.5">${compMedal('gold-cup', 14)}<span>Złota Piłka 3D</span></button>
+            <button type="button" onclick="SMPL_APP.switchTab('cleansheets')" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 text-xs font-display font-black uppercase transition inline-flex items-center gap-1.5">${compMedal('gloves', 14)}<span>Żelazna Kurtyna</span></button>
           </div>
         </div>
 
-        <!-- Pasek Liderów Wszystkich Konkursów -->
+        <!-- Pasek Liderów Wszystkich Konkursów (z Mini-Piedestałami 3D) -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-2.5 mt-5">
-          <button type="button" onclick="SMPL_APP.setCompetitionsSubTab('golden_boot')" class="text-left p-2.5 rounded-xl bg-slate-950/85 border border-amber-400/35 hover:border-amber-400/50 transition">
-            <div class="text-[10px] font-display uppercase text-amber-300 font-bold">👟 Złoty But</div>
-            <div class="text-xs font-bold text-white truncate mt-0.5">${escapeHtml(overview.goldenBootLeader && Number(overview.goldenBootLeader.goalsFor || 0) > 0 ? overview.goldenBootLeader.name : 'Michał Wu (S55)')}</div>
-            <div class="text-[10px] text-slate-400">${overview.goldenBootLeader && Number(overview.goldenBootLeader.goalsFor || 0) > 0 ? overview.goldenBootLeader.goalsFor + ' goli' : '39G (58,5 pkt) • Fałat 45G'}</div>
+          <button type="button" onclick="SMPL_APP.setCompetitionsSubTab('golden_boot')" class="text-left p-2.5 rounded-xl bg-slate-950/85 border border-amber-400/35 hover:border-amber-400/60 transition flex items-center gap-2.5">
+            ${compPedestal({ id: 'tr_s55_golden_boot', title: 'Złoty But' }, 38)}
+            <div class="min-w-0">
+              <div class="text-[10px] font-display uppercase text-amber-300 font-bold">Złoty But</div>
+              <div class="text-xs font-bold text-white truncate mt-0.5">${escapeHtml(overview.goldenBootLeader && Number(overview.goldenBootLeader.goalsFor || 0) > 0 ? overview.goldenBootLeader.name : 'Michał Wu (S55)')}</div>
+              <div class="text-[10px] text-slate-400 truncate">${overview.goldenBootLeader && Number(overview.goldenBootLeader.goalsFor || 0) > 0 ? overview.goldenBootLeader.goalsFor + ' goli' : '39G (58,5 pkt) • Fałat 45G'}</div>
+            </div>
           </button>
-          <button type="button" onclick="SMPL_APP.setCompetitionsSubTab('cup')" class="text-left p-2.5 rounded-xl bg-slate-950/85 border border-white/15 hover:border-amber-400/50 transition">
-            <div class="text-[10px] font-display uppercase text-amber-200 font-bold">🏆 Puchar Ligi</div>
-            <div class="text-xs font-bold text-white truncate mt-0.5">${escapeHtml(overview.cupWinner ? overview.cupWinner.name : overview.cupStatus === 'ACTIVE' ? 'W trakcie KO' : 'Przed losowaniem')}</div>
-            <div class="text-[10px] text-slate-400">${overview.cupWinner ? 'Triumfator' : 'Drabinka Knockout'}</div>
+          <button type="button" onclick="SMPL_APP.setCompetitionsSubTab('cup')" class="text-left p-2.5 rounded-xl bg-slate-950/85 border border-white/15 hover:border-amber-400/50 transition flex items-center gap-2.5">
+            ${compPedestal({ id: 'tr_s55_L1_1', title: 'Puchar Ligi' }, 38)}
+            <div class="min-w-0">
+              <div class="text-[10px] font-display uppercase text-amber-200 font-bold">Puchar Ligi</div>
+              <div class="text-xs font-bold text-white truncate mt-0.5">${escapeHtml(overview.cupWinner ? overview.cupWinner.name : overview.cupStatus === 'ACTIVE' ? 'W trakcie KO' : 'Przed losowaniem')}</div>
+              <div class="text-[10px] text-slate-400 truncate">${overview.cupWinner ? 'Triumfator' : 'Drabinka Knockout'}</div>
+            </div>
           </button>
-          <button type="button" onclick="SMPL_APP.setCompetitionsSubTab('typer')" class="text-left p-2.5 rounded-xl bg-slate-950/85 border border-purple-400/40 hover:border-purple-400/50 transition">
-            <div class="text-[10px] font-display uppercase text-purple-300 font-bold">🔮 Lider Typera</div>
-            <div class="text-xs font-bold text-white truncate mt-0.5">${escapeHtml(overview.typerLeader ? overview.typerLeader.voterName : 'Brak typów')}</div>
-            <div class="text-[10px] text-slate-400">${overview.typerLeader ? overview.typerLeader.totalPoints + ' pkt' : 'Typuj mecze!'}</div>
+          <button type="button" onclick="SMPL_APP.setCompetitionsSubTab('typer')" class="text-left p-2.5 rounded-xl bg-slate-950/85 border border-purple-400/40 hover:border-purple-400/60 transition flex items-center gap-2.5">
+            <span class="smpl-kpi-icon-orb text-purple-300 flex-shrink-0" style="--smpl-nav-accent:#c084fc">${compIco('ui-crystal', 18)}</span>
+            <div class="min-w-0">
+              <div class="text-[10px] font-display uppercase text-purple-300 font-bold">Lider Typera</div>
+              <div class="text-xs font-bold text-white truncate mt-0.5">${escapeHtml(overview.typerLeader ? overview.typerLeader.voterName : 'Brak typów')}</div>
+              <div class="text-[10px] text-slate-400 truncate">${overview.typerLeader ? overview.typerLeader.totalPoints + ' pkt' : 'Typuj mecze!'}</div>
+            </div>
           </button>
-          <button type="button" onclick="SMPL_APP.setCompetitionsSubTab('puskas')" class="text-left p-2.5 rounded-xl bg-slate-950/85 border border-blue-400/35 hover:border-white/20 transition">
-            <div class="text-[10px] font-display uppercase text-blue-300 font-bold">🥅 Nagroda Puskása</div>
-            <div class="text-xs font-bold text-white truncate mt-0.5">${escapeHtml(overview.puskasLeader ? overview.puskasLeader.playerName : 'Brak nominacji')}</div>
-            <div class="text-[10px] text-slate-400">${overview.puskasLeader ? overview.puskasLeader.votesCount + ' głosów' : 'Zgłoś bramkę'}</div>
+          <button type="button" onclick="SMPL_APP.setCompetitionsSubTab('puskas')" class="text-left p-2.5 rounded-xl bg-slate-950/85 border border-blue-400/35 hover:border-blue-400/60 transition flex items-center gap-2.5">
+            <span class="smpl-kpi-icon-orb text-sky-300 flex-shrink-0" style="--smpl-nav-accent:#38bdf8">${compIco('ui-net', 18)}</span>
+            <div class="min-w-0">
+              <div class="text-[10px] font-display uppercase text-blue-300 font-bold">Nagroda Puskása</div>
+              <div class="text-xs font-bold text-white truncate mt-0.5">${escapeHtml(overview.puskasLeader ? overview.puskasLeader.playerName : 'Brak nominacji')}</div>
+              <div class="text-[10px] text-slate-400 truncate">${overview.puskasLeader ? overview.puskasLeader.votesCount + ' głosów' : 'Zgłoś bramkę'}</div>
+            </div>
           </button>
-          <button type="button" onclick="SMPL_APP.setCompetitionsSubTab('form_mvp')" class="text-left p-2.5 rounded-xl bg-slate-950/85 border border-emerald-400/35 hover:border-white/20 transition">
-            <div class="text-[10px] font-display uppercase text-emerald-300 font-bold">🛡️ Invincible</div>
-            <div class="text-xs font-bold text-white truncate mt-0.5">${escapeHtml(overview.invincibleLeader && Number(overview.invincibleLeader.longestUnbeaten || 0) > 0 ? overview.invincibleLeader.name : 'Tomasz Fałat (S55)')}</div>
-            <div class="text-[10px] text-slate-400">${overview.invincibleLeader && Number(overview.invincibleLeader.longestUnbeaten || 0) > 0 ? overview.invincibleLeader.longestUnbeaten + ' bez porażki' : '16M (Chorobowicz 12M L1)'}</div>
+          <button type="button" onclick="SMPL_APP.setCompetitionsSubTab('form_mvp')" class="text-left p-2.5 rounded-xl bg-slate-950/85 border border-emerald-400/35 hover:border-emerald-400/60 transition flex items-center gap-2.5">
+            ${compPedestal({ id: 'tr_invincible_shield', title: 'Tarcza Invincible' }, 38)}
+            <div class="min-w-0">
+              <div class="text-[10px] font-display uppercase text-emerald-300 font-bold">Invincible</div>
+              <div class="text-xs font-bold text-white truncate mt-0.5">${escapeHtml(overview.invincibleLeader && Number(overview.invincibleLeader.longestUnbeaten || 0) > 0 ? overview.invincibleLeader.name : 'Tomasz Fałat (S55)')}</div>
+              <div class="text-[10px] text-slate-400 truncate">${overview.invincibleLeader && Number(overview.invincibleLeader.longestUnbeaten || 0) > 0 ? overview.invincibleLeader.longestUnbeaten + ' bez porażki' : '16M (Chorobowicz 12M L1)'}</div>
+            </div>
           </button>
-          <button type="button" onclick="SMPL_APP.setCompetitionsSubTab('fairplay_clans')" class="text-left p-2.5 rounded-xl bg-slate-950/85 border border-white/15 hover:border-white/20 transition">
-            <div class="text-[10px] font-display uppercase text-emerald-200 font-bold">${clansOn ? '🕊️ Fair Play / Klany' : '🕊️ Puchar Fair Play'}</div>
-            <div class="text-xs font-bold text-white truncate mt-0.5">${escapeHtml(clansOn && overview.clanLeader ? overview.clanLeader.name : (overview.fairPlayLeader ? overview.fairPlayLeader.name : 'Brak danych'))}</div>
-            <div class="text-[10px] text-slate-400">${clansOn && overview.clanLeader ? overview.clanLeader.totalPKT + ' pkt klanu' : (overview.fairPlayLeader ? overview.fairPlayLeader.fairPlayScore + ' pkt FP' : 'Respect SMPL')}</div>
+          <button type="button" onclick="SMPL_APP.setCompetitionsSubTab('fairplay_clans')" class="text-left p-2.5 rounded-xl bg-slate-950/85 border border-white/15 hover:border-emerald-400/45 transition flex items-center gap-2.5">
+            <span class="smpl-kpi-icon-orb text-emerald-300 flex-shrink-0" style="--smpl-nav-accent:#34d399">${compIco('ui-dove', 18)}</span>
+            <div class="min-w-0">
+              <div class="text-[10px] font-display uppercase text-emerald-200 font-bold">${clansOn ? 'Fair Play / Klany' : 'Puchar Fair Play'}</div>
+              <div class="text-xs font-bold text-white truncate mt-0.5">${escapeHtml(clansOn && overview.clanLeader ? overview.clanLeader.name : (overview.fairPlayLeader ? overview.fairPlayLeader.name : 'Brak danych'))}</div>
+              <div class="text-[10px] text-slate-400 truncate">${clansOn && overview.clanLeader ? overview.clanLeader.totalPKT + ' pkt klanu' : (overview.fairPlayLeader ? overview.fairPlayLeader.fairPlayScore + ' pkt FP' : 'Respect SMPL')}</div>
+            </div>
           </button>
         </div>
       </div>
@@ -7068,7 +7198,7 @@ window.SMPL_VIEWS = (function () {
       <div class="flex flex-wrap items-center gap-2 mb-6">
         ${subTabs.map((st) => {
           const isAct = activeSubTab === st.id;
-          return `<button type="button" onclick="SMPL_APP.setCompetitionsSubTab('${st.id}')" class="px-3.5 py-2 rounded-xl font-display font-bold text-xs uppercase tracking-wider transition ${isAct ? 'btn-league shadow-lg' : 'bg-slate-900/85 hover:bg-slate-800 text-slate-300 border border-white/10'}">${st.label}</button>`;
+          return `<button type="button" aria-pressed="${isAct ? 'true' : 'false'}" onclick="SMPL_APP.setCompetitionsSubTab('${st.id}')" class="px-3.5 py-2 rounded-xl font-display font-bold text-xs uppercase tracking-wider transition inline-flex items-center gap-1.5 ${isAct ? 'btn-league shadow-lg' : 'bg-slate-900/85 hover:bg-slate-800 text-slate-300 border border-white/10'}">${st.ico}<span>${escapeHtml(st.label)}</span></button>`;
         }).join('')}
       </div>
 

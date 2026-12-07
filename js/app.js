@@ -108,13 +108,13 @@ window.SMPL_APP = (function () {
   let backGuardInstalled = false;
 
   const THEME_OPTIONS = [
-    { id: 'auto-system', icon: '📱', name: 'Auto Telefon', desc: 'Jasny lub nocny wg systemu' },
-    { id: 'auto-time', icon: '🕒', name: 'Pora Dnia 24h', desc: 'Świt • Dzień • Wieczór • Noc' },
-    { id: 'dark', icon: '🌌', name: 'Noc Mistrzów', desc: 'Onyks, Złoto & Hologramy' },
-    { id: 'light', icon: '☀️', name: 'Jasny Prestiż', desc: 'Porcelana, Błękit & Złoto' },
-    { id: 'prestige', icon: '💎', name: 'Szmaragd VIP', desc: 'Loża Szmaragdowa & Platyna' },
-    { id: 'twilight', icon: '⚡', name: 'Wieczorne Jupitery', desc: 'Ametyst, Cyjan & Neon UCL' },
-    { id: 'dawn', icon: '🌅', name: 'Poranny Stadion', desc: 'Złoty Świt w Blasku Dnia' }
+    { id: 'auto-system', swatchBg: 'linear-gradient(135deg, #050811 0%, #050811 49%, #eef3fa 51%, #ffffff 100%)', swatchDot: '#facc15', name: 'Auto Telefon', desc: 'Jasny lub nocny wg systemu' },
+    { id: 'auto-time', swatchBg: 'linear-gradient(135deg, #fde68a 0%, #38bdf8 36%, #6d28d9 68%, #050811 100%)', swatchDot: '#fef08a', name: 'Pora Dnia 24h', desc: 'Świt • Dzień • Wieczór • Noc' },
+    { id: 'dark', swatchBg: 'linear-gradient(135deg, #050811 0%, #0f172a 65%, #3b2a06 100%)', swatchDot: '#facc15', name: 'Noc Mistrzów', desc: 'Onyks, Złoto & Hologramy' },
+    { id: 'light', swatchBg: 'linear-gradient(135deg, #ffffff 0%, #eef3fa 65%, #dbeafe 100%)', swatchDot: '#2563eb', name: 'Jasny Prestiż', desc: 'Porcelana, Błękit & Złoto' },
+    { id: 'prestige', swatchBg: 'linear-gradient(135deg, #02120b 0%, #064e3b 65%, #065f46 100%)', swatchDot: '#34d399', name: 'Szmaragd VIP', desc: 'Loża Szmaragdowa & Platyna' },
+    { id: 'twilight', swatchBg: 'linear-gradient(135deg, #07051a 0%, #1e1b4b 62%, #0e7490 100%)', swatchDot: '#22d3ee', name: 'Wieczorne Jupitery', desc: 'Ametyst, Cyjan & Neon UCL' },
+    { id: 'dawn', swatchBg: 'linear-gradient(135deg, #fcf7ee 0%, #fef3c7 62%, #fde68a 100%)', swatchDot: '#d97706', name: 'Poranny Stadion', desc: 'Złoty Świt w Blasku Dnia' }
   ];
 
   function getThemePreference() {
@@ -1178,49 +1178,50 @@ window.SMPL_APP = (function () {
             ${
               isPublic
                 ? (!isAuthenticated
-                    ? `<button type="button" onclick="SMPL_APP.closeSettingsDrawer(); SMPL_APP.handleGateLock();" class="w-full btn-league py-2.5 px-4 rounded-xl font-display font-black text-xs uppercase shadow-lg">
-                         🔑 Zaloguj się / Załóż Konto Gracza
+                    ? `<button type="button" onclick="SMPL_APP.closeSettingsDrawer(); SMPL_APP.handleGateLock();" class="w-full btn-league py-2.5 px-4 rounded-xl font-display font-black text-xs uppercase shadow-lg inline-flex items-center justify-center gap-1.5">
+                         ${topUiIco('ui-key', 14)}<span>Zaloguj się / Załóż Konto Gracza</span>
                        </button>`
                     : `<div class="grid grid-cols-2 gap-2">
                          <button type="button" onclick="SMPL_APP.closeSettingsDrawer(); ${activePlayer ? `SMPL_APP.openPlayerProfileTab('${activePlayer.id}')` : `SMPL_APP.switchTab('profile')`}" class="smpl-drawer-action-row">
-                           <span>🎴 Karta UT &amp; Trofea</span>
+                           <span class="inline-flex items-center gap-1.5">${topNavIco('profile', 14)}<span>Karta UT &amp; Trofea</span></span>
                            ${activeNotifications > 0 ? `<span class="px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-black">${activeNotifications}</span>` : '<span>›</span>'}
                          </button>
                          <button type="button" onclick="SMPL_APP.closeSettingsDrawer(); SMPL_APP.openEditOwnProfileModal();" class="smpl-drawer-action-row">
-                           <span>🎨 Awatar &amp; Bio</span><span>›</span>
+                           <span class="inline-flex items-center gap-1.5">${topUiIco('ui-palette', 14)}<span>Awatar &amp; Bio</span></span><span>›</span>
                          </button>
                        </div>
                        ${
                          winInfoTop.isOpen
                            ? (isPlayerInPool
-                               ? `<button type="button" onclick="SMPL_APP.closeSettingsDrawer(); SMPL_APP.openPlayerQuickJoinModal();" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-black text-xs uppercase shadow transition">
-                                    ⚡ Dołącz do Ligi (Okno otwarte)
+                               ? `<button type="button" onclick="SMPL_APP.closeSettingsDrawer(); SMPL_APP.openPlayerQuickJoinModal();" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-black text-xs uppercase shadow transition inline-flex items-center justify-center gap-1.5">
+                                    ${topUiIco('ui-bolt', 14)}<span>Dołącz do Ligi (Okno otwarte)</span>
                                   </button>`
                                : `<button type="button" onclick="SMPL_APP.closeSettingsDrawer(); SMPL_APP.handlePlayerLeaveLeague();" class="smpl-drawer-action-row text-rose-300">
-                                    <span>🚪 Opuść obecną ligę</span><span>›</span>
+                                    <span class="inline-flex items-center gap-1.5">${topUiIco('ui-logout', 14)}<span>Opuść obecną ligę</span></span><span>›</span>
                                   </button>`)
                            : ''
                        }`)
                 : `<div class="grid grid-cols-2 gap-2">
-                     <button type="button" onclick="SMPL_APP.closeSettingsDrawer(); SMPL_APP.switchTab('${activeTab === 'admin' ? 'standings' : 'admin'}');" class="btn-league py-2 px-3 rounded-xl font-display font-black text-[11px] uppercase">
-                       ${activeTab === 'admin' ? '🏆 Podgląd Tabel' : '🛡️ Panel Admina'}
+                     <button type="button" onclick="SMPL_APP.closeSettingsDrawer(); SMPL_APP.switchTab('${activeTab === 'admin' ? 'standings' : 'admin'}');" class="btn-league py-2 px-3 rounded-xl font-display font-black text-[11px] uppercase inline-flex items-center justify-center gap-1.5">
+                       ${activeTab === 'admin' ? topNavIco('standings', 13) : topNavIco('admin', 13)}
+                       <span>${activeTab === 'admin' ? 'Podgląd Tabel' : 'Panel Admina'}</span>
                      </button>
                      <button type="button" onclick="SMPL_APP.closeSettingsDrawer(); SMPL_APP.openEditOwnProfileModal();" class="smpl-drawer-action-row">
-                       <span>🎨 Awatar &amp; Bio</span><span>›</span>
+                       <span class="inline-flex items-center gap-1.5">${topUiIco('ui-palette', 14)}<span>Awatar &amp; Bio</span></span><span>›</span>
                      </button>
                      ${
                        myAdminActiveLgTop
                          ? `<button type="button" onclick="SMPL_APP.closeSettingsDrawer(); SMPL_APP.openPlayerProfileTab('${myAdminPlTop.id}');" class="smpl-drawer-action-row">
-                              <span>🎴 Moja Karta (${esc(myAdminActiveLgTop)})</span><span>›</span>
+                              <span class="inline-flex items-center gap-1.5">${topNavIco('profile', 14)}<span>Moja Karta (${esc(myAdminActiveLgTop)})</span></span><span>›</span>
                             </button>
                             <button type="button" onclick="SMPL_APP.closeSettingsDrawer(); SMPL_APP.openCoinShopModal();" class="smpl-drawer-action-row text-amber-200">
-                              <span>🪙 Sklepik Coins</span><span>›</span>
+                              <span class="inline-flex items-center gap-1.5">${topUiIco('tt-coin', 14)}<span>Sklepik Coins</span></span><span>›</span>
                             </button>
                             <button type="button" onclick="SMPL_APP.closeSettingsDrawer(); SMPL_APP.openAssignHistoricalStatsModal('${myAdminPlTop.id}');" class="smpl-drawer-action-row col-span-2">
-                              <span>🏛️ Moje S1–S55 (Statystyki Historyczne)</span><span>›</span>
+                              <span class="inline-flex items-center gap-1.5">${topNavIco('archive', 14)}<span>Moje S1–S55 (Statystyki Historyczne)</span></span><span>›</span>
                             </button>`
                          : `<button type="button" onclick="SMPL_APP.closeSettingsDrawer(); SMPL_APP.openAdminJoinAsPlayerModal('L1');" class="smpl-drawer-action-row col-span-2">
-                              <span>🛡️ Dołącz jako Gracz (np. L1)</span><span>›</span>
+                              <span class="inline-flex items-center gap-1.5">${topNavIco('admin', 14)}<span>Dołącz jako Gracz (np. L1)</span></span><span>›</span>
                             </button>`
                      }
                    </div>`
@@ -1228,13 +1229,16 @@ window.SMPL_APP = (function () {
 
             <div class="pt-1 border-t border-white/10 space-y-2">
               <div class="flex flex-col gap-0.5 text-[11px]">
-                <span class="font-display font-black uppercase text-amber-300 tracking-wider">🎨 Kolorystyka i Motyw</span>
+                <span class="font-display font-black uppercase text-amber-300 tracking-wider inline-flex items-center gap-1.5">${topUiIco('ui-palette', 13)}<span>Kolorystyka i Motyw</span></span>
                 <span class="text-slate-400 text-[10px]">Aktywny: <strong class="text-white">${esc(window.SMPL_WOW && typeof window.SMPL_WOW.getThemeScheduleHint === 'function' ? window.SMPL_WOW.getThemeScheduleHint(curThemePref, curThemeEff) : getThemeEffectiveLabel(curThemeEff))}</strong></span>
               </div>
               <div class="smpl-theme-grid">
                 ${THEME_OPTIONS.map((t) => `
-                  <button type="button" onclick="SMPL_APP.setThemePreference('${t.id}')" class="smpl-theme-pill-btn ${curThemePref === t.id ? 'is-active' : ''}">
-                    <span class="text-xs font-bold flex items-center gap-1">${t.icon} ${esc(t.name)}</span>
+                  <button type="button" aria-pressed="${curThemePref === t.id ? 'true' : 'false'}" onclick="SMPL_APP.setThemePreference('${t.id}')" class="smpl-theme-pill-btn ${curThemePref === t.id ? 'is-active' : ''}">
+                    <span class="text-xs font-bold flex items-center gap-2">
+                      <span class="smpl-theme-swatch-chip" style="background:${t.swatchBg}" aria-hidden="true"><span class="smpl-theme-swatch-dot" style="background:${t.swatchDot}"></span></span>
+                      <span>${esc(t.name)}</span>
+                    </span>
                     <span class="text-[10px] text-slate-400 leading-tight">${esc(t.desc)}</span>
                   </button>
                 `).join('')}
@@ -1242,78 +1246,78 @@ window.SMPL_APP = (function () {
             </div>
 
             <div class="pt-1 border-t border-white/10 space-y-1.5">
-              <div class="text-[10px] font-display font-black uppercase text-slate-400 tracking-wider">⚙️ Widok Aplikacji &amp; Narzędzia</div>
+              <div class="text-[10px] font-display font-black uppercase text-slate-400 tracking-wider inline-flex items-center gap-1.5">${topUiIco('ui-gear', 12)}<span>Widok Aplikacji &amp; Narzędzia</span></div>
               <button type="button" onclick="SMPL_APP.togglePortalDesignMode()" class="smpl-drawer-action-row">
-                <span>✨ Styl Portalu (Studio WOW / Klasyczny)</span>
+                <span class="inline-flex items-center gap-1.5">${topUiIco('ui-sparkle', 14)}<span>Styl Portalu (Studio WOW / Klasyczny)</span></span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] ${!window.SMPL_WOW || window.SMPL_WOW.isOverhaulEnabled() ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40 font-bold' : 'bg-white/10 text-slate-300'}">${!window.SMPL_WOW || window.SMPL_WOW.isOverhaulEnabled() ? 'WOW 2026' : 'KLASYCZNY'}</span>
               </button>
               <button type="button" onclick="SMPL_APP.toggleFullscreenMode()" class="smpl-drawer-action-row">
-                <span>⛶ Tryb Pełnoekranowy</span>
+                <span class="inline-flex items-center gap-1.5">${topUiIco('ui-fullscreen', 14)}<span>Tryb Pełnoekranowy</span></span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] ${isFullscreenNow ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-slate-300'}">${isFullscreenNow ? 'WŁĄCZONY' : 'WŁĄCZ'}</span>
               </button>
               <button type="button" onclick="SMPL_APP.closeSettingsDrawer(); SMPL_APP.openAiAssistant();" class="smpl-drawer-action-row">
-                <span>🤖 Otwórz Asystentkę Vanessę AI</span>
+                <span class="inline-flex items-center gap-1.5">${topUiIco('ui-bot', 14)}<span>Otwórz Asystentkę Vanessę AI</span></span>
                 <span class="text-pink-300 text-[10px] font-bold">OTWÓRZ ›</span>
               </button>
               <button type="button" onclick="SMPL_APP.closeSettingsDrawer(); SMPL_APP.openOnboardingTutorialModal({ isAutoFirstTime: false });" class="smpl-drawer-action-row">
-                <span>🎬 Poradnik Świeżaka (Wideo A–Z)</span>
+                <span class="inline-flex items-center gap-1.5">${topUiIco('ui-video', 14)}<span>Poradnik Świeżaka (Wideo A–Z)</span></span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] bg-amber-400/20 text-amber-300 border border-amber-400/40 font-bold">4:20 ▶</span>
               </button>
               <button type="button" onclick="SMPL_APP.toggleAiFabVisibility()" class="smpl-drawer-action-row">
-                <span>💬 Pływający przycisk Vanessy na ekranie</span>
+                <span class="inline-flex items-center gap-1.5">${topUiIco('ui-bot', 14)}<span>Pływający przycisk Vanessy na ekranie</span></span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] ${aiFabOn ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-slate-300'}">${aiFabOn ? 'WIDOCZNY' : 'UKRYTY'}</span>
               </button>
               <button type="button" onclick="SMPL_APP.toggleHeroExpand()" class="smpl-drawer-action-row">
-                <span>📰 Baner Powitalny (Hub S1–S56)</span>
+                <span class="inline-flex items-center gap-1.5">${topUiIco('ui-tv', 14)}<span>Baner Powitalny (Hub S1–S56)</span></span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] ${heroExp ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-slate-300'}">${heroExp ? 'ROZWINIĘTY' : 'ZWINIĘTY'}</span>
               </button>
               <button type="button" onclick="SMPL_APP.closeSettingsDrawer(); SMPL_APP.openNotificationsCenterModal();" class="smpl-drawer-action-row">
-                <span>📬 Skrzynka Powiadomień</span>
+                <span class="inline-flex items-center gap-1.5">${topUiIco('ui-bell', 14)}<span>Skrzynka Powiadomień</span></span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] ${notifUnreadForDrawer > 0 ? 'bg-rose-600 text-white font-black' : 'bg-white/10 text-slate-300 font-bold'}">${notifUnreadForDrawer > 0 ? `${notifUnreadForDrawer} NOWYCH` : `${notifTotalForDrawer} zapis.`}</span>
               </button>
               <button type="button" onclick="SMPL_APP.handleToggleNotifications()" class="smpl-drawer-action-row">
-                <span>${notifOn ? '🔔' : '🔕'} Powiadomienia (Tel / Laptop)</span>
+                <span class="inline-flex items-center gap-1.5">${topUiIco(notifOn ? 'ui-bell' : 'ui-bell-off', 14)}<span>Powiadomienia (Tel / Laptop)</span></span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] ${notifOn ? 'bg-emerald-500/20 text-emerald-300 font-bold' : 'bg-rose-500/20 text-rose-300 font-bold'}">${notifOn ? 'WŁĄCZONE' : 'WYŁĄCZONE'}</span>
               </button>
               ${
                 notifOn && iosDiagTop.needsIosHomeScreen && notifPerm === 'unsupported'
                   ? `<button type="button" onclick="SMPL_APP.closeSettingsDrawer(); SMPL_APP.openIosInstallGuideModal();" class="smpl-drawer-action-row">
-                       <span>🍏 Powiadomienia PUSH na iPhone</span>
+                       <span class="inline-flex items-center gap-1.5">${topUiIco('ui-phone', 14)}<span>Powiadomienia PUSH na iPhone</span></span>
                        <span class="px-2 py-0.5 rounded-full text-[10px] bg-amber-500/25 text-amber-200 font-bold">INSTRUKCJA ›</span>
                      </button>`
                   : notifOn && notifPerm === 'granted'
                   ? `<button type="button" onclick="SMPL_APP.closeSettingsDrawer(); SMPL_APP.handleTestPushNotification();" class="smpl-drawer-action-row">
-                       <span>📲 Test powiadomień PUSH (Tel)</span>
+                       <span class="inline-flex items-center gap-1.5">${topUiIco('ui-phone', 14)}<span>Test powiadomień PUSH (Tel)</span></span>
                        <span class="px-2 py-0.5 rounded-full text-[10px] bg-purple-500/20 text-purple-200 font-bold">WYŚLIJ TEST ›</span>
                      </button>`
                   : notifOn && notifPerm !== 'granted' && notifPerm !== 'unsupported'
                   ? `<button type="button" onclick="SMPL_APP.handleEnablePushNotifications()" class="smpl-drawer-action-row">
-                       <span>📲 Alerty systemowe poza kartą (PUSH)</span>
+                       <span class="inline-flex items-center gap-1.5">${topUiIco('ui-phone', 14)}<span>Alerty systemowe poza kartą (PUSH)</span></span>
                        <span class="px-2 py-0.5 rounded-full text-[10px] ${notifPerm === 'denied' ? 'bg-rose-950/60 text-rose-300' : 'bg-purple-500/20 text-purple-200 font-bold'}">${notifPerm === 'denied' ? 'ZABLOKOWANE' : 'AKTYWUJ ›'}</span>
                      </button>`
                   : ''
               }
               <button type="button" onclick="SMPL_APP.handleToggleSound()" class="smpl-drawer-action-row">
-                <span>${soundOn ? '🔊' : '🔇'} Dźwięki Aplikacji i Powiadomień</span>
+                <span class="inline-flex items-center gap-1.5">${topUiIco(soundOn ? 'ui-sound' : 'ui-sound-off', 14)}<span>Dźwięki Aplikacji i Powiadomień</span></span>
                 <span class="px-2 py-0.5 rounded-full text-[10px] ${soundOn ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-slate-300'}">${soundOn ? 'WŁĄCZONE' : 'WYCISZONE'}</span>
               </button>
               <div class="grid grid-cols-2 gap-1.5 pt-0.5">
                 <button type="button" onclick="SMPL_APP.closeSettingsDrawer(); SMPL_APP.switchTab('updates');" class="smpl-drawer-action-row">
-                  <span>🆕 Update ${esc(topUpdVer)}</span>
+                  <span class="inline-flex items-center gap-1.5">${topNavIco('updates', 13)}<span>Update ${esc(topUpdVer)}</span></span>
                   ${topHasUnseenUpd ? '<span class="px-1 rounded bg-rose-600 text-white text-[9px] font-black">NEW</span>' : '<span>›</span>'}
                 </button>
                 <button type="button" onclick="SMPL_APP.closeSettingsDrawer(); SMPL_APP.switchTab('legal');" class="smpl-drawer-action-row">
-                  <span>⚖️ Regulamin</span><span>›</span>
+                  <span class="inline-flex items-center gap-1.5">${topNavIco('legal', 13)}<span>Regulamin</span></span><span>›</span>
                 </button>
               </div>
               <button type="button" onclick="SMPL_APP.closeSettingsDrawer(); if (window.openSecurityCenter) window.openSecurityCenter();" class="smpl-drawer-action-row border border-emerald-400/45 bg-emerald-950/35 text-emerald-200">
-                <span class="flex items-center gap-1.5"><img src="img/security/shield-mini.svg" alt="" width="15" height="15" /> <strong>🛡️ Certyfikat Bezpieczeństwa</strong></span>
+                <span class="flex items-center gap-1.5"><img src="img/security/shield-mini.svg" alt="" width="15" height="15" /> <strong>Certyfikat Bezpieczeństwa</strong></span>
                 <span class="px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 text-[10px] font-black">0/94</span>
               </button>
               ${
                 isAuthenticated || !isPublic
                   ? `<button type="button" onclick="SMPL_APP.closeSettingsDrawer(); ${isPublic ? 'SMPL_APP.handleGateLock()' : 'SMPL_APP.handleAdminLogout()'};" class="smpl-drawer-action-row text-rose-300 mt-1">
-                       <span>🚪 Wyloguj się z konta</span><span>›</span>
+                       <span class="inline-flex items-center gap-1.5">${topUiIco('ui-logout', 14)}<span>Wyloguj się z konta</span></span><span>›</span>
                      </button>`
                   : ''
               }
@@ -9951,18 +9955,23 @@ window.SMPL_APP = (function () {
       : [];
     const claimableCount = quests.filter((q) => q.claimable).length;
     const dropItems = catalog.filter((x) => Boolean(x.seasonOnly));
+    const shopUiIco = function (id, px) {
+      return (window.SMPL_MEDIA && typeof window.SMPL_MEDIA.uiIconSvgHtml === 'function')
+        ? window.SMPL_MEDIA.uiIconSvgHtml(id, px || 13)
+        : '';
+    };
     const tabs = [
-      { id: 'all', label: 'Wszystkie', cnt: catalog.length },
-      { id: 'drops', label: '⏳ Drop S' + currentSeason, cnt: dropItems.length },
-      { id: 'frame', label: '🖼️ Ramki UT', cnt: catalog.filter((x) => x.category === 'frame').length },
-      { id: 'bg', label: '🏟️ Tła', cnt: catalog.filter((x) => x.category === 'bg').length },
-      { id: 'poster', label: '🎨 Skórki PNG', cnt: catalog.filter((x) => x.category === 'poster').length },
-      { id: 'badge', label: '🎯 Odznaki', cnt: catalog.filter((x) => x.category === 'badge').length },
-      { id: 'nickfx', label: '✨ Blask Nicku', cnt: catalog.filter((x) => x.category === 'nickfx').length },
-      { id: 'title', label: '🏷️ Tytuły', cnt: catalog.filter((x) => x.category === 'title').length },
-      { id: 'sound', label: '🔊 Dźwięki', cnt: catalog.filter((x) => x.category === 'sound').length },
-      { id: 'quests', label: '🎯 Wyzwania', cnt: claimableCount > 0 ? ('+' + claimableCount) : quests.length },
-      { id: 'gift', label: '🎁 Wyślij Prezent', cnt: '' }
+      { id: 'all', ico: shopUiIco('tt-coin', 13), label: 'Wszystkie', cnt: catalog.length },
+      { id: 'drops', ico: shopUiIco('ui-flame', 13), label: 'Drop S' + currentSeason, cnt: dropItems.length },
+      { id: 'frame', ico: shopUiIco('ui-frame', 13), label: 'Ramki UT', cnt: catalog.filter((x) => x.category === 'frame').length },
+      { id: 'bg', ico: shopUiIco('ui-palette', 13), label: 'Tła 3:4', cnt: catalog.filter((x) => x.category === 'bg').length },
+      { id: 'poster', ico: shopUiIco('ui-tv', 13), label: 'Skórki PNG', cnt: catalog.filter((x) => x.category === 'poster').length },
+      { id: 'badge', ico: shopUiIco('tt-skill', 13), label: 'Odznaki', cnt: catalog.filter((x) => x.category === 'badge').length },
+      { id: 'nickfx', ico: shopUiIco('ui-sparkle', 13), label: 'Blask Nicku', cnt: catalog.filter((x) => x.category === 'nickfx').length },
+      { id: 'title', ico: shopUiIco('tt-elite', 13), label: 'Tytuły', cnt: catalog.filter((x) => x.category === 'title').length },
+      { id: 'sound', ico: shopUiIco('ui-sound', 13), label: 'Dźwięki', cnt: catalog.filter((x) => x.category === 'sound').length },
+      { id: 'quests', ico: shopUiIco('ui-bolt', 13), label: 'Wyzwania', cnt: claimableCount > 0 ? ('+' + claimableCount) : quests.length },
+      { id: 'gift', ico: shopUiIco('ui-gift', 13), label: 'Wyślij Prezent', cnt: '' }
     ];
     const presetTitles = catalog
       .filter((x) => x.category === 'title' && x.value !== 'custom')
@@ -9976,7 +9985,7 @@ window.SMPL_APP = (function () {
     const tabsHtml = tabs.map((t) => {
       const active = coinShopCategoryFilter === t.id;
       const cntTxt = t.cnt !== '' ? (' (' + t.cnt + ')') : '';
-      return '<button type="button" onclick="SMPL_APP.setCoinShopCategory(\'' + studioEsc(t.id) + '\')" class="smpl-shop-tab ' + (active ? 'smpl-shop-tab-active' : '') + '">' + studioEsc(t.label) + cntTxt + '</button>';
+      return '<button type="button" aria-pressed="' + (active ? 'true' : 'false') + '" onclick="SMPL_APP.setCoinShopCategory(\'' + studioEsc(t.id) + '\')" class="smpl-shop-tab inline-flex items-center gap-1.5 ' + (active ? 'smpl-shop-tab-active' : '') + '">' + (t.ico || '') + '<span>' + studioEsc(t.label) + cntTxt + '</span></button>';
     }).join('');
 
     let bodyHtml = '';
@@ -10063,6 +10072,10 @@ window.SMPL_APP = (function () {
 
         const isBgItem = item.category === 'bg' || item.category === 'bgStyle';
         const bgMap = (window.SMPL_STUDIO && window.SMPL_STUDIO.BG_CSS_MAP) ? window.SMPL_STUDIO.BG_CSS_MAP : {};
+        const frameMap = (window.SMPL_STUDIO && window.SMPL_STUDIO.FRAME_CSS_MAP) ? window.SMPL_STUDIO.FRAME_CSS_MAP : {};
+        const nickFxMap = (window.SMPL_STUDIO && window.SMPL_STUDIO.NICKFX_CSS_MAP) ? window.SMPL_STUDIO.NICKFX_CSS_MAP : {};
+        const posterMap = (window.SMPL_STUDIO && window.SMPL_STUDIO.POSTER_THEMES_MAP) ? window.SMPL_STUDIO.POSTER_THEMES_MAP : {};
+        const badgeMap = (window.SMPL_STUDIO && window.SMPL_STUDIO.BADGE_DISPLAY_MAP) ? window.SMPL_STUDIO.BADGE_DISPLAY_MAP : {};
         const itemBgCss = isBgItem ? (bgMap[item.value] || '') : '';
         const rarityLow = String(item.rarity || '').toLowerCase();
         const rarityCls = rarityLow.indexOf('vip') >= 0 ? 'smpl-rarity-vip'
@@ -10071,11 +10084,8 @@ window.SMPL_APP = (function () {
           : rarityLow.indexOf('rzadk') >= 0 ? 'smpl-rarity-rzadki'
           : rarityLow.indexOf('limit') >= 0 ? 'smpl-rarity-limit'
           : 'smpl-rarity-klasyk';
-        const swatchHtml = (!isBgItem && item.swatch)
-          ? '<span class="smpl-shop-swatch" style="background:' + studioEsc(item.swatch) + '"></span>'
-          : '';
         const dropBadgeHtml = item.seasonOnly
-          ? '<span class="smpl-drop-pill">⏳ LIMIT S' + studioEsc(String(item.seasonOnly)) + '</span>'
+          ? '<span class="smpl-drop-pill">LIMIT S' + studioEsc(String(item.seasonOnly)) + '</span>'
           : '';
         const rarityHtml = item.rarity
           ? '<span class="smpl-shop-rarity ' + rarityCls + '">' + studioEsc(item.rarity) + '</span>'
@@ -10091,33 +10101,86 @@ window.SMPL_APP = (function () {
           : item.category === 'title' ? 'customTitle'
           : '';
         const isTestingThis = Boolean(previewSlotKey && coinShopPreviewOverrides._itemIds && coinShopPreviewOverrides._itemIds[previewSlotKey] === item.id);
-        const bgThumbHtml = (isBgItem && itemBgCss)
-          ? (isEquipped
-              ? '<button type="button" onclick="SMPL_APP.resetCoinShopPreview(true)" class="smpl-shop-bg-thumb ' + studioEsc(itemBgCss) + ' is-equipped" title="Twoje aktualnie założone tło (kliknij, aby wrócić do podglądu tego tła)">' +
-                  '<span class="smpl-shop-bg-thumb-badge">✓ AKTYWNE</span>' +
-                '</button>'
-              : '<button type="button" aria-pressed="' + (isTestingThis ? 'true' : 'false') + '" onclick="SMPL_APP.toggleShopItemPreview(\'' + studioEsc(item.id) + '\', \'\')" class="smpl-shop-bg-thumb ' + studioEsc(itemBgCss) + (isTestingThis ? ' is-testing' : '') + '" title="Kliknij miniaturę, aby przetestować to tło na żywo na karcie powyżej">' +
-                  '<span class="smpl-shop-bg-thumb-badge">' + (isTestingThis ? '🧪 TEST' : '👁️ UT') + '</span>' +
-                '</button>')
+        const thumbActionAttr = isSoundItem
+          ? ('onclick="SMPL_APP.previewShopSound(\'' + studioEsc(item.value) + '\')" title="Odsłuchaj próbkę dźwięku"')
+          : isEquipped
+          ? 'onclick="SMPL_APP.resetCoinShopPreview(true)" title="Aktualnie założony element (kliknij, aby przywrócić podgląd)"'
+          : ('aria-pressed="' + (isTestingThis ? 'true' : 'false') + '" onclick="SMPL_APP.toggleShopItemPreview(\'' + studioEsc(item.id) + '\', \'' + extraInputId + '\')" title="Kliknij miniaturę, aby przetestować na żywo"');
+        const thumbStateCls = (isEquipped ? ' is-equipped' : '') + (isTestingThis ? ' is-testing' : '');
+        const thumbCornerTag = isEquipped
+          ? '<span class="smpl-shop-bg-thumb-badge">✓ AKTYWNE</span>'
+          : isTestingThis
+          ? '<span class="smpl-shop-bg-thumb-badge">TEST</span>'
+          : '';
+
+        let liveThumbHtml = '';
+        if (isBgItem && itemBgCss) {
+          liveThumbHtml = '<button type="button" ' + thumbActionAttr + ' class="smpl-shop-bg-thumb ' + studioEsc(itemBgCss) + thumbStateCls + '">' +
+            (thumbCornerTag || '<span class="smpl-shop-bg-thumb-badge">UT 3:4</span>') +
+          '</button>';
+        } else if (item.category === 'frame') {
+          const fCls = frameMap[item.value] || '';
+          liveThumbHtml = '<button type="button" ' + thumbActionAttr + ' class="smpl-shop-live-thumb smpl-shop-frame-thumb ' + studioEsc(fCls) + thumbStateCls + '">' +
+            '<span class="smpl-shop-frame-ovr">99</span>' +
+            '<span class="smpl-shop-frame-sub">RAMKA</span>' +
+            thumbCornerTag +
+          '</button>';
+        } else if (item.category === 'nickfx') {
+          const nCls = nickFxMap[item.value] || '';
+          liveThumbHtml = '<button type="button" ' + thumbActionAttr + ' class="smpl-shop-live-thumb smpl-shop-nickfx-thumb' + thumbStateCls + '">' +
+            '<span class="smpl-shop-nickfx-sample ' + studioEsc(nCls) + '">SMPL</span>' +
+            '<span class="smpl-shop-frame-sub">NICK FX</span>' +
+            thumbCornerTag +
+          '</button>';
+        } else if (item.category === 'poster') {
+          const pt = posterMap[item.value] || posterMap['default'] || { bg0: '#040814', bg1: '#0a1428', accent: '#facc15', accent2: '#38bdf8' };
+          liveThumbHtml = '<button type="button" ' + thumbActionAttr + ' class="smpl-shop-live-thumb smpl-shop-poster-thumb' + thumbStateCls + '" style="background:linear-gradient(135deg,' + studioEsc(pt.bg0) + ' 0%,' + studioEsc(pt.bg1) + ' 100%);border-color:' + studioEsc(pt.accent) + '">' +
+            '<span class="smpl-shop-poster-bar" style="background:' + studioEsc(pt.accent) + '"></span>' +
+            '<span class="smpl-shop-poster-vs" style="color:' + studioEsc(pt.accent) + '">PNG</span>' +
+            '<span class="smpl-shop-poster-bar is-sub" style="background:' + studioEsc(pt.accent2 || pt.accent) + '"></span>' +
+            thumbCornerTag +
+          '</button>';
+        } else if (item.category === 'badge') {
+          const bd = badgeMap[item.value] || { badge: item.title || 'FLAIR', color: item.swatch || '#38bdf8' };
+          liveThumbHtml = '<button type="button" ' + thumbActionAttr + ' class="smpl-shop-live-thumb smpl-shop-badge-thumb' + thumbStateCls + '" style="border-color:' + studioEsc(bd.color) + ';color:' + studioEsc(bd.color) + '">' +
+            '<span class="smpl-shop-badge-pill" style="border-color:' + studioEsc(bd.color) + '66">' + studioEsc(bd.badge) + '</span>' +
+            thumbCornerTag +
+          '</button>';
+        } else if (item.category === 'title') {
+          const sw = item.swatch || '#facc15';
+          liveThumbHtml = '<button type="button" ' + thumbActionAttr + ' class="smpl-shop-live-thumb smpl-shop-title-thumb' + thumbStateCls + '" style="border-color:' + studioEsc(sw) + '88">' +
+            '<span class="smpl-shop-title-ribbon" style="color:' + studioEsc(sw) + ';border-color:' + studioEsc(sw) + '">' + (isCustomTitleItem ? 'WŁASNY' : 'TYTUŁ UT') + '</span>' +
+            thumbCornerTag +
+          '</button>';
+        } else if (isSoundItem) {
+          const swSnd = item.swatch || '#38bdf8';
+          liveThumbHtml = '<button type="button" ' + thumbActionAttr + ' class="smpl-shop-live-thumb smpl-shop-sound-thumb" style="border-color:' + studioEsc(swSnd) + '77;color:' + studioEsc(swSnd) + '">' +
+            shopUiIco('ui-sound', 18) +
+            '<span class="smpl-shop-frame-sub">ODSŁUCH</span>' +
+          '</button>';
+        }
+
+        const swatchHtml = (!liveThumbHtml && item.swatch)
+          ? '<span class="smpl-shop-swatch" style="background:' + studioEsc(item.swatch) + '"></span>'
           : '';
         const testBtnHtml = isSoundItem
-          ? '<button type="button" onclick="SMPL_APP.previewShopSound(\'' + studioEsc(item.value) + '\')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-white/10 font-bold" title="Odsłuchaj dźwięk przed zakupem (tylko podgląd)">🔊 Test</button>'
+          ? '<button type="button" onclick="SMPL_APP.previewShopSound(\'' + studioEsc(item.value) + '\')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-white/10 font-bold inline-flex items-center gap-1" title="Odsłuchaj dźwięk przed zakupem (tylko podgląd)">' + shopUiIco('ui-sound', 13) + '<span>Test</span></button>'
           : (!isEquipped || isCustomTitleItem)
-            ? '<button type="button" aria-pressed="' + (isTestingThis ? 'true' : 'false') + '" onclick="SMPL_APP.toggleShopItemPreview(\'' + studioEsc(item.id) + '\', \'' + extraInputId + '\')" class="px-2.5 py-1.5 rounded-lg font-bold transition ' + (isTestingThis ? 'bg-fuchsia-600/35 hover:bg-fuchsia-600/50 text-fuchsia-100 border border-fuchsia-400/75 shadow' : 'bg-slate-800 hover:bg-slate-700 text-sky-200 hover:text-white border border-sky-400/30') + '" title="Podgląd TEST tylko wewnątrz Sklepiku przed zakupem">' + (isTestingThis ? '🧪 Test ✓' : '👁️ Test') + '</button>'
+            ? '<button type="button" aria-pressed="' + (isTestingThis ? 'true' : 'false') + '" onclick="SMPL_APP.toggleShopItemPreview(\'' + studioEsc(item.id) + '\', \'' + extraInputId + '\')" class="px-2.5 py-1.5 rounded-lg font-bold transition ' + (isTestingThis ? 'bg-fuchsia-600/35 hover:bg-fuchsia-600/50 text-fuchsia-100 border border-fuchsia-400/75 shadow' : 'bg-slate-800 hover:bg-slate-700 text-sky-200 hover:text-white border border-sky-400/30') + '" title="Podgląd TEST tylko wewnątrz Sklepiku przed zakupem">' + (isTestingThis ? 'Test ✓' : 'Podgląd') + '</button>'
             : '';
 
         let actionBtnsHtml = '';
         if (!owned && dropClosed) {
-          actionBtnsHtml = '<span class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-400 font-bold">🔒 Zamknięty Drop S' + studioEsc(String(item.seasonOnly)) + '</span>';
+          actionBtnsHtml = '<span class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-400 font-bold">Zamknięty Drop S' + studioEsc(String(item.seasonOnly)) + '</span>';
         } else if (!owned) {
           actionBtnsHtml = '<button type="button" onclick="SMPL_APP.handleBuyShopItem(\'' + studioEsc(item.id) + '\', \'' + extraInputId + '\')" class="btn-league px-3 py-1.5 rounded-lg font-display font-black uppercase">Kup</button>';
         } else if (isEquipped) {
           if (isCustomTitleItem) {
-            actionBtnsHtml += '<button type="button" onclick="SMPL_APP.handleEquipShopItem(\'' + studioEsc(item.category) + '\', \'' + studioEsc(item.value) + '\', \'' + extraInputId + '\')" class="px-2.5 py-1.5 rounded-lg bg-blue-600/35 hover:bg-blue-600/50 text-blue-100 border border-blue-400/40 font-bold uppercase">✏️ Zapisz</button>';
+            actionBtnsHtml += '<button type="button" onclick="SMPL_APP.handleEquipShopItem(\'' + studioEsc(item.category) + '\', \'' + studioEsc(item.value) + '\', \'' + extraInputId + '\')" class="px-2.5 py-1.5 rounded-lg bg-blue-600/35 hover:bg-blue-600/50 text-blue-100 border border-blue-400/40 font-bold uppercase">Zapisz</button>';
           }
-          actionBtnsHtml += '<button type="button" onclick="SMPL_APP.handleEquipShopItem(\'' + studioEsc(item.category) + '\', \'default\', \'\')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold uppercase" title="Kliknij, aby zdjąć ten element">✅ Zdejmij</button>';
+          actionBtnsHtml += '<button type="button" onclick="SMPL_APP.handleEquipShopItem(\'' + studioEsc(item.category) + '\', \'default\', \'\')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold uppercase" title="Kliknij, aby zdjąć ten element">✓ Zdejmij</button>';
         } else {
-          actionBtnsHtml = '<button type="button" onclick="SMPL_APP.handleEquipShopItem(\'' + studioEsc(item.category) + '\', \'' + studioEsc(item.value) + '\', \'' + extraInputId + '\')" class="px-3 py-1.5 rounded-lg bg-blue-600/35 hover:bg-blue-600/50 text-blue-100 border border-blue-400/40 font-bold uppercase">✨ Załóż</button>';
+          actionBtnsHtml = '<button type="button" onclick="SMPL_APP.handleEquipShopItem(\'' + studioEsc(item.category) + '\', \'' + studioEsc(item.value) + '\', \'' + extraInputId + '\')" class="px-3 py-1.5 rounded-lg bg-blue-600/35 hover:bg-blue-600/50 text-blue-100 border border-blue-400/40 font-bold uppercase">Załóż</button>';
         }
 
         const borderCls = isTestingThis ? 'border-fuchsia-400/75 bg-fuchsia-950/20' : isEquipped ? 'border-emerald-400/50' : owned ? 'border-amber-400/40' : 'border-white/10';
@@ -10127,14 +10190,14 @@ window.SMPL_APP = (function () {
         return (
           '<div class="p-3 rounded-xl bg-slate-950/85 border ' + borderCls + ' flex flex-wrap items-center justify-between gap-2.5">' +
             '<div class="flex items-center gap-3 min-w-0 flex-1">' +
-              bgThumbHtml +
+              liveThumbHtml +
               '<div class="min-w-0 flex-1">' +
                 '<div class="font-display font-bold text-white flex items-center gap-1.5 flex-wrap">' +
                   swatchHtml +
-                  '<span>' + (item.icon ? studioEsc(item.icon) + ' ' : '') + studioEsc(itemTitle) + '</span>' +
+                  '<span>' + studioEsc(itemTitle) + '</span>' +
                   dropBadgeHtml +
                   rarityHtml +
-                  '<span class="text-amber-300">(' + itemPrice + ' Coins)</span>' +
+                  '<span class="text-amber-300 font-mono-num">(' + itemPrice + ' Coins)</span>' +
                   missingHtml +
                 '</div>' +
                 '<div class="text-[11px] text-slate-400 mt-0.5">' + studioEsc(item.desc) + '</div>' +

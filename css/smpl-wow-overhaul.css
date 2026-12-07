@@ -5057,6 +5057,420 @@ html[data-smpl-theme="dawn"] :is(.smpl-medal-cap, .smpl-footer-nav-pill) {
   color: #f8fafc !important;
 }
 
+/* ============================================================================
+   V87 (UPDATE V2.29): GOLDEN BALL 3D STAGE & SI GAUGES, TV KO BRACKET,
+   HEXAGONAL UT RADAR SVG, LIVE COIN SHOP THUMBNAILS & THEME SWATCH CHIPS
+   ============================================================================ */
+
+/* 1. Kołowy wskaźnik SI (0-100) oraz Scena 3D Złotej Piłki */
+.smpl-si-radial-gauge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.smpl-si-radial-svg {
+  display: block;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+}
+
+.smpl-si-radial-txt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.smpl-si-radial-txt b {
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.smpl-si-radial-txt small {
+  font-size: 0.52rem;
+  font-weight: 800;
+  color: #cbd5e1;
+  letter-spacing: 0.04em;
+  margin-top: 1px;
+}
+
+.smpl-gb-3d-stage-btn {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem;
+  border-radius: 1.25rem;
+  background: radial-gradient(circle at 50% 35%, rgba(250, 204, 21, 0.24) 0%, rgba(4, 8, 18, 0.92) 78%);
+  border: 1.5px solid rgba(250, 204, 21, 0.6);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65), 0 0 24px rgba(250, 204, 21, 0.22);
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.smpl-gb-3d-stage-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  border-color: #fef08a;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.72), 0 0 32px rgba(250, 204, 21, 0.36);
+}
+
+.smpl-gb-3d-stage-tag {
+  padding: 0.12rem 0.48rem;
+  border-radius: 9999px;
+  background: linear-gradient(135deg var(--in-oklab), #fef08a 0%, #facc15 100%);
+  color: #020617;
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-size: 0.58rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}
+
+.smpl-gb-podium-3d-mini {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.18s ease;
+}
+
+.smpl-gb-podium-3d-mini:hover {
+  transform: scale(1.12);
+}
+
+/* 2. Telewizyjna Drabinka Pucharu Ligi SMPL (Knockout Stage) */
+.smpl-ko-empty-stage {
+  background:
+    radial-gradient(ellipse 65% 55% at 50% 0%, rgba(250, 204, 21, 0.12) 0%, transparent 70%),
+    linear-gradient(180deg, rgba(8, 13, 28, 0.94) 0%, rgba(4, 8, 18, 0.98) 100%);
+}
+
+.smpl-ko-bracket-stage {
+  display: flex;
+  align-items: stretch;
+  gap: 1.15rem;
+}
+
+.smpl-ko-round-col {
+  flex: 1 1 0%;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.smpl-ko-round-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 0.85rem;
+  background: linear-gradient(180deg var(--in-oklab), rgba(15, 23, 42, 0.94) 0%, rgba(6, 10, 22, 0.98) 100%);
+  border: 1px solid rgba(250, 204, 21, 0.34);
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #fde047;
+}
+
+.smpl-ko-round-hdr.is-final {
+  border-color: rgba(250, 204, 21, 0.78);
+  background: radial-gradient(ellipse at 50% 0%, rgba(250, 204, 21, 0.24) 0%, rgba(9, 14, 28, 0.98) 75%);
+  box-shadow: 0 8px 22px rgba(245, 158, 11, 0.22);
+}
+
+.smpl-ko-round-matches {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 0.85rem;
+}
+
+.smpl-ko-match-card {
+  position: relative;
+  padding: 0.7rem;
+  border-radius: 1rem;
+  background: linear-gradient(180deg, rgba(10, 16, 32, 0.96) 0%, rgba(4, 8, 18, 0.98) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.smpl-ko-match-card.is-finished {
+  border-color: rgba(52, 211, 153, 0.42);
+}
+
+.smpl-ko-match-card.is-final-match {
+  border-color: rgba(250, 204, 21, 0.62);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65), 0 0 22px rgba(250, 204, 21, 0.15);
+}
+
+.smpl-ko-match-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  padding: 0 0.2rem 0.15rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.smpl-ko-team-slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.42rem 0.55rem;
+  border-radius: 0.72rem;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.smpl-ko-team-slot.is-winner {
+  background: linear-gradient(90deg, rgba(250, 204, 21, 0.18) 0%, rgba(15, 23, 42, 0.86) 100%);
+  border-color: rgba(250, 204, 21, 0.5);
+}
+
+.smpl-ko-score-pill {
+  min-width: 28px;
+  height: 26px;
+  padding: 0 0.4rem;
+  border-radius: 0.5rem;
+  background: rgba(2, 6, 23, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #cbd5e1;
+}
+
+.smpl-ko-score-pill.is-winner {
+  border-color: rgba(250, 204, 21, 0.65);
+  color: #fde047;
+  background: rgba(250, 204, 21, 0.14);
+}
+
+/* 3. Sześciokątny Wykres Radarowy 6 Statystyk UT & H2H */
+.smpl-ut-radar-box {
+  padding: 0.65rem 0.5rem 0.55rem;
+  border-radius: 1rem;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(250, 204, 21, 0.1) 0%, rgba(4, 8, 18, 0.94) 72%);
+  border: 1px solid rgba(250, 204, 21, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.smpl-ut-radar-svg {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.smpl-ut-radar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-top: 0.35rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.smpl-ut-radar-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 9999px;
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-size: 0.68rem;
+  font-weight: 800;
+  background: rgba(2, 6, 23, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+}
+
+.smpl-ut-radar-leg-item.is-gold {
+  border-color: rgba(250, 204, 21, 0.5);
+  color: #fde047;
+}
+
+.smpl-ut-radar-leg-item.is-emerald {
+  border-color: rgba(52, 211, 153, 0.5);
+  color: #6ee7b7;
+}
+
+.smpl-ut-radar-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.smpl-ut-radar-dot.is-gold {
+  background: #facc15;
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.75);
+}
+
+.smpl-ut-radar-dot.is-emerald {
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.75);
+}
+
+/* 4. Żywe Mini-Podglądy w Sklepiku SMPL Coins */
+.smpl-shop-live-thumb {
+  position: relative;
+  width: 62px;
+  height: 54px;
+  border-radius: 0.75rem;
+  background: linear-gradient(155deg, rgba(15, 23, 42, 0.96) 0%, rgba(4, 8, 18, 0.98) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  flex-shrink: 0;
+  overflow: hidden;
+  cursor: pointer;
+  padding: 0.25rem;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.smpl-shop-live-thumb:hover {
+  transform: translateY(-1px) scale(1.03);
+}
+
+.smpl-shop-live-thumb.is-testing {
+  outline: 2px solid #e879f9;
+  outline-offset: 1px;
+}
+
+.smpl-shop-live-thumb.is-equipped {
+  outline: 2px solid #34d399;
+  outline-offset: 1px;
+}
+
+.smpl-shop-frame-ovr {
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 900;
+  line-height: 1;
+  color: #fde047;
+}
+
+.smpl-shop-frame-sub {
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-size: 0.5rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #cbd5e1;
+  text-transform: uppercase;
+}
+
+.smpl-shop-nickfx-sample {
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+.smpl-shop-poster-bar {
+  width: 76%;
+  height: 4px;
+  border-radius: 9999px;
+}
+
+.smpl-shop-poster-bar.is-sub {
+  width: 52%;
+  height: 3px;
+  opacity: 0.85;
+}
+
+.smpl-shop-poster-vs {
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+}
+
+.smpl-shop-badge-pill,
+.smpl-shop-title-ribbon {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.14rem 0.32rem;
+  border-radius: 0.42rem;
+  background: rgba(2, 6, 23, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-family: 'Exo 2', system-ui, sans-serif;
+  font-size: 0.5rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 5. Wizualne Próbki Palet Motywów w Szufladzie Ustawień */
+.smpl-theme-swatch-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 0.48rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  flex-shrink: 0;
+}
+
+.smpl-theme-swatch-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  border: 1px solid rgba(2, 6, 23, 0.65);
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.5);
+}
+
+html.light :is(.smpl-si-radial-txt b, .smpl-ko-match-card, .smpl-ut-radar-box, .smpl-ut-radar-leg-item, .smpl-shop-live-thumb),
+html[data-smpl-theme="light"] :is(.smpl-si-radial-txt b, .smpl-ko-match-card, .smpl-ut-radar-box, .smpl-ut-radar-leg-item, .smpl-shop-live-thumb),
+html[data-smpl-theme="dawn"] :is(.smpl-si-radial-txt b, .smpl-ko-match-card, .smpl-ut-radar-box, .smpl-ut-radar-leg-item, .smpl-shop-live-thumb) {
+  color: #f8fafc !important;
+}
+
+
 
 
 
