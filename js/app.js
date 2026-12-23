@@ -235,7 +235,7 @@ window.SMPL_APP = (function () {
     }
     const togBtn = document.getElementById('smpl-hero-collapse-btn');
     if (togBtn) {
-      togBtn.textContent = expanded ? 'Zwiń opis ▴' : 'Rozwiń Hub S1–S56 ▾';
+      togBtn.textContent = expanded ? 'Zwiń ▴' : 'Więcej ▾';
       togBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
     }
   }
@@ -1740,6 +1740,7 @@ window.SMPL_APP = (function () {
   function renderMainContent(state, session) {
     const mainEl = document.getElementById('app-main-view');
     if (!mainEl) return;
+    document.documentElement.dataset.portalTab = activeTab;
     mainEl.classList.remove('tab-fade-enter');
     void mainEl.offsetWidth;
     mainEl.classList.add('tab-fade-enter');
@@ -1896,14 +1897,15 @@ window.SMPL_APP = (function () {
         }
       }
       if (forceScroll && typeof window.scrollTo === 'function') {
-        const targetEl = document.getElementById('main-tabs-nav') || document.getElementById('app-main-view');
+        const tabs = document.getElementById('main-tabs-nav');
+        const targetEl = document.getElementById('app-main-view') || tabs;
         if (targetEl && typeof targetEl.getBoundingClientRect === 'function') {
           const topBar = document.getElementById('top-auth-bar');
           const topOffset = topBar ? topBar.offsetHeight || 0 : 0;
           const rect = targetEl.getBoundingClientRect();
           const currentY = window.scrollY || window.pageYOffset || 0;
-          const targetTop = Math.max(0, Math.round(rect.top + currentY - topOffset - 8));
-          window.scrollTo({ top: targetTop, behavior: 'smooth' });
+          const targetTop = Math.max(0, Math.round(rect.top + currentY - topOffset - (tabs?.offsetHeight || 0) - 12));
+          window.scrollTo({ top: targetTop, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
         }
       }
     } catch (_err) {}
@@ -1943,7 +1945,7 @@ window.SMPL_APP = (function () {
       window.SMPL_DB.pullIfStale(10000);
     }
     renderAll();
-    scrollNavigationIntoView(false);
+    scrollNavigationIntoView(true);
     if (tabId === 'admin' && adminSubTab === 'ai_vanessa') {
       setTimeout(refreshAiGeminiAdminPanel, 0);
     } else if (tabId === 'admin' && (adminSubTab === 'settings' || adminSubTab === 'master_backup')) {
@@ -2003,6 +2005,11 @@ window.SMPL_APP = (function () {
     renderAll();
   }
 
+  function showFixtures(mine, round = 'ALL') {
+    Object.assign(scheduleFilter, { mine, round, week: null, status: 'ALL', search: '' });
+    switchTab('schedule');
+  }
+
   function setScheduleRound(r) {
     scheduleFilter.round = r;
     scheduleFilter.week = null;
@@ -2022,7 +2029,22 @@ window.SMPL_APP = (function () {
 
   function setScheduleSearch(q) {
     scheduleFilter.search = q;
-    renderAll();
+    const input = document.getElementById('fixture-search');
+    const caret = input?.selectionStart;
+    renderMainContent(window.SMPL_DB.getState(), window.SMPL_DB.getSession());
+    const replacement = document.getElementById('fixture-search');
+    if (replacement && caret != null) {
+      replacement.focus({ preventScroll: true });
+      replacement.setSelectionRange(caret, caret);
+    }
+  }
+
+  function compareFixture(id) {
+    const match = window.SMPL_DB.getState().matches.find(m => String(m.id) === id && m.leagueId === activeLeague);
+    if (!match) return;
+    h2hState.playerAId = match.homeId;
+    h2hState.playerBId = match.awayId;
+    switchTab('h2h');
   }
 
   function setH2HPlayer(slot, playerId) {
@@ -4227,7 +4249,7 @@ window.SMPL_APP = (function () {
     submitFormState.returnScreenshotPreview = null;
     activeTab = 'submit';
     renderAll();
-    window.scrollTo({ top: 180, behavior: 'smooth' });
+    scrollNavigationIntoView(true);
   }
 
   function updateSubmitFormLeague(lid) {
@@ -4476,8 +4498,8 @@ window.SMPL_APP = (function () {
 
     showToast(
       pair.requiresDouble && returnMatch
-        ? '⏳ Oba wyniki dwumeczu (Dom + Wyjazd) i 2× SS wysłane! Admin zatwierdzi je po weryfikacji screenów.'
-        : '⏳ Wynik ze screenem (SS) wysłany! Mecz oczekuje na weryfikację Administratora.'
+        ? 'Oba wyniki i zrzuty ekranu wysłane. Czekają na weryfikację administratora.'
+        : 'Wynik i zrzut ekranu wysłane. Zgłoszenie czeka na weryfikację.'
     );
     if (window.SMPL_STUDIO && window.SMPL_NOTIF && typeof window.SMPL_NOTIF.playShopSound === 'function') {
       const stSound = window.SMPL_DB.getState();
@@ -8803,7 +8825,7 @@ window.SMPL_APP = (function () {
       showToast('💀 Otwarto Oficjalną Czarną Listę Ligi.');
     }
     renderAll();
-    scrollNavigationIntoView(false);
+    scrollNavigationIntoView(true);
   }
 
   function fillBlacklistFromSelect(playerId) {
@@ -14060,10 +14082,12 @@ window.SMPL_APP = (function () {
     setAdminRecruitmentSubTab,
     setAdminSettingsSubTab,
     setAdminLeagueQuick,
+    showFixtures,
     setScheduleRound,
     setScheduleWeek,
     setScheduleStatus,
     setScheduleSearch,
+    compareFixture,
     setH2HPlayer,
     setProfilePlayer,
     openPlayerProfileTab,

@@ -107,3 +107,21 @@
     if (dialog.open && document.body.classList.contains('smpl-gate-locked')) dialog.close();
   }).observe(document.body, {attributes: true, attributeFilter: ['class']});
 })();
+
+// Keep fixture IDs out of inline handlers and reuse existing application actions.
+document.getElementById('app-main-view')?.addEventListener('click', event => {
+  const card = event.target.closest('[data-open-card]');
+  if (card) return window.SMPL_APP.openPlayerProfileTab(card.dataset.openCard);
+  const button = event.target.closest('button[data-centre]');
+  const panel = button?.closest('.match-centre');
+  if (!panel) return;
+  const {fixture} = panel.dataset;
+  const app = window.SMPL_APP;
+  switch (button.dataset.centre) {
+    case 'compare': app.compareFixture(fixture); break;
+    case 'score': app.prefillMatchSubmission(fixture); break;
+    case 'plan': app.openMatchProposalModal(fixture); break;
+    case 'schedule': app.showFixtures(panel.dataset.mine === 'true'); break;
+    case 'archive': app.switchTab('archive'); break;
+  }
+});

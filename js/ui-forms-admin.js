@@ -2447,7 +2447,7 @@ window.SMPL_FORMS_ADMIN = (function () {
       <div class="smpl-auth-shell w-full max-w-3xl mx-auto my-auto py-3 sm:py-6">
         <!-- Brand Header & Herby Aktywnych Lig (Royal Compact Above-The-Fold) -->
         <div class="text-center mb-4 sm:mb-5">
-          <div class="smpl-auth-crest-stage mb-2.5 sm:mb-3 max-w-full">
+          <div class="arena-cover"><div class="smpl-auth-crest-stage mb-2.5 sm:mb-3 max-w-full">
             <img src="css/icon-192.png" class="smpl-auth-crest-main" alt="Score Match Liga"/>
             ${activeGateLeagues
               .map((lg) => {
@@ -2457,20 +2457,8 @@ window.SMPL_FORMS_ADMIN = (function () {
               .join('')}
           </div>
 
-          <div class="block max-w-full">
-            <div class="inline-flex flex-wrap items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/45 text-emerald-300 font-display font-black text-[10px] sm:text-[11px] uppercase tracking-wider mb-1.5 shadow-lg max-w-full text-center">
-              <span class="smpl-live-beacon-dot"></span>
-              <span>SCORE MATCH LIGA • SEZON ${state.season || 56} • OFICJALNY PORTAL</span>
-            </div>
-          </div>
-          <h1 class="font-display font-black text-xl sm:text-3xl text-white uppercase tracking-tight leading-tight px-1">
-            Centrum Dostępu i Kont Graczy
-          </h1>
-          <p class="hidden sm:block text-xs sm:text-sm text-slate-300 mt-1 max-w-xl mx-auto leading-relaxed">
-            ${isClansUiEnabledSafe(state)
-              ? 'Zaloguj się na swoje konto zawodnika lub zarejestruj do Score Match Ligi — wybierz klan, odbierz Kartę UT i walcz o mistrzostwo!'
-              : 'Zaloguj się na swoje konto zawodnika lub zarejestruj do Score Match Ligi — odbierz Kartę UT i walcz o mistrzostwo!'}
-          </p>
+          <div class="arena-label">Sezon ${escapeHtml(String(state.season || 56))}</div>
+          <h1>Score Match<br>Polska</h1></div>
           <div class="hidden sm:flex flex-wrap items-center justify-center gap-1.5 mt-2.5">
             <span class="smpl-feature-pill text-[10px] font-display font-bold text-amber-300 uppercase">🏆 Tabele &amp; Mecze Live</span>
             ${isClansUiEnabledSafe(state)

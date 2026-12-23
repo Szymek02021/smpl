@@ -459,6 +459,48 @@ window.SMPL_VIEWS = (function () {
     return `<span class="text-xs font-bold">${Number(gold || 0)} / ${Number(silver || 0)} / ${Number(bronze || 0)}</span>`;
   }
 
+  // Match centre uses the same standings as the league table.
+  function matchCentre(state, leagueId, standings, matches, identity) {
+    const players = new Map(state.players.map(p => [p.id, p]));
+    const mine = standings.find(r => r.playerId === identity);
+    const valid = matches.filter(m => !m.isByeWalkover && [m.homeId,m.awayId].every(id => players.has(id) && !players.get(id).isBye));
+    const pool = mine ? valid.filter(m => m.homeId === identity || m.awayId === identity) : valid;
+    const upcoming = pool.filter(m => m.status === 'SCHEDULED').sort((a,b) => a.round-b.round || (a.leg||1)-(b.leg||1));
+    const next = upcoming[0];
+    const pending = pool.filter(m => m.status === 'PENDING').length;
+    const finished = valid.filter(m => ['APPROVED','WALKOVER'].includes(m.status));
+    const week = Number(state.weeklyConfig?.currentWeek || 1);
+    const perWeek = Number(state.weeklyConfig?.roundsPerWeek || 4);
+    const start = (week-1)*perWeek+1;
+    const weekLeft = upcoming.filter(m => m.round >= start && m.round < start+perWeek).length;
+    const e = v => escapeHtml(String(v ?? ''));
+    const name = id => e(players.get(id)?.name || players.get(id)?.nick || 'Gracz');
+    const deadline = next && window.SMPL_DB?.getActiveDeadlineInfo?.(state,leagueId,Number(next.round));
+    const recent = mine && (mine.form || []).slice(-5);
+    const form = recent?.length ? recent.map(f => `<span class="mc-result" data-result="${e(f.result)}" title="${e(f.opponentName)} · ${e(f.score)}">${e(f.result)}</span>`).join('') : '';
+    const button = (action,label) => `<button type="button" data-centre="${action}">${label}</button>`;
+    const round = next ? Number(next.round) : 0;
+    const status = !pool.length ? 'Czekamy na terminarz' : pending ? 'Wyniki czekają na zatwierdzenie' : 'Wszystkie mecze rozegrane';
+    return `<section class="match-centre" aria-label="Centrum meczowe" data-fixture="${e(next?.id)}" data-mine="${!!mine}">
+      <div class="mc-feature">
+        <div class="mc-kicker">${next ? (mine ? 'Twój mecz' : 'Mecz ligi') + ' · Kolejka ' + round : 'Centrum meczowe'} · ${e(state.leagues[leagueId].shortName || leagueId)}</div>
+        <h2>${next ? name(next.homeId)+' <i>vs</i> '+name(next.awayId) : status}</h2>
+        <div class="mc-note">${next && deadline?.deadlineDate ? (deadline.isExtended ? 'Przedłużono do ' : 'Termin · ')+e(deadline.deadlineDate)+' '+e(deadline.deadlineTime) : 'Tydzień '+week}${pending ? ' · Do weryfikacji: '+pending : ''}</div>
+        <div class="mc-actions">
+          ${mine && next ? button('plan','Ustal termin')+button('score','Dodaj wynik') : ''}
+          ${button('schedule',mine ? 'Moje mecze' : 'Terminarz')}
+          ${next ? button('compare','Porównaj H2H') : button('archive','Historia ligi')}
+        </div>
+      </div>
+      <div class="mc-stats">
+        <div class="mc-kicker">${mine ? 'Twoje statystyki' : 'Sezon '+e(state.season)+' · Liga'}</div>
+        <div class="mc-numbers">${(mine ? [[mine.M ? mine.position+'.' : '–','Miejsce'],[mine.PKT,'Punkty'],[weekLeft,'Tydzień '+week+' · pozostało']] : [[standings.length,'Gracze'],[finished.length,'Rozegrane'],[weekLeft,'Tydzień '+week+' · pozostało']]).map(([v,k]) => `<div><b>${e(v)}</b>${k}</div>`).join('')}</div>
+        <div class="mc-note">${mine ? (form ? 'Forma '+form : 'Forma po pierwszym meczu') : (finished.length && standings.length ? 'Lider · '+e(standings[0].name) : 'Tydzień '+week+' · '+perWeek+' kol. / tydz.')}</div>
+      </div>
+    </section>`;
+  }
+
+
   function renderStandingsView(state, leagueId) {
     const standings = window.SMPL_ENGINE.calculateStandings(state, leagueId);
     const cleanSheets = window.SMPL_ENGINE.calculateCleanSheetsRanking(state, leagueId);
@@ -709,6 +751,7 @@ window.SMPL_VIEWS = (function () {
       : '';
 
     return `
+      ${matchCentre(state, leagueId, standings, leagueMatches, myRegularPlayer?.id || myAdminPlayer?.id)}
       ${seasonActionStripHtml}
       <!-- GŁÓWNA TABELA LIGOWA -->
       <div class="glass-panel rounded-3xl overflow-hidden border border-white/15">
@@ -1436,8 +1479,19 @@ window.SMPL_VIEWS = (function () {
     const searchQuery = (filterState.search || '').trim().toLowerCase();
     const totalWeeks = Math.max(1, Math.ceil(maxRound / rpw));
 
+    const isAdmin = Boolean(window.SMPL_DB ? window.SMPL_DB.isStrictAdminSession(session) : (session && session.isAdminAuthenticated && session.linkMode !== 'PUBLIC'));
+    const adminLinkedPlayer = (isAdmin && window.SMPL_DB && typeof window.SMPL_DB.findPlayerForAdmin === 'function')
+      ? window.SMPL_DB.findPlayerForAdmin(session.adminId, state)
+      : null;
+    const myEffectivePlayerId = (session && !session.isGuest && session.isPlayerAuthenticated && session.activePlayerId)
+      ? session.activePlayerId
+      : (adminLinkedPlayer && adminLinkedPlayer.id ? adminLinkedPlayer.id : '');
+    const isLoggedInPlayer = Boolean(myEffectivePlayerId);
+    const canFilterMine = isLoggedInPlayer && playersMap[myEffectivePlayerId]?.leagueId === leagueId;
+    const onlyMine = canFilterMine && filterState.mine;
     const filteredMatches = leagueMatches
       .filter((m) => {
+        if (onlyMine && m.homeId !== myEffectivePlayerId && m.awayId !== myEffectivePlayerId) return false;
         if (activeWeek) {
           const wStart = (Number(activeWeek) - 1) * rpw + 1;
           const wEnd = Number(activeWeek) * rpw;
@@ -1530,14 +1584,6 @@ window.SMPL_VIEWS = (function () {
       `);
     }
 
-    const isAdmin = Boolean(window.SMPL_DB ? window.SMPL_DB.isStrictAdminSession(session) : (session && session.isAdminAuthenticated && session.linkMode !== 'PUBLIC'));
-    const adminLinkedPlayer = (isAdmin && window.SMPL_DB && typeof window.SMPL_DB.findPlayerForAdmin === 'function')
-      ? window.SMPL_DB.findPlayerForAdmin(session.adminId, state)
-      : null;
-    const myEffectivePlayerId = (session && !session.isGuest && session.isPlayerAuthenticated && session.activePlayerId)
-      ? session.activePlayerId
-      : (adminLinkedPlayer && adminLinkedPlayer.id ? adminLinkedPlayer.id : '');
-    const isLoggedInPlayer = Boolean(myEffectivePlayerId);
     const compSched = (state && state.competitions) ? state.competitions : {};
     const allProposals = Array.isArray(compSched.matchProposals) ? compSched.matchProposals : [];
     const allDisputes = Array.isArray(compSched.matchDisputes) ? compSched.matchDisputes : [];
@@ -1559,13 +1605,14 @@ window.SMPL_VIEWS = (function () {
       : { deadlineDate: 'Czwartek', deadlineTime: '23:59', isExtended: false, isPassed: false };
 
     return `
+      ${canFilterMine ? `<div class="mc-filter"><button type="button" aria-pressed="${!!onlyMine}" onclick="SMPL_APP.showFixtures(true)">Moje mecze</button><button type="button" aria-pressed="${!onlyMine}" onclick="SMPL_APP.showFixtures(false)">Cała liga</button><span>Wyniki: ${filteredMatches.length}</span></div>` : ''}
       <!-- Panel sterowania terminarzem (System 4 Kolejki na Tydzień) -->
       <div class="matchday-showcase-banner rounded-3xl p-5 sm:p-6 mb-6">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-4">
           <div>
             <div class="flex flex-wrap items-center gap-2 mb-1.5" data-smpl-ext-card data-ext-date="${escapeHtml(activeDeadlineInfo.deadlineDate || '')}" data-ext-time="${escapeHtml(activeDeadlineInfo.deadlineTime || '23:59')}" data-ext-tz="Europe/Warsaw">
               <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-display font-bold uppercase">
-                ⏱️ SYSTEM ROZGRYWEK: 4 KOLEJKI NA TYDZIEŃ (AKTYWNY TYDZIEŃ #${currentLeagueWeek})
+                ⏱️ TYDZIEŃ ${currentLeagueWeek} · ${rpw} KOL. / TYDZ.
               </span>
               <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/45 text-amber-200 text-[10px] font-display font-black uppercase">
                 ⏰ KONIEC KOLEJKI: ${activeDeadlineInfo.isExtended ? `PRZEDŁUŻONO DO ${escapeHtml(activeDeadlineInfo.deadlineDate)} ${escapeHtml(activeDeadlineInfo.deadlineTime)}` : `ZAWSZE CZWARTEK 23:59 (${escapeHtml(activeDeadlineInfo.deadlineDate)})`}
@@ -1575,7 +1622,7 @@ window.SMPL_VIEWS = (function () {
               </span>
             </div>
             <h2 class="font-display font-black text-lg sm:text-xl text-white uppercase tracking-wide">
-              Terminarz i Wyniki — ${escapeHtml(state.leagues[leagueId].name)} (Kolejki 1–${maxRound})
+              Terminarz · ${escapeHtml(state.leagues[leagueId].shortName || leagueId)}
             </h2>
             <p class="text-xs text-slate-400 mt-0.5">
               <strong>Zasada SMPL:</strong> W każdej kolejce gramy od razu <strong class="text-emerald-300">pełny dwumecz (1 u siebie + 1 na wyjeździe w tej samej kolejce)</strong> do <strong class="text-white">max 2 bramek</strong>. Kolejka kończy się <strong class="text-amber-300">zawsze w czwartek o 23:59</strong> (Admin może puścić następną wcześniej), a <strong class="text-rose-300">mecze nierozegrane trafiają do Adminów</strong> w celu podjęcia działań!
@@ -1584,7 +1631,7 @@ window.SMPL_VIEWS = (function () {
           <div class="smpl-schedule-toolbar grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-nowrap items-stretch gap-2 flex-shrink-0">
             <input
               type="text"
-              placeholder="🔍 Szukaj gracza..."
+              id="fixture-search" aria-label="Szukaj gracza w terminarzu" placeholder="Szukaj gracza…"
               value="${escapeHtml(filterState.search || '')}"
               oninput="SMPL_APP.setScheduleSearch(this.value)"
               class="px-3 py-2 rounded-xl bg-slate-950/90 border border-white/15 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-400 min-w-[165px]"
@@ -2013,7 +2060,7 @@ window.SMPL_VIEWS = (function () {
             ⚔️ CENTRUM ANALIZ HEAD-TO-HEAD (H2H)
           </span>
           <h2 class="font-display font-black text-xl sm:text-3xl text-white mt-2.5 uppercase">
-            Porównywarka Graczy &amp; Bilans Bezpośredni
+            Pojedynek graczy
           </h2>
           <p class="text-xs sm:text-sm text-slate-300 mt-1.5">
             Wybierz dwóch dowolnych zawodników SMPL, aby porównać ich formę, średnią goli, czyste konta oraz historię bezpośrednich spotkań.
@@ -4211,9 +4258,17 @@ window.SMPL_VIEWS = (function () {
     const activity = getUtSearchActivity(exp);
     const ownPoolBannerHtml = renderOwnPoolBannerHtml(state, session);
     const autoId = (!st.playerRevealed && activity.hasAnyActive) ? resolveAutoMatchedUtPlayerId(state, exp) : '';
+    const own = session?.isPlayerAuthenticated && !session.isGuest && state.players.find(p => p.id === session.activePlayerId && p.active !== false);
     const highlightedId = (st.playerRevealed && st.playerId) ? st.playerId : (autoId || '');
 
     return `
+      ${own ? `<section class="mc-feature player-hub" aria-label="Twoja karta">
+        <div class="mc-kicker">Twój profil · Sezon ${escapeHtml(String(state.season))}</div>
+        <h2>${escapeHtml(own.name || own.nick || 'Gracz')}</h2>
+        <div class="mc-actions">
+          <button type="button" data-open-card="${escapeHtml(String(own.id))}">Moja karta UT</button>
+          <button type="button" onclick="SMPL_APP.openEditOwnProfileModal()">Edytuj profil</button>
+        </div></section>` : ''}
       ${ownPoolBannerHtml}
       <div id="smpl-ut-revealed-profile-mount">
         ${renderUtRevealedMountHtml(state, st, session, false)}
@@ -4913,7 +4968,7 @@ window.SMPL_VIEWS = (function () {
               🏛️ CAŁA HISTORIA SCORE MATCH LIGA • ${seasonsList.length} SEZONÓW • ${totalTablesCount} TABEL LIGOWYCH (L1–L9)
             </span>
             <h2 class="font-display font-black text-2xl sm:text-3xl text-white uppercase mt-2">
-              Historia Ligi, Tabele Wszystkich Sezonów &amp; Rankingi Wszech Czasów
+              Archiwum i rekordy ligi
             </h2>
             <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-3xl">
               Kompletna księga historii Score Match Liga od <strong>Sezonu 1</strong> po dziś — wszystkie dywizje od <strong>Ekstraklasy (L1) do 9. Ligi</strong>, Wyszukiwarka Kart UT (${utCatalogInArch.length} graczy także bez konta!), All-Time (${allTimeList.length}), Pełna Kariera L1–L9 (${careerList.length}) oraz historia każdego zawodnika.
