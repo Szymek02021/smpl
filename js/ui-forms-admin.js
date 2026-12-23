@@ -1553,9 +1553,9 @@ window.SMPL_FORMS_ADMIN = (function () {
         <!-- RZĄD 1: ZAKŁADKI ADMINISTRACYJNE -->
         <div class="space-y-2 pt-2 border-t border-white/10">
           <div class="text-[10px] font-display font-black uppercase tracking-wider text-slate-400">
-            🛡️ Panel Zarządu &amp; Rozgrywek
+            Zarządzanie ligą
           </div>
-          <div class="flex flex-wrap items-center gap-1.5">
+          <div class="admin-section-links">
             <button type="button" onclick="SMPL_APP.setAdminSubTab('overview')" class="${tabBtnClass('overview')}">
               <span>🧭 Pulpit</span>
             </button>
@@ -1564,15 +1564,15 @@ window.SMPL_FORMS_ADMIN = (function () {
               <span class="px-1.5 py-0.2 rounded-full ${overdueUnplayedCount > 0 ? 'bg-rose-500 text-white animate-pulse' : 'bg-amber-500 text-slate-950'} font-black">${pendingMatches.length + overdueUnplayedCount}</span>
             </button>
             <button type="button" onclick="SMPL_APP.setAdminSubTab('recruitment')" class="${tabBtnClass('recruitment')}">
-              <span>👥 Kadra &amp; Zapisy</span>
+              <span>👥 Kadra i zapisy</span>
               <span class="px-1.5 py-0.2 rounded-full bg-emerald-400 text-slate-950 font-black">${pendingRegs.length + pendingPwdReqs.length}</span>
             </button>
             <button type="button" onclick="SMPL_APP.setAdminSubTab('schedule')" class="${tabBtnClass('schedule')}">
-              <span>🗓️ Terminarz &amp; Kolejki</span>
+              <span>🗓️ Terminarz</span>
               ${overdueUnplayedCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white font-black">${overdueUnplayedCount}</span>` : ''}
             </button>
             <button type="button" onclick="SMPL_APP.setAdminSubTab('tribunal')" class="${tabBtnClass('tribunal')}">
-              <span>⚖️ Trybunał &amp; VAR</span>
+              <span>⚖️ Trybunał i VAR</span>
               ${pendingDisputesCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white font-black animate-pulse">${pendingDisputesCount}</span>` : ''}
             </button>
             <button type="button" onclick="SMPL_APP.setAdminSubTab('blacklist')" class="${tabBtnClass('blacklist', 'bg-rose-600 text-white font-black shadow-lg shadow-rose-900/50', 'bg-rose-950/40 hover:bg-rose-950/70 text-rose-300 border border-rose-500/40')}">
@@ -1596,9 +1596,9 @@ window.SMPL_FORMS_ADMIN = (function () {
           isMasterOwner
             ? `<div class="space-y-2 pt-2 border-t border-amber-400/25">
                  <div class="text-[10px] font-display font-black uppercase tracking-wider text-amber-300">
-                   👑 Strefa Master Admina (Właściciel Portalu)
+                   Narzędzia właściciela
                  </div>
-                 <div class="flex flex-wrap items-center gap-1.5">
+                 <div class="admin-section-links">
                    <button type="button" onclick="SMPL_APP.setAdminSubTab('master_studio')" class="${tabBtnClass('master_studio', 'btn-league shadow-lg', 'bg-amber-500/15 hover:bg-amber-500/30 text-amber-200 border border-amber-400/45')}">
                      <span>👑 Portal &amp; Konkursy</span>
                    </button>
@@ -2524,7 +2524,7 @@ window.SMPL_FORMS_ADMIN = (function () {
             }"
           >
             ${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.uiIconSvgHtml === 'function' ? window.SMPL_MEDIA.uiIconSvgHtml('ui-key', 14) : ''}
-            <span class="truncate"><span class="sm:hidden">Loguj</span><span class="hidden sm:inline">1. Zaloguj się</span></span>
+            <span class="truncate"><span class="sm:hidden">Loguj</span><span class="hidden sm:inline">Logowanie</span></span>
           </button>
           <button
             type="button"
@@ -2537,7 +2537,7 @@ window.SMPL_FORMS_ADMIN = (function () {
             }"
           >
             ${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.navIconSvgHtml === 'function' ? window.SMPL_MEDIA.navIconSvgHtml('register', 14) : ''}
-            <span class="truncate"><span class="sm:hidden">Zapisy</span><span class="hidden sm:inline">2. Rejestracja</span></span>
+            <span class="truncate"><span class="sm:hidden">Zapisy</span><span class="hidden sm:inline">Rejestracja</span></span>
           </button>
           <button
             type="button"
@@ -2550,7 +2550,7 @@ window.SMPL_FORMS_ADMIN = (function () {
             }"
           >
             ${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.uiIconSvgHtml === 'function' ? window.SMPL_MEDIA.uiIconSvgHtml('ui-eye', 14) : ''}
-            <span class="truncate"><span class="sm:hidden">Gość</span><span class="hidden sm:inline">3. Tryb Gościa</span></span>
+            <span class="truncate"><span class="sm:hidden">Gość</span><span class="hidden sm:inline">Tryb gościa</span></span>
           </button>
         </div>
 
@@ -2564,7 +2564,7 @@ window.SMPL_FORMS_ADMIN = (function () {
                     ${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.uiIconSvgHtml === 'function' ? window.SMPL_MEDIA.uiIconSvgHtml('ui-key', 18) : ''}
                   </div>
                   <div class="min-w-0">
-                    <h3 class="font-display font-black text-base sm:text-lg text-white uppercase leading-tight">Logowanie do Konta Gracza</h3>
+                    <h3 class="font-display font-black text-base sm:text-lg text-white uppercase leading-tight">Zaloguj się do ligi</h3>
                     <p class="text-[11px] sm:text-xs text-slate-300">Wpisz swój login, nick lub imię i nazwisko:</p>
                   </div>
                 </div>

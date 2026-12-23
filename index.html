@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="css/styles.css?v=87" />
   <link rel="stylesheet" href="css/smpl-wow-overhaul.css?v=87" />
   <link rel="stylesheet" href="css/security-center.css?v=87" />
+  <link rel="stylesheet" href="css/portal.css?v=88" />
   <script>
     (function () {
       try {
@@ -236,7 +237,7 @@
     <section id="league-selector-container" class="mb-6"></section>
 
     <!-- Pasek Nawigacji Modułów -->
-    <nav id="main-tabs-nav" class="smpl-nav-bar mb-6 sticky top-[49px] z-30 bg-obsidian/85 backdrop-blur-xl py-2 px-2 rounded-2xl border border-white/10"></nav>
+    <nav aria-label="Sekcje ligi" id="main-tabs-nav" class="smpl-nav-bar mb-6 sticky top-[49px] z-30 bg-obsidian/85 backdrop-blur-xl py-2 px-2 rounded-2xl border border-white/10"></nav>
 
     <!-- Główny Widok Dynamiczny -->
     <main id="app-main-view" class="min-h-[480px]"></main>
@@ -291,7 +292,7 @@
   </div>
 
   <!-- Dolny pasek nawigacji mobilnej (Mobile-First dla smartfonów) -->
-  <div id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-white/15 px-2 py-1.5 grid grid-cols-6 gap-1 text-[10px] font-display font-bold"></div>
+  <div role="navigation" aria-label="Skróty" id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-white/15 px-2 py-1.5 grid grid-cols-6 gap-1 text-[10px] font-display font-bold"></div>
 
   <!-- Kontener Modali, Widżetu AI, Skrzynki Powiadomień i Toastów (zawsze na wierzchu) -->
   <div id="global-modal-root"></div>
@@ -314,12 +315,22 @@
   <script src="js/ranks.js?v=87"></script>
   <script src="js/seed-data.js?v=87"></script>
   <script src="js/api-client.js?v=87"></script>
-  <script src="js/ui-views.js?v=87"></script>
-  <script src="js/ui-forms-admin.js?v=87"></script>
+  <script src="js/ui-views.js?v=88"></script>
+  <script src="js/ui-forms-admin.js?v=88"></script>
   <script src="js/notifications.js?v=87"></script>
   <script src="js/ai-assistant.js?v=87"></script>
   <script src="js/wow-overhaul.js?v=87"></script>
-  <script src="js/app.js?v=87"></script>
+  <dialog id="league-menu" aria-labelledby="menu-title">
+    <div class="menu-head">
+      <h2 id="menu-title">Menu ligi</h2>
+      <button type="button" aria-label="Zamknij menu" data-close-menu>×</button>
+    </div>
+    <input type="search" aria-label="Szukaj w menu" placeholder="Szukaj, np. wyniki, profil, H2H" autocomplete="off">
+    <div class="menu-list"></div>
+    <p role="status" hidden>Brak wyników. Spróbuj innej nazwy.</p>
+  </dialog>
+  <script src="js/portal.js?v=88"></script>
+  <script src="js/app.js?v=88"></script>
   <script>
     window.addEventListener('DOMContentLoaded', function () {
       setTimeout(function () {
