@@ -710,129 +710,6 @@ window.SMPL_VIEWS = (function () {
 
     return `
       ${seasonActionStripHtml}
-      ${
-        playedMatches.length === 0
-          ? `${renderSeason55GrandFinaleHubHtml(state, true, isAdmin)}
-             <div class="glass-panel rounded-2xl p-4 sm:px-5 mb-5 border border-amber-400/35 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-               <div class="space-y-1">
-                 <div class="flex items-center gap-2 flex-wrap">
-                   <span class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 font-display font-black text-[10px] uppercase">⏳ Oczekiwanie na 1. kolejkę S${state.season || 56}</span>
-                   <span class="font-display font-bold text-xs sm:text-sm text-white">Sezon 55 oficjalnie zamknięty — tabela na żywo Sezonu ${state.season || 56} ruszy po pierwszym meczu</span>
-                 </div>
-                 <p class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
-                   ${
-                     !isLoggedInPlayer && !isAdmin
-                       ? 'Awanse z 2. Ligi (Dzierża, Fałat, Baliński) i spadki z Ekstraklasy zostały rozliczone. Zaloguj się lub zapisz do ligi na Sezon 56, albo przejrzyj pełne archiwum Sezonu 55!'
-                       : 'Awanse z 2. Ligi i spadki z Ekstraklasy zostały automatycznie naniesione na konta. Gdy padną pierwsze zatwierdzone wyniki Sezonu 56, tabela poniżej zacznie liczyć punkty na żywo.'
-                   }
-                 </p>
-               </div>
-               <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
-                 ${
-                   !isLoggedInPlayer && !isAdmin
-                     ? `<button type="button" onclick="SMPL_APP.handleGateLock()" class="btn-league px-3.5 py-2 rounded-xl font-display font-black text-[11px] uppercase shadow">🔑 Zaloguj / Zapisz się</button>`
-                     : `<button type="button" onclick="SMPL_APP.switchTab('schedule')" class="btn-league px-3.5 py-2 rounded-xl font-display font-black text-[11px] uppercase shadow">📅 Przejdź do Meczów</button>`
-                 }
-                 <button type="button" onclick="SMPL_APP.switchGlobalSeason('ARCHIVE_55')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-400/40 font-display font-bold text-[11px] uppercase transition">
-                   🏛️ Pełna Tabela Sezonu 55
-                 </button>
-               </div>
-             </div>`
-          : ''
-      }
-      <!-- KPI Statystyki Ligi na żywo -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-        <div class="glass-panel smpl-kpi-card rounded-2xl p-4 border-l-4 border-league">
-          <div class="flex items-center justify-between gap-2">
-            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Lider Tabeli (${escapeHtml(state.leagues[leagueId].shortName)})</div>
-            <span class="smpl-kpi-icon-orb text-amber-300" style="--smpl-nav-accent:#fde047">${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.navIconSvgHtml === 'function' ? window.SMPL_MEDIA.navIconSvgHtml('admin', 16) : ''}</span>
-          </div>
-          <div class="mt-2 flex items-center gap-3">
-            ${leader ? `<img src="${leader.avatar}" class="w-10 h-10 rounded-full object-cover border border-amber-400/50 shadow" alt=""/>` : ''}
-            <div class="min-w-0">
-              <div class="font-display font-bold text-sm sm:text-base text-white truncate">${leader ? escapeHtml(leader.name) : 'Brak'}</div>
-              <div class="text-xs text-league-primary font-bold">${leader ? `${leader.PKT} PKT • Bilans ${leader.diff >= 0 ? '+' + leader.diff : leader.diff}` : ''}</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="glass-panel smpl-kpi-card rounded-2xl p-4 border-l-4 border-emerald-500">
-          <div class="flex items-center justify-between gap-2">
-            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Lider „Żelazna Kurtyna”</div>
-            <span class="smpl-kpi-icon-orb text-emerald-300" style="--smpl-nav-accent:#34d399">${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.navIconSvgHtml === 'function' ? window.SMPL_MEDIA.navIconSvgHtml('cleansheets', 16) : ''}</span>
-          </div>
-          <div class="mt-2 flex items-center gap-3">
-            ${topKeeper ? `<img src="${topKeeper.avatar}" class="w-10 h-10 rounded-full object-cover border border-emerald-400/50 shadow" alt=""/>` : ''}
-            <div class="min-w-0">
-              <div class="font-display font-bold text-sm sm:text-base text-white truncate">${topKeeper ? escapeHtml(topKeeper.name) : 'Brak'}</div>
-              <div class="text-xs text-emerald-400 font-bold">${topKeeper ? `${topKeeper.cleanSheets} Czystych Kont (${topKeeper.cleanSheetPct}%)` : '0 CK'}</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="glass-panel smpl-kpi-card rounded-2xl p-4 border-l-4 border-blue-500">
-          <div class="flex items-center justify-between gap-2">
-            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Rozegrane Mecze</div>
-            <span class="smpl-kpi-icon-orb text-blue-300" style="--smpl-nav-accent:#38bdf8">${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.uiIconSvgHtml === 'function' ? window.SMPL_MEDIA.uiIconSvgHtml('ui-chart', 16) : ''}</span>
-          </div>
-          <div class="mt-2 flex items-baseline justify-between">
-            <div class="font-display font-black text-2xl text-white font-mono-num">${playedMatches.length} <span class="text-xs font-normal text-slate-400">/ ${leagueMatches.length}</span></div>
-            ${
-              pendingMatches.length > 0
-                ? `<button onclick="SMPL_APP.switchTab('submit')" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold animate-pulse">VAR ${pendingMatches.length} w poczekalni</button>`
-                : `<span class="text-[11px] text-emerald-400 font-semibold">100% na bieżąco</span>`
-            }
-          </div>
-          <div class="mt-2 w-full bg-slate-800/80 h-1.5 rounded-full overflow-hidden">
-            <div class="bg-gradient-to-r from-blue-500 to-emerald-400 h-full rounded-full" style="width: ${Math.min(100, Math.round((playedMatches.length / Math.max(1, leagueMatches.length)) * 100))}%"></div>
-          </div>
-        </div>
-
-        <div class="glass-panel smpl-kpi-card rounded-2xl p-4 border-l-4 border-amber-500">
-          <div class="flex items-center justify-between gap-2">
-            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Bramki w Tabeli (Sezon ${state.season || 56})</div>
-            <span class="smpl-kpi-icon-orb text-amber-300" style="--smpl-nav-accent:#fbbf24">${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.uiIconSvgHtml === 'function' ? window.SMPL_MEDIA.uiIconSvgHtml('ui-ball', 16) : ''}</span>
-          </div>
-          <div class="mt-2 flex items-baseline justify-between">
-            <div class="font-display font-black text-2xl text-amber-400 font-mono-num">${totalGoals}</div>
-            <div class="text-xs text-slate-300 font-semibold">Śr. <span class="text-white font-bold">${avgGoals}</span> / mecz</div>
-          </div>
-          <div class="mt-1 text-[11px] text-slate-400">Automatyczne przeliczanie H2H i bilansu</div>
-        </div>
-      </div>
-
-      ${standingsPodiumHtml}
-
-      ${(() => {
-        const compSt = state && state.competitions ? state.competitions : null;
-        const totwArr = compSt && Array.isArray(compSt.totwHistory) ? compSt.totwHistory : [];
-        const latestTotw = totwArr[0] || null;
-        const totwPlayers = latestTotw && Array.isArray(latestTotw.starters) ? latestTotw.starters.slice(0, 6) : [];
-        if (!latestTotw || !totwPlayers.length) return '';
-        return `
-          <div class="glass-panel rounded-2xl p-4 sm:px-6 mb-6 border border-amber-400/40">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div class="flex items-center gap-2">
-                <span class="smpl-totw-badge">⚡ DRUŻYNA KOLEJKI (TOTW • TYDZIEŃ #${Number(latestTotw.week || 1)})</span>
-                <span class="text-xs text-slate-300 font-semibold">${escapeHtml(latestTotw.roundRange || '')}</span>
-              </div>
-              <button type="button" onclick="SMPL_APP.switchTab('competitions'); SMPL_APP.setCompetitionsSubTab('totw');" class="px-3 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/40 text-xs font-display font-bold uppercase transition">
-                🏆 Zobacz Pełny Skład TOTW
-              </button>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-              ${totwPlayers.map((tp) => `
-                <div onclick="SMPL_APP.openPlayerModal('${escapeHtml(tp.playerId)}')" class="p-2.5 rounded-xl bg-slate-950/85 border border-amber-400/30 hover:border-amber-400/50 cursor-pointer transition">
-                  <div class="text-[10px] font-display font-black uppercase text-amber-300">${escapeHtml(tp.leagueId || '')} • ${Number(tp.pts || 0)} PKT</div>
-                  <div class="font-bold text-xs text-white truncate mt-0.5">${escapeHtml(tp.name || '')}</div>
-                  <div class="text-[10px] text-slate-400">${Number(tp.wins || 0)}W • ${Number(tp.gf || 0)}:${Number(tp.ga || 0)} • ${Number(tp.cleanSheets || 0)} CK</div>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        `;
-      })()}
-
       <!-- GŁÓWNA TABELA LIGOWA -->
       <div class="glass-panel rounded-3xl overflow-hidden border border-white/15">
         <div class="standings-showcase-banner p-4 sm:px-6 sm:py-5 border-b border-white/15 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -840,13 +717,15 @@ window.SMPL_VIEWS = (function () {
             <div class="flex items-center gap-2">
               <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
               <h2 class="font-display font-black text-base sm:text-lg tracking-wide uppercase text-white">
-                Tabela Główna — ${escapeHtml(state.leagues[leagueId].name)} (Sezon ${state.season || 56})
+                ${escapeHtml(state.leagues[leagueId].shortName || state.leagues[leagueId].name)} · Sezon ${state.season || 56}
               </h2>
             </div>
             <p class="text-xs text-slate-400 mt-0.5">
               Kryteria sortowania: <span class="text-slate-200 font-semibold">1. Punkty (PKT)</span> → <span class="text-slate-200 font-semibold">2. Bezpośredni mecz (H2H)</span> → <span class="text-slate-200 font-semibold">3. Bilans (+/-)</span> → <span class="text-slate-200 font-semibold">4. Bramki zdobyte (BZ)</span>
             </p>
           </div>
+          <details class="league-actions">
+            <summary>Narzędzia i eksport</summary>
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="SMPL_APP.openMessengerReportModal()" class="px-3.5 py-2 rounded-xl text-xs font-display font-bold uppercase bg-blue-600/25 hover:bg-blue-600/40 text-blue-300 border border-blue-500/40 transition flex items-center gap-1.5">
               <span>📱 Raport na FB / Messenger</span>
@@ -874,15 +753,22 @@ window.SMPL_VIEWS = (function () {
               🖨️ Drukuj / PDF
             </button>
           </div>
+          </details>
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[880px] smpl-standings-table">
+        <div class="table-options">
+          <input type="search" id="league-find" autocomplete="off" placeholder="Znajdź gracza…" aria-label="Szukaj po nazwie lub nicku" aria-controls="league-table">
+          <button type="button" data-layout="short" aria-controls="league-table">Skrót</button>
+          <button type="button" data-layout="full" aria-controls="league-table">Pełna tabela</button>
+        </div>
+        <p id="league-empty" role="status" hidden>Nie znaleziono gracza. Sprawdź nick lub wyczyść wyszukiwanie.</p>
+        <div class="overflow-x-auto standings-scroll" tabindex="0" role="region" aria-label="Tabela ligowa">
+          <table id="league-table" class="w-full text-left border-collapse min-w-[880px] smpl-standings-table">
             <thead>
               <tr class="smpl-table-header text-[11px] font-display uppercase tracking-wider text-slate-300">
                 <th class="py-3.5 pl-4 pr-2 w-12 text-center">LP</th>
                 <th class="py-3.5 px-2 w-20 text-center">Trend</th>
-                <th class="py-3.5 px-3">Zawodnik (Imię i Nazwisko / Nick)</th>
+                <th class="py-3.5 px-3">Zawodnik</th>
                 <th class="py-3.5 px-2.5 text-center" title="Rozegrane mecze">M</th>
                 <th class="py-3.5 px-3 text-center text-white font-black bg-white/5" title="Punkty (z uwzględnieniem kar)">PKT</th>
                 <th class="py-3.5 px-2.5 text-center text-emerald-400" title="Wygrane">W</th>
@@ -993,7 +879,7 @@ window.SMPL_VIEWS = (function () {
                           ${avatarHtml}
                           <div class="min-w-0">
                             <div class="font-bold text-white group-hover:text-league-primary transition flex items-center gap-1.5 flex-wrap">
-                              <span class="${rankNameCls}${rowNickFx}">${escapeHtml(row.name)}</span>
+                              <button type="button" class="table-player ${rankNameCls}${rowNickFx}">${escapeHtml(row.name)}</button>
                               ${rankBadgesHtml}
                               ${window.SMPL_RANKS && typeof window.SMPL_RANKS.expansionBadgesHtml === 'function' ? window.SMPL_RANKS.expansionBadgesHtml(state, pObj || row, true) : ''}
                               ${
@@ -1074,6 +960,132 @@ window.SMPL_VIEWS = (function () {
             💡 Kliknij na wiersz dowolnego gracza, aby zobaczyć jego pełną kartę, historię meczów i porównanie H2H.
           </div>
         </div>
+      </div>
+
+      <div class="season-insights">
+      <!-- KPI Statystyki Ligi na żywo -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+        <div class="glass-panel smpl-kpi-card rounded-2xl p-4 border-l-4 border-league">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Lider Tabeli (${escapeHtml(state.leagues[leagueId].shortName)})</div>
+            <span class="smpl-kpi-icon-orb text-amber-300" style="--smpl-nav-accent:#fde047">${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.navIconSvgHtml === 'function' ? window.SMPL_MEDIA.navIconSvgHtml('admin', 16) : ''}</span>
+          </div>
+          <div class="mt-2 flex items-center gap-3">
+            ${leader ? `<img src="${leader.avatar}" class="w-10 h-10 rounded-full object-cover border border-amber-400/50 shadow" alt=""/>` : ''}
+            <div class="min-w-0">
+              <div class="font-display font-bold text-sm sm:text-base text-white truncate">${leader ? escapeHtml(leader.name) : 'Brak'}</div>
+              <div class="text-xs text-league-primary font-bold">${leader ? `${leader.PKT} PKT • Bilans ${leader.diff >= 0 ? '+' + leader.diff : leader.diff}` : ''}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-panel smpl-kpi-card rounded-2xl p-4 border-l-4 border-emerald-500">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Lider „Żelazna Kurtyna”</div>
+            <span class="smpl-kpi-icon-orb text-emerald-300" style="--smpl-nav-accent:#34d399">${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.navIconSvgHtml === 'function' ? window.SMPL_MEDIA.navIconSvgHtml('cleansheets', 16) : ''}</span>
+          </div>
+          <div class="mt-2 flex items-center gap-3">
+            ${topKeeper ? `<img src="${topKeeper.avatar}" class="w-10 h-10 rounded-full object-cover border border-emerald-400/50 shadow" alt=""/>` : ''}
+            <div class="min-w-0">
+              <div class="font-display font-bold text-sm sm:text-base text-white truncate">${topKeeper ? escapeHtml(topKeeper.name) : 'Brak'}</div>
+              <div class="text-xs text-emerald-400 font-bold">${topKeeper ? `${topKeeper.cleanSheets} Czystych Kont (${topKeeper.cleanSheetPct}%)` : '0 CK'}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-panel smpl-kpi-card rounded-2xl p-4 border-l-4 border-blue-500">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Rozegrane Mecze</div>
+            <span class="smpl-kpi-icon-orb text-blue-300" style="--smpl-nav-accent:#38bdf8">${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.uiIconSvgHtml === 'function' ? window.SMPL_MEDIA.uiIconSvgHtml('ui-chart', 16) : ''}</span>
+          </div>
+          <div class="mt-2 flex items-baseline justify-between">
+            <div class="font-display font-black text-2xl text-white font-mono-num">${playedMatches.length} <span class="text-xs font-normal text-slate-400">/ ${leagueMatches.length}</span></div>
+            ${
+              pendingMatches.length > 0
+                ? `<button onclick="SMPL_APP.switchTab('submit')" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold animate-pulse">VAR ${pendingMatches.length} w poczekalni</button>`
+                : `<span class="text-[11px] text-emerald-400 font-semibold">100% na bieżąco</span>`
+            }
+          </div>
+          <div class="mt-2 w-full bg-slate-800/80 h-1.5 rounded-full overflow-hidden">
+            <div class="bg-gradient-to-r from-blue-500 to-emerald-400 h-full rounded-full" style="width: ${Math.min(100, Math.round((playedMatches.length / Math.max(1, leagueMatches.length)) * 100))}%"></div>
+          </div>
+        </div>
+
+        <div class="glass-panel smpl-kpi-card rounded-2xl p-4 border-l-4 border-amber-500">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Bramki w Tabeli (Sezon ${state.season || 56})</div>
+            <span class="smpl-kpi-icon-orb text-amber-300" style="--smpl-nav-accent:#fbbf24">${window.SMPL_MEDIA && typeof window.SMPL_MEDIA.uiIconSvgHtml === 'function' ? window.SMPL_MEDIA.uiIconSvgHtml('ui-ball', 16) : ''}</span>
+          </div>
+          <div class="mt-2 flex items-baseline justify-between">
+            <div class="font-display font-black text-2xl text-amber-400 font-mono-num">${totalGoals}</div>
+            <div class="text-xs text-slate-300 font-semibold">Śr. <span class="text-white font-bold">${avgGoals}</span> / mecz</div>
+          </div>
+          <div class="mt-1 text-[11px] text-slate-400">Automatyczne przeliczanie H2H i bilansu</div>
+        </div>
+      </div>
+
+      ${standingsPodiumHtml}
+
+      ${(() => {
+        const compSt = state && state.competitions ? state.competitions : null;
+        const totwArr = compSt && Array.isArray(compSt.totwHistory) ? compSt.totwHistory : [];
+        const latestTotw = totwArr[0] || null;
+        const totwPlayers = latestTotw && Array.isArray(latestTotw.starters) ? latestTotw.starters.slice(0, 6) : [];
+        if (!latestTotw || !totwPlayers.length) return '';
+        return `
+          <div class="glass-panel rounded-2xl p-4 sm:px-6 mb-6 border border-amber-400/40">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="smpl-totw-badge">⚡ DRUŻYNA KOLEJKI (TOTW • TYDZIEŃ #${Number(latestTotw.week || 1)})</span>
+                <span class="text-xs text-slate-300 font-semibold">${escapeHtml(latestTotw.roundRange || '')}</span>
+              </div>
+              <button type="button" onclick="SMPL_APP.switchTab('competitions'); SMPL_APP.setCompetitionsSubTab('totw');" class="px-3 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/40 text-xs font-display font-bold uppercase transition">
+                🏆 Zobacz Pełny Skład TOTW
+              </button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+              ${totwPlayers.map((tp) => `
+                <div onclick="SMPL_APP.openPlayerModal('${escapeHtml(tp.playerId)}')" class="p-2.5 rounded-xl bg-slate-950/85 border border-amber-400/30 hover:border-amber-400/50 cursor-pointer transition">
+                  <div class="text-[10px] font-display font-black uppercase text-amber-300">${escapeHtml(tp.leagueId || '')} • ${Number(tp.pts || 0)} PKT</div>
+                  <div class="font-bold text-xs text-white truncate mt-0.5">${escapeHtml(tp.name || '')}</div>
+                  <div class="text-[10px] text-slate-400">${Number(tp.wins || 0)}W • ${Number(tp.gf || 0)}:${Number(tp.ga || 0)} • ${Number(tp.cleanSheets || 0)} CK</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      })()}
+
+      ${
+        playedMatches.length === 0
+          ? `${renderSeason55GrandFinaleHubHtml(state, true, isAdmin)}
+             <div class="glass-panel rounded-2xl p-4 sm:px-5 mb-5 border border-amber-400/35 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+               <div class="space-y-1">
+                 <div class="flex items-center gap-2 flex-wrap">
+                   <span class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 font-display font-black text-[10px] uppercase">⏳ Oczekiwanie na 1. kolejkę S${state.season || 56}</span>
+                   <span class="font-display font-bold text-xs sm:text-sm text-white">Sezon 55 oficjalnie zamknięty — tabela na żywo Sezonu ${state.season || 56} ruszy po pierwszym meczu</span>
+                 </div>
+                 <p class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
+                   ${
+                     !isLoggedInPlayer && !isAdmin
+                       ? 'Awanse z 2. Ligi (Dzierża, Fałat, Baliński) i spadki z Ekstraklasy zostały rozliczone. Zaloguj się lub zapisz do ligi na Sezon 56, albo przejrzyj pełne archiwum Sezonu 55!'
+                       : 'Awanse z 2. Ligi i spadki z Ekstraklasy zostały automatycznie naniesione na konta. Gdy padną pierwsze zatwierdzone wyniki Sezonu 56, tabela poniżej zacznie liczyć punkty na żywo.'
+                   }
+                 </p>
+               </div>
+               <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+                 ${
+                   !isLoggedInPlayer && !isAdmin
+                     ? `<button type="button" onclick="SMPL_APP.handleGateLock()" class="btn-league px-3.5 py-2 rounded-xl font-display font-black text-[11px] uppercase shadow">🔑 Zaloguj / Zapisz się</button>`
+                     : `<button type="button" onclick="SMPL_APP.switchTab('schedule')" class="btn-league px-3.5 py-2 rounded-xl font-display font-black text-[11px] uppercase shadow">📅 Przejdź do Meczów</button>`
+                 }
+                 <button type="button" onclick="SMPL_APP.switchGlobalSeason('ARCHIVE_55')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-400/40 font-display font-bold text-[11px] uppercase transition">
+                   🏛️ Pełna Tabela Sezonu 55
+                 </button>
+               </div>
+             </div>`
+          : ''
+      }
       </div>
     `;
   }

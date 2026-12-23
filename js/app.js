@@ -1614,21 +1614,21 @@ window.SMPL_APP = (function () {
       return '';
     };
     const tabs = [
-      { id: 'standings', label: 'Tabela Główna', accent: '#fbbf24' },
-      { id: 'cleansheets', label: 'Żelazna Kurtyna', accent: '#34d399' },
-      { id: 'schedule', label: 'Terminarz (4 kol./tydz.)', accent: '#38bdf8' },
-      { id: 'profile', label: 'Profil & Karta UT (Trofea)', accent: '#fde047' },
-      { id: 'blacklist', label: 'Czarna Lista', badge: (state.blacklist || []).length, accent: '#fb7185' },
-      { id: 'goldenball', label: 'Złota Piłka (Głosowanie)', accent: '#f59e0b' },
-      { id: 'competitions', label: 'Konkursy Piłkarskie', accent: '#22d3ee' },
-      { id: 'archive', label: 'Archiwum & All-Time', accent: '#93c5fd' },
-      { id: 'h2h', label: 'Porównywarka H2H', accent: '#c084fc' },
-      { id: 'submit', label: 'Dodaj Wynik', accent: '#4ade80' },
-      { id: 'register', label: 'Konto & Zapisy', badge: pendingRegsCount, accent: '#34d399' },
+      { id: 'standings', label: 'Tabela', accent: '#fbbf24' },
+      { id: 'cleansheets', label: 'Czyste konta', accent: '#34d399' },
+      { id: 'schedule', label: 'Terminarz', accent: '#38bdf8' },
+      { id: 'profile', label: 'Profil i karta UT', accent: '#fde047' },
+      { id: 'blacklist', label: 'Czarna lista', badge: (state.blacklist || []).length, accent: '#fb7185' },
+      { id: 'goldenball', label: 'Złota Piłka', accent: '#f59e0b' },
+      { id: 'competitions', label: 'Konkursy', accent: '#22d3ee' },
+      { id: 'archive', label: 'Archiwum i rekordy', accent: '#93c5fd' },
+      { id: 'h2h', label: 'Porównanie H2H', accent: '#c084fc' },
+      { id: 'submit', label: 'Dodaj wynik', accent: '#4ade80' },
+      { id: 'register', label: 'Konto i zapisy', badge: pendingRegsCount, accent: '#34d399' },
       { id: 'updates', label: 'Update ' + latestUpdVer, badge: hasUnseenUpdate ? 'NOWE' : '', accent: '#fde047' },
       ...(supportCfgNav.enabled !== false ? [{ id: 'support', label: 'Wesprzyj Ligę', highlightClass: 'smpl-support-tab-pill', accent: '#fbbf24' }] : []),
       { id: 'security_cert', label: 'Certyfikat Bezpieczeństwa', badge: '0/94', badgeClass: 'bg-emerald-400 text-slate-950', highlightClass: 'smpl-sec-nav-pill', isSecurityModal: true, accent: '#34d399' },
-      { id: 'legal', label: 'Prawo & Regulamin', accent: '#cbd5e1' }
+      { id: 'legal', label: 'Regulamin i prawo', accent: '#cbd5e1' }
     ];
 
     // Zakładka Panelu Admina widoczna WYŁĄCZNIE po poprawnym zalogowaniu hasłem administratora
@@ -1642,6 +1642,7 @@ window.SMPL_APP = (function () {
     }
 
     navEl.innerHTML = `
+      <button type="button" class="open-league-menu" aria-haspopup="dialog" aria-controls="league-menu"><span aria-hidden="true">☰</span> Menu</button>
       <div class="smpl-tabs-scroller smpl-hscroll-fade flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-1">
         ${tabs
           .map((t) => {
@@ -1706,9 +1707,8 @@ window.SMPL_APP = (function () {
     const mobileItems = [
       { id: 'standings', label: 'Tabela', inactiveClass: 'text-slate-200', accent: '#fbbf24' },
       { id: 'schedule', label: 'Mecze', inactiveClass: 'text-blue-200', accent: '#38bdf8' },
-      { id: 'competitions', label: 'Konkursy', inactiveClass: 'text-cyan-200', accent: '#22d3ee' },
       { id: 'submit', label: 'Wynik', inactiveClass: 'text-emerald-200', accent: '#4ade80' },
-      { id: 'profile', label: 'Karta UT', inactiveClass: 'text-amber-200', accent: '#fde047' },
+      { id: 'profile', label: 'Profil', inactiveClass: 'text-amber-200', accent: '#fde047' },
       showAdmin
         ? { id: 'admin', label: 'Admin', inactiveClass: 'text-amber-200', accent: '#fde047', badgeDot: adminDot }
         : { id: 'register', label: 'Zapisy', inactiveClass: 'text-emerald-200', accent: '#34d399' }
@@ -1734,7 +1734,7 @@ window.SMPL_APP = (function () {
           </button>
         `;
       })
-      .join('');
+      .join('') + '<button type="button" class="open-league-menu" aria-haspopup="dialog" aria-controls="league-menu"><span aria-hidden="true">☰</span>Menu</button>';
   }
 
   function renderMainContent(state, session) {

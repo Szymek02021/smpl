@@ -3,7 +3,7 @@
  * Obsługuje: Instalację na telefonie (PWA), tryb offline oraz powiadomienia Push
  */
 
-const CACHE_NAME = 'smpl-pwa-v87';
+const CACHE_NAME = 'smpl-pwa-v88';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -99,13 +99,15 @@ const ASSETS_TO_CACHE = [
   './js/ranks.js',
   './js/ranks.js?v=87',
   './js/api-client.js?v=87',
-  './js/ui-views.js?v=87',
-  './js/ui-forms-admin.js?v=87',
+  './js/ui-views.js?v=88',
+  './js/ui-forms-admin.js?v=88',
   './js/notifications.js',
   './js/notifications.js?v=87',
   './js/ai-assistant.js?v=87',
   './js/wow-overhaul.js?v=87',
-  './js/app.js?v=87'
+  './css/portal.css?v=88',
+  './js/portal.js?v=88',
+  './js/app.js?v=88'
 ];
 
 self.addEventListener('install', (event) => {
