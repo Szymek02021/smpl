@@ -536,7 +536,7 @@ window.SMPL_VIEWS = (function () {
       <div class="glass-panel rounded-2xl px-4 py-3 sm:px-5 mb-5 border ${winInfo.isOpen ? 'border-emerald-400/50 bg-emerald-950/20' : 'border-white/15 bg-slate-950/75'} flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2.5 text-xs">
           <span class="px-2.5 py-1 rounded-full font-display font-black text-[10px] uppercase tracking-wider ${winInfo.isOpen ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/50' : 'bg-slate-800 text-slate-300 border border-white/15'}">
-            ${winInfo.isOpen ? '🟢 OKNO ZAPISÓW OTWARTE (POCZĄTEK SEZONU)' : (winInfo.phase === 'ENDED' ? '🔴 OKNO ZAMKNIĘTE (KONIEC / TRWA SEZON)' : '⏳ OKNO ZAPISÓW ZAMKNIĘTE')}
+            ${winInfo.isOpen ? '🟢 Zapisy otwarte' : (winInfo.phase === 'ENDED' ? '🔴 Zapisy zamknięte' : '⏳ Zapisy zamknięte')}
           </span>
           <span class="text-slate-300">
             ${
@@ -545,7 +545,7 @@ window.SMPL_VIEWS = (function () {
                     ? 'Gracze mogą teraz sami dołączać i opuszczać ligę przyciskami.'
                     : 'Kliknij „Otwórz Start Sezonu”, aby gracze mogli używać przycisków [Dołącz / Opuść ligę].')
                 : (winInfo.isOpen
-                    ? 'Administracja otworzyła start sezonu — możesz dołączyć do ligi lub zmienić/opuścić skład!'
+                    ? 'Możesz dołączyć do ligi, zmienić dywizję lub opuścić skład.'
                     : 'Przyciski [Dołącz / Opuść ligę] aktywują się po zatwierdzeniu początku sezonu przez Administrację.')
             }
           </span>
@@ -3367,7 +3367,7 @@ window.SMPL_VIEWS = (function () {
             ${
               isApprovedPoolUser
                 ? (winInfo.isOpen
-                    ? 'Administracja otworzyła start sezonu! Wybierz dywizję poniżej i kliknij Dołącz do Ligi, aby odblokować swoją kartę Ultimate Team.'
+                    ? 'Zapisy są otwarte. Wybierz dywizję i kliknij „Dołącz do ligi”, aby odblokować kartę Ultimate Team.'
                     : 'Czekasz w puli na zatwierdzenie początku sezonu przez Administrację — gdy okno się otworzy, pojawi się tutaj przycisk Dołącz do Ligi.')
                 : 'Tabele nowego sezonu są gotowe na start! Karty Ultimate Team pojawią się automatycznie po zapisaniu graczy i przypisaniu ich do lig.'
             }

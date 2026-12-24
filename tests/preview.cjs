@@ -12,7 +12,7 @@ const init=type=>{
   state.matches=Array.from({length:4},(_,i)=>({id:'m'+i,round:1,leagueId:'L1',homeId:'demo'+i,awayId:'demo'+(7-i),status:'APPROVED',homeScore:4-i,awayScore:i}))
   state.matches.push(...state.matches.map((m,i)=>({...m,id:'ret'+i,round:2,homeId:m.awayId,awayId:m.homeId,homeScore:i<2?88:null,awayScore:i<2?91:null,status:i<2?'PENDING':'SCHEDULED',screenshot:!i?'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=':''})))
   state.registrations=[];state.passwordRequests=[];
-  state.portalSettings={...state.portalSettings,seasonCountdown:{enabled:false}};
+  state.portalSettings={...state.portalSettings,seasonCountdown:{season:56,enabled:true,targetDate:'2026-12-23',targetTime:'00:00',timeZone:'Europe/Warsaw'}};
   const session={linkMode:'PUBLIC',activePlayerId:'demo0',isPlayerAuthenticated:true,isGuest:false,isGateUnlocked:true};
   if (type==='master'||type==='admin') {
     Object.assign(session,{linkMode:type==='master'?'MASTER':'ADMIN_LINK',adminId:'demoadmin',adminRole:type==='master'?'MASTER_ADMIN':'CO_ADMIN',isAdminAuthenticated:true,adminName:'Organizator testowy',isPlayerAuthenticated:false,activePlayerId:null});
@@ -100,6 +100,8 @@ await page.locator('.s90-career [data-s90="ask"]').first().click();
 await page.waitForTimeout(350);
 A((await page.locator('#smpl-ai-widget-root').innerText()).includes('Punkty z gry'));
 await nav('guest');
+A.equal(await page.locator('#smpl-season-countdown-banner').count(),0);
+A(!(await page.locator('body').innerText()).includes('OFICJALNIE WYSTARTOWAŁ'));
 await page.locator('#mobile-bottom-nav .open-league-menu').click();
 await page.fill('#league-menu input','magazyn');
 await page.click('#league-menu [data-section="magazine"]');

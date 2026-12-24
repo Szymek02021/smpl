@@ -3,7 +3,7 @@
  * Obsługuje: Instalację na telefonie (PWA), tryb offline oraz powiadomienia Push
  */
 
-const CACHE_NAME = 'smpl-pwa-v90';
+const CACHE_NAME = 'smpl-pwa-v901';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -99,7 +99,7 @@ const ASSETS_TO_CACHE = [
   './js/ranks.js',
   './js/ranks.js?v=87',
   './js/api-client.js?v=87',
-  './js/ui-views.js?v=90',
+  './js/ui-views.js?v=901',
   './js/ui-forms-admin.js?v=90',
   './js/notifications.js',
   './js/notifications.js?v=87',
@@ -109,7 +109,7 @@ const ASSETS_TO_CACHE = [
   './img/ball89.webp',
   './css/portal.css?v=89',
   './js/portal.js?v=90',
-  './js/league-stats.js?v=90',
+  './js/league-stats.js?v=901',
   './js/season.js?v=90',
   './js/desk.js?v=90',
   './css/season.css?v=90',

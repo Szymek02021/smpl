@@ -173,10 +173,14 @@ window.SMPL_STATS = (() => {
     const hint = !ga ? 'W tym okresie nie tracisz bramek.' : gf < ga ? 'Tracisz więcej goli, niż strzelasz. Przyjrzyj się stratom piłki po własnych atakach.' : 'Bilans bramek jest na plusie lub równy. Porównaj też formę kolejnego rywala.';
     return reply(title,`Ostatnie mecze według kolejki: ${line}. Punkty z gry: ${stats.points}/${recent.length*3}. Bramki: ${gf}:${ga}.\n${hint}`);
   }
-  // The spreadsheet estimate is not a published kickoff time.
+  // The old S56 countdown and the spreadsheet estimate were superseded by
+  // the postponement. Keep the saved settings intact for the organizers.
   function publishedDate(state,cfg) {
     const date=state.portalSettings?.seasonCountdown?.targetDate;
-    return !!date && date===cfg?.targetDate && !(date==='2026-12-21' && Number(cfg.season)===56);
+    if (!date || date!==cfg?.targetDate) return false;
+    const season=Number(cfg.season || state.season);
+    if (season < Number(state.season)) return false;
+    return season!==56 || date>'2026-12-23';
   }
   return {publishedDate,competition, record, roundReport, champions, ownPlayer, dossier, medals, analyse, fold};
 })();

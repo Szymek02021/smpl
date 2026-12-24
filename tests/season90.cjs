@@ -112,10 +112,15 @@ test('a calendar estimate is not a public announcement; config is unchanged',()=
   assert(!S.publishedDate(state,cfg));
   state.portalSettings.seasonCountdown={...cfg};
   assert(!S.publishedDate(state,cfg));
+  cfg.targetDate='2026-12-23';
+  state.portalSettings.seasonCountdown.targetDate=cfg.targetDate;
+  assert(!S.publishedDate(state,cfg));
+  assert(!SMPL_FORMS_ADMIN.renderFullScreenAuthGate(state,'login',{},guest).includes('smpl-auth-gate-countdown'));
   cfg.targetDate='2027-01-03';
   assert(!S.publishedDate(state,cfg));
   state.portalSettings.seasonCountdown.targetDate=cfg.targetDate;
   assert(S.publishedDate(state,cfg));
+  assert(SMPL_FORMS_ADMIN.renderFullScreenAuthGate(state,'login',{},guest).includes('smpl-auth-gate-countdown'));
 });
 test('all four entry pages load the same UI and offline assets',()=>{
   const sw=read('sw.js');
@@ -135,8 +140,8 @@ test('offline update skips a missing optional image and keeps notification prefe
   }};
   let activated=false;
   const self={clients:{claim(){}},addEventListener:(k,fn)=>{events[k]=fn},skipWaiting:()=>{activated=true}};
-  vm.runInNewContext(read('sw.js'),{self,caches:{open:async()=>cache,keys:async()=>['smpl-prefs-v1','smpl-pwa-v89','smpl-pwa-v90','unrelated'],delete:name=>removed.push(name)}});
+  vm.runInNewContext(read('sw.js'),{self,caches:{open:async()=>cache,keys:async()=>['smpl-prefs-v1','smpl-pwa-v89','smpl-pwa-v90','smpl-pwa-v901','unrelated'],delete:name=>removed.push(name)}});
   for(const k of ['install','activate']) await new Promise((ok,fail)=>events[k]({waitUntil:p=>p.then(ok,fail)}));
   assert(activated);
-  assert.deepEqual(removed,['smpl-pwa-v89']);
+  assert.deepEqual(removed,['smpl-pwa-v89','smpl-pwa-v90']);
 });
