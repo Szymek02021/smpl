@@ -54,7 +54,11 @@ jobs:
           fi
           echo "Audyt bezpieczenstwa OK — 0 wrazliwych plikow w repo."
 
+      - name: Sprawdz zachowanie ligi i zgodnosc PHP oraz Node
+        run: npm test
+
   deploy:
+    if: github.ref == 'refs/heads/main'
     name: 2. Auto-Deploy na Hostido.pl (FTPS — BEZ folderu data/)
     needs: verify
     runs-on: ubuntu-latest

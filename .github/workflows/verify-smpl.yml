@@ -1,0 +1,30 @@
+name: SMPL — testy bez publikacji
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring
+          coverage: none
+      - run: pwsh -NoProfile -File scripts/verify-all.ps1
+      - run: npm test
+      - run: pwsh -NoProfile -File scripts/build-hostido-zip.ps1
+      - name: Testy widoków z danymi demonstracyjnymi
+        run: |
+          npm install --no-save --ignore-scripts --no-package-lock playwright-core@1.56.1
+          CHROME_PATH="$(command -v google-chrome)" node tests/preview.cjs
