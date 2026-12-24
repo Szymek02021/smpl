@@ -813,6 +813,9 @@ window.SMPL_APP = (function () {
       aiWidgetState.personalViewer = viewer;
       document.querySelector('dialog.s90-show')?.remove();
     }
+    const identity = JSON.stringify([viewer,session.adminId,session.isAdminAuthenticated,session.linkMode]);
+    if (identity !== aiWidgetState.eliteIdentity) window.SMPL_ELITE.close();
+    aiWidgetState.eliteIdentity = identity;
     const gateContainer = document.getElementById('fullscreen-auth-gate');
     const mainContainer = document.getElementById('main-portal-container');
     const topBarEl = document.getElementById('top-auth-bar');
@@ -899,6 +902,10 @@ window.SMPL_APP = (function () {
 
   function getNotifActionButtonHtml(notif) {
     const t = String((notif && notif.type) || '').toUpperCase();
+    if (notif?.meta?.matchId && t !== 'MATCH_REJECTED' &&
+        window.SMPL_DB.getState().matches.some(m => m.id === notif.meta.matchId)) {
+      return `<button type="button" class="e-trigger" data-elite="match" data-ref="${window.SMPL_VIEWS.escapeHtml(String(notif.meta.matchId))}">Centrum meczu</button>`;
+    }
     if (t === 'SHOP_GIFT' || t === 'SHOP_QUEST') {
       return `<button type="button" onclick="SMPL_APP.closeNotificationsCenterModal(); SMPL_APP.openCoinShopModal('${t === 'SHOP_GIFT' ? 'gift' : 'quests'}');" class="px-2 py-0.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/40 text-[10px] font-bold">🪙 Otwórz Sklepik</button>`;
     }
@@ -915,7 +922,7 @@ window.SMPL_APP = (function () {
   }
 
   function buildNotificationsCenterHtml(state, session, esc, targetPlayer, isPublic, notifOn, notifPerm, soundOn, adminCounts) {
-    const list = targetPlayer && Array.isArray(targetPlayer.notifications) ? targetPlayer.notifications : [];
+    const list = window.SMPL_ALERTS.prioritize(targetPlayer?.notifications);
     const unreadCnt = list.filter((n) => n && n.read !== true).length;
     const admTotal = adminCounts
       ? (adminCounts.pendingMatches + adminCounts.pendingRegs + adminCounts.pendingPass + adminCounts.pendingAdmins + (adminCounts.overdueUnplayed || 0))
@@ -941,6 +948,7 @@ window.SMPL_APP = (function () {
 
           <div class="p-3 sm:px-5 border-b border-white/10 bg-slate-900/70 flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-elite="prefs" class="e-trigger">Kategorie i cisza</button>
               <button type="button" onclick="SMPL_APP.handleToggleNotifications()" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition ${notifOn ? 'bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-400/40' : 'bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/40'}">
                 ${notifOn ? '🔔 Powiadomienia (Tel/Laptop): WŁĄCZONE' : '🔕 Powiadomienia (Tel/Laptop): WYŁĄCZONE'}
               </button>
@@ -1001,7 +1009,7 @@ window.SMPL_APP = (function () {
                 ? `<div class="p-6 text-center text-xs text-slate-400 space-y-1.5">
                      <div class="text-3xl">${notifOn ? '📭' : '🔕'}</div>
                      <div class="font-bold text-white">Brak powiadomień na koncie.</div>
-                     <p>Gdy przeciwnik wstawi wynik, Admin zatwierdzi mecz albo otrzymasz nagrodę/trofeum — pojawi się tutaj oraz wyskoczy zawsze na wierzchu.</p>
+                     <p>Gdy przeciwnik wstawi wynik, Admin zatwierdzi mecz albo otrzymasz nagrodę/trofeum — pojawi się tutaj zgodnie z ustawieniami alertów.</p>
                    </div>`
                 : list
                     .map((n) => {
@@ -1013,7 +1021,7 @@ window.SMPL_APP = (function () {
                             <div class="text-lg flex-shrink-0 leading-none mt-0.5">${esc((n && n.icon) || '🔔')}</div>
                             <div class="min-w-0 flex-1 space-y-1">
                               <div class="flex items-center justify-between gap-2 flex-wrap">
-                                <span class="font-bold text-xs text-white">${esc((n && n.title) || 'Komunikat Score Match Liga')}</span>
+                                <span class="font-bold text-xs text-white">${window.SMPL_ALERTS.label(n?.type)} · ${esc((n && n.title) || 'Komunikat Score Match Liga')}</span>
                                 <div class="flex items-center gap-1.5">
                                   ${isUnread ? '<span class="px-1.5 py-0.2 rounded-full bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 text-[9px] font-black uppercase">NOWE</span>' : ''}
                                   <span class="text-[10px] text-slate-400 font-mono-num">${esc((n && (n.time || n.createdAt)) || '')}</span>
@@ -1620,6 +1628,7 @@ window.SMPL_APP = (function () {
       return '';
     };
     const tabs = [
+      { id: 'arena', label: 'Arena', accent: '#62edff' },
       { id: 'standings', label: 'Tabela', accent: '#fbbf24' },
       { id: 'cleansheets', label: 'Czyste konta', accent: '#34d399' },
       { id: 'schedule', label: 'Terminarz', accent: '#38bdf8' },
@@ -1670,7 +1679,7 @@ window.SMPL_APP = (function () {
                     : (t.highlightClass ? t.highlightClass + ' border' : 'bg-slate-900/85 hover:bg-slate-800 text-slate-200 border border-white/10')
                 }"
               >
-                ${t.id === 'magazine' ? window.SMPL_SEASON.icon('press') : t.id === 'legends' ? window.SMPL_SEASON.icon('cup') : navVecSvg(t.id, 15)}
+                ${t.id === 'arena' ? '<img src="img/elite91.svg" alt="">' : t.id === 'magazine' ? window.SMPL_SEASON.icon('press') : t.id === 'legends' ? window.SMPL_SEASON.icon('cup') : navVecSvg(t.id, 15)}
                 <span>${t.label}</span>
                 ${
                   t.badge
@@ -1696,7 +1705,7 @@ window.SMPL_APP = (function () {
     const mobEl = document.getElementById('mobile-bottom-nav');
     if (!mobEl) return;
 
-    mobEl.className = 'md:hidden fixed bottom-0 inset-x-0 z-40 smpl-dock-chrome backdrop-blur-xl px-2 py-1.5 grid grid-cols-6 gap-1 text-[10px] font-display font-bold';
+    mobEl.className = 'md:hidden fixed bottom-0 inset-x-0 z-40 smpl-dock-chrome backdrop-blur-xl px-2 py-1.5 grid grid-cols-5 gap-1 text-[10px] font-display font-bold';
 
     const showAdmin = Boolean(window.SMPL_DB && window.SMPL_DB.isStrictAdminSession(session));
     const pendingDisputesMob = ((state.competitions && Array.isArray(state.competitions.matchDisputes)) ? state.competitions.matchDisputes : []).filter((d) => d && d.status === 'PENDING').length;
@@ -1713,15 +1722,11 @@ window.SMPL_APP = (function () {
       return '';
     };
     const mobileItems = [
-      { id: 'standings', label: 'Tabela', inactiveClass: 'text-slate-200', accent: '#fbbf24' },
-      { id: 'schedule', label: 'Mecze', inactiveClass: 'text-blue-200', accent: '#38bdf8' },
-      { id: 'submit', label: 'Wynik', inactiveClass: 'text-emerald-200', accent: '#4ade80' },
-      { id: 'profile', label: 'Profil', inactiveClass: 'text-amber-200', accent: '#fde047' },
-      showAdmin
-        ? { id: 'admin', label: 'Admin', inactiveClass: 'text-amber-200', accent: '#fde047', badgeDot: adminDot }
-        : session?.isPlayerAuthenticated && !session.isGuest
-          ? { id: 'magazine', label: 'Magazyn', inactiveClass: 'text-sky-200', accent: '#7dd3fc' }
-          : { id: 'register', label: 'Zapisy', inactiveClass: 'text-emerald-200', accent: '#34d399' }
+      { id: 'arena', label: 'Arena', accent: '#62edff' },
+      { id: 'schedule', label: 'Mecze', accent: '#99beff' },
+      { id: 'standings', label: 'Liga', accent: '#ffe288' },
+      showAdmin ? { id: 'admin', label: 'Admin', accent: '#ffe288', badgeDot: adminDot }
+        : { id: 'profile', label: 'Kariera', accent: '#cbadff' }
     ];
 
     mobEl.innerHTML = mobileItems
@@ -1735,16 +1740,16 @@ window.SMPL_APP = (function () {
             aria-current="${isAct ? 'page' : 'false'}"
             onclick="SMPL_APP.switchTab('${item.id}')"${accentStyle}
             class="smpl-mob-esport-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 relative transition ${
-              isAct ? 'mob-tab-active btn-league shadow-lg' : item.inactiveClass + ' bg-slate-900/60 hover:bg-white/10'
+              isAct ? 'mob-tab-active btn-league shadow-lg' : 'text-slate-200 bg-slate-900/60 hover:bg-white/10'
             }"
           >
-            <span class="smpl-mob-nav-ico-wrap">${item.id === 'magazine' ? window.SMPL_SEASON.icon('press') : mobNavVecSvg(item.id, 18)}</span>
+            <span class="smpl-mob-nav-ico-wrap">${item.id === 'arena' ? '<img src="img/elite91.svg" alt="">' : item.id === 'magazine' ? window.SMPL_SEASON.icon('press') : mobNavVecSvg(item.id, 18)}</span>
             <span class="leading-tight">${item.label}</span>
             ${item.badgeDot ? '<span class="absolute top-1 right-2 w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>' : ''}
           </button>
         `;
       })
-      .join('') + '<button type="button" class="open-league-menu" aria-haspopup="dialog" aria-controls="league-menu"><span aria-hidden="true">☰</span>Menu</button>';
+      .join('') + '<button type="button" class="open-league-menu" aria-haspopup="dialog" aria-controls="league-menu"><span aria-hidden="true">☰</span>Więcej</button>';
   }
 
   function renderMainContent(state, session) {
@@ -1755,11 +1760,14 @@ window.SMPL_APP = (function () {
     void mainEl.offsetWidth;
     mainEl.classList.add('tab-fade-enter');
 
-    if (activeTab === 'standings') {
+    if (activeTab === 'arena') {
+      mainEl.innerHTML = window.SMPL_ELITE.arena(state,session,activeLeague);
+      window.SMPL_ELITE.celebrate(state,session);
+    } else if (activeTab === 'standings') {
       mainEl.innerHTML = window.SMPL_VIEWS.renderStandingsView(state, activeLeague);
       window.SMPL_SEASON.celebrate(state, session);
     } else if (activeTab === 'magazine') {
-      mainEl.innerHTML = window.SMPL_SEASON.magazine(state, activeLeague);
+      mainEl.innerHTML = window.SMPL_SEASON.magazine(state, activeLeague) + '<section class="elite">' + window.SMPL_ELITE.bulletin(window.SMPL_STATS.competition(state,activeLeague)) + '</section>';
     } else if (activeTab === 'legends') {
       mainEl.innerHTML = window.SMPL_SEASON.legends(state);
     } else if (activeTab === 'cleansheets') {
@@ -2605,6 +2613,7 @@ window.SMPL_APP = (function () {
       ? res.player.leagueId
       : 'L1';
     activeLeague = plLg;
+    activeTab = 'arena';
     profileState.playerId = res.player ? res.player.id : null;
     showToast(`✅ Zalogowano pomyślnie! Witaj ${res.player ? res.player.name : 'Zawodniku'} w portalu SMPL.`);
     renderAll();
@@ -3052,8 +3061,8 @@ window.SMPL_APP = (function () {
         : 'L1';
       activeLeague = plLg;
       profileState.playerId = res.player.id;
-      activeTab = 'profile';
-      showToast(`🔓 Zalogowano na konto zawodnika: ${res.player.name} (@${res.player.nick})! Otwieram Twoją Kartę UT i Trofea.`);
+      activeTab = 'arena';
+      showToast(`🔓 Zalogowano na konto zawodnika: ${res.player.name} (@${res.player.nick})! Witaj na Arenie!`);
     } else if (res.type === 'PENDING_REGISTRATION') {
       showToast(
         `⏳ Twoje konto (${res.registration.name}) jest aktywne i znajduje się na „Liście Graczy do Dodania i Dopisania do Ligi” — oczekuje na przypisanie przez Administrację!`,
@@ -8498,7 +8507,9 @@ window.SMPL_APP = (function () {
     } else if (hashStr.includes('competitions') || hashStr.includes('sklep')) {
       activeTab = 'competitions';
     } else {
-      activeTab = 'standings';
+      const me = window.SMPL_STATS.ownPlayer(window.SMPL_DB.getState(),session);
+      activeTab = me && !hashStr ? 'arena' : 'standings';
+      if (me && me.leagueId !== 'POOL') activeLeague = me.leagueId;
     }
 
     window.addEventListener('hashchange', () => {
@@ -10995,20 +11006,25 @@ window.SMPL_APP = (function () {
     }
   }
 
-  function adminPublishNewsletter(event) {
+  function adminPublishNewsletter(event, ai = false) {
     if (event && event.preventDefault) event.preventDefault();
     const form = event && event.target ? event.target : null;
     const state = window.SMPL_DB.getState();
     const wk = (state.weeklyConfig && state.weeklyConfig.currentWeek) || 1;
+    if (!form?.elements?.content?.value?.trim() || !form?.elements?.title?.value?.trim()) {
+      showToast('Podaj tytuł i treść wydania.', 'warning');
+      return false;
+    }
     try {
       window.SMPL_DB.saveNewsletterEntry({
         week: wk,
-        title: form && form.title ? form.title.value : ('Gazeta Ligi SMPL — Tydzień #' + wk),
-        content: form && form.content ? form.content.value : '',
-        isAiGenerated: false
+        title: form?.elements?.title ? form.elements.title.value : ('Gazeta Ligi SMPL — Tydzień #' + wk),
+        content: form?.elements?.content?.value || '',
+        isAiGenerated: ai
       }, getCurrentAdminDisplayName());
-      showToast('📰 Opublikowano nowe wydanie Gazety Ligi SMPL!');
+      showToast('📰 Zatwierdzono wydanie. Trwa synchronizacja z ligą.');
       renderAll();
+      return true;
     } catch (err) {
       showToast((err && err.message) || 'Błąd publikacji Gazety.', 'error');
     }
@@ -11019,18 +11035,7 @@ window.SMPL_APP = (function () {
     const state = window.SMPL_DB.getState();
     const wk = (state.weeklyConfig && state.weeklyConfig.currentWeek) || 1;
     const body = window.SMPL_STUDIO.buildOfflineNewsletterText(state, wk);
-    try {
-      window.SMPL_DB.saveNewsletterEntry({
-        week: wk,
-        title: 'Gazeta Ligi SMPL — Tydzień #' + wk + ' (Raport Kolejki)',
-        content: body,
-        isAiGenerated: false
-      }, getCurrentAdminDisplayName());
-      showToast('⚡ Wygenerowano i opublikowano Gazetę Ligi (tryb statystyczny)!');
-      renderAll();
-    } catch (err) {
-      showToast((err && err.message) || 'Błąd generowania Gazety.', 'error');
-    }
+    window.SMPL_ELITE.draft('Gazeta Ligi SMPL — Tydzień #' + wk, body);
   }
 
   function adminGenerateAiNewsletter() {
@@ -11048,14 +11053,7 @@ window.SMPL_APP = (function () {
     window.SMPL_DB.askVanessaGemini({ question: prompt, history: [], clientContext: baseText })
       .then((res) => {
         const finalText = (res && res.ok && res.answer) ? (res.answer + '\n\n---\n' + baseText) : baseText;
-        window.SMPL_DB.saveNewsletterEntry({
-          week: wk,
-          title: 'Gazeta Ligi SMPL — Tydzień #' + wk + (res && res.ok ? ' (Redakcja AI)' : ''),
-          content: finalText,
-          isAiGenerated: Boolean(res && res.ok)
-        }, getCurrentAdminDisplayName());
-        showToast('📰 Opublikowano wydanie AI Gazety Ligi SMPL!');
-        renderAll();
+        window.SMPL_ELITE.draft('Gazeta Ligi SMPL — Tydzień #' + wk, finalText, Boolean(res?.ok));
       })
       .catch(() => adminGenerateOfflineNewsletter());
   }

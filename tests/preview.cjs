@@ -9,8 +9,12 @@ const init=type=>{
   const state=window.SMPL_SEED_DATA;
   state.leagues.L1.enabled=true;
   state.players=['Orzeł','Kamil','Biały Lew','Wiktoria','Rafał','Mateusz','Ola','Zawodnik z wyjątkowo długim nickiem'].map((name,i)=>({id:'demo'+i,name,nick:'gracz'+(i+1),leagueId:'L1',active:true,avatar:''}));
-  state.matches=Array.from({length:4},(_,i)=>({id:'m'+i,round:1,leagueId:'L1',homeId:'demo'+i,awayId:'demo'+(7-i),status:'APPROVED',homeScore:4-i,awayScore:i}))
+  state.matches=Array.from({length:4},(_,i)=>({id:'m'+i,round:1,leagueId:'L1',homeId:'demo'+i,awayId:'demo'+(7-i),status:'APPROVED',homeScore:[2,1,1,0][i],awayScore:[0,1,2,2][i]}))
   state.matches.push(...state.matches.map((m,i)=>({...m,id:'ret'+i,round:2,homeId:m.awayId,awayId:m.homeId,homeScore:i<2?88:null,awayScore:i<2?91:null,status:i<2?'PENDING':'SCHEDULED',screenshot:!i?'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=':''})))
+  if(type==='player'){
+    const rounds=[['demo1',2,1],['demo2',0,1],['demo3',1,1],['demo4',2,0],['demo5',2,1],['demo6',null,null]]
+    state.matches.push(...rounds.map(([awayId,homeScore,awayScore],i)=>({id:'extra'+i,round:i+3,leagueId:'L1',homeId:'demo0',awayId,homeScore,awayScore,status:homeScore===null?'SCHEDULED':'APPROVED'})))
+  }
   state.registrations=[];state.passwordRequests=[];
   state.portalSettings={...state.portalSettings,seasonCountdown:{season:56,enabled:true,targetDate:'2026-12-23',targetTime:'00:00',timeZone:'Europe/Warsaw'}};
   const session={linkMode:'PUBLIC',activePlayerId:'demo0',isPlayerAuthenticated:true,isGuest:false,isGateUnlocked:true};
@@ -70,6 +74,16 @@ A.equal(await page.locator('[data-queue-card]:visible').count(),1);
 await page.selectOption('#desk-selector','recruitment');
 A.equal(await page.locator('#admin-workspace h3').innerText(),'Zapisy i gracze');
 A.equal(await page.locator('[data-desk="master_backup"]').count(),0);
+await page.selectOption('#desk-selector','overview')
+await shot('ready','section.elite.e-sheet')
+await page.click('[data-elite=draft]')
+await page.waitForSelector('.e-dialog textarea')
+A.equal(await page.evaluate(()=>window.SMPL_DB.getState().competitions?.newsletter?.current?.id||null),null)
+await page.keyboard.press('Escape')
+await page.click('[data-elite=studio]')
+await page.waitForSelector('#poster-save')
+A.equal(await page.locator('#poster-type option').count(),13)
+await page.keyboard.press('Escape')
 await page.setViewportSize({width:1280,height:840});
 await nav('master','MASTER-SZYMON-KOMENDA.html');
 await shot('master','.s90-desk');
@@ -87,6 +101,48 @@ await page.setViewportSize({width:390,height:844});
 }
 if(!process.env.ONLY || process.env.ONLY==='player'){
 await nav('player');
+A.equal(await page.locator('html').getAttribute('data-portal-tab'),'arena')
+await page.evaluate(()=>localStorage.setItem('smpl_theme_pref','dark'))
+await change('arena')
+for(const width of [320,360,375,390,412,430,768,1440,844]){
+  await page.setViewportSize({width,height:width===844?390:844})
+  A(await page.evaluate(()=>document.body.scrollWidth <= innerWidth+1),'arena '+width)
+  await page.evaluate(()=>window.scrollTo(0,0))
+  if([390,1440].includes(width))await page.screenshot({path:path.join(artifacts,'arena'+width+'.jpg')})
+}
+await page.setViewportSize({width:390,height:844})
+await page.click('[data-elite=match][data-ref=ret0]')
+A(!/88|91/.test(await page.locator('.e-versus').innerText()))
+await page.keyboard.press('Escape')
+await page.click('.e-result[data-ref=extra4]')
+await shot('duel','.e-versus')
+await page.click('[data-elite=poster]')
+await page.waitForSelector('#poster-save')
+A.equal(await page.locator('#poster-type option').count(),6)
+for(const [i,[w,h]] of [[1080,1080],[1080,1350],[1080,1920],[1920,1080]].entries()){
+  await page.selectOption('#poster-format',String(i))
+  A.deepEqual(await page.locator('canvas').last().evaluate(c=>[c.width,c.height]),[w,h])
+}
+await page.selectOption('#poster-format','1')
+await shot('studio','dialog.e-dialog')
+const downloaded=page.waitForEvent('download')
+await page.click('#poster-save')
+await (await downloaded).saveAs(path.join(artifacts,'wynik.png'))
+await page.keyboard.press('Escape')
+await page.click('[data-elite=prefs]')
+await page.uncheck('[name=pref-chat]')
+await page.click('.e-dialog .e-primary')
+A.equal(await page.evaluate(()=>SMPL_ALERTS.allows('DM')),false)
+await change('profile')
+await page.selectOption('#e-period','10')
+await page.selectOption('#e-rival','demo7')
+await shot('charts','.elite .e-grid .e-sheet')
+await page.click('[data-elite=award]')
+await shot('award','.e-celebrate')
+await page.keyboard.press('Escape')
+await change('schedule')
+await page.waitForSelector('[data-elite=match]')
+await change('standings')
 await shot('cup','dialog.s90-show');
 await page.keyboard.press('Escape');
 await change('standings');
@@ -112,7 +168,7 @@ A(await page.evaluate(()=>{
   const bar=t.parentElement.getBoundingClientRect();
   return box.left>=bar.left-1 && box.right<=bar.right+1;
 }),'selected tab stays on screen');
-A((await page.locator('#issue-text').inputValue()).includes('Orzeł 4:0'));
+A((await page.locator('#issue-text').inputValue()).includes('Orzeł 2:0'));
 await page.locator('[data-s90="copy"]').click();
 await page.waitForFunction(()=>document.querySelector('#issue-status').textContent.length>0);
 await page.selectOption('#issue-round','2');

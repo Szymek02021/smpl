@@ -1885,7 +1885,8 @@ window.SMPL_VIEWS = (function () {
                           }
                           ${
                             !home.isBye && !away.isBye
-                              ? `<button type="button" onclick="SMPL_APP.downloadMatchdayPosterPng('${m.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-400/30 text-[11px] font-bold transition" title="Pobierz grafikę zapowiedzi / wyniku PNG">📸 VS PNG</button>`
+                              ? `<button type="button" data-elite="match" data-ref="${escapeHtml(String(m.id))}" class="e-trigger">Centrum meczu</button>
+                                 <button type="button" onclick="SMPL_APP.downloadMatchdayPosterPng('${m.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-400/30 text-[11px] font-bold transition" title="Pobierz grafikę zapowiedzi / wyniku PNG">📸 VS PNG</button>`
                               : ''
                           }
                           ${
@@ -4263,6 +4264,7 @@ window.SMPL_VIEWS = (function () {
     const highlightedId = (st.playerRevealed && st.playerId) ? st.playerId : (autoId || '');
 
     return `
+      ${own ? window.SMPL_ELITE.career(state,session) : ''}
       ${own ? `<section class="mc-feature player-hub" aria-label="Twoja karta">
         <div class="mc-kicker">Twój profil · Sezon ${escapeHtml(String(state.season))}</div>
         <h2>${escapeHtml(own.name || own.nick || 'Gracz')}</h2>

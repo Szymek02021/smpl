@@ -3567,6 +3567,19 @@ window.SMPL_STUDIO = (function () {
    */
   var BUILTIN_PLAYER_UPDATES = [
     {
+      id: 'BUILTIN_V2_31',
+      version: 'V2.31',
+      date: '2026-12-24',
+      category: 'NOWOŚCI',
+      title: 'SMPL v91 ELITE EDITION',
+      summary: 'Na Arenie sprawdzisz formę i rywala. Po meczu przygotujesz własną grafikę.',
+      highlights: [
+        'Kariera z wykresami, poziomami i odznakami bez zmiany zasad XP.',
+        'Centrum meczu, oficjalne wyniki i analizy Vanessy.',
+        'Studio grafik w czterech formatach oraz kategorie alertów i godziny ciszy.'
+      ]
+    },
+    {
       id: 'BUILTIN_V2_30',
       version: 'V2.30',
       date: '2026-12-24',

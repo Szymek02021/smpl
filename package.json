@@ -1,13 +1,14 @@
 {
   "name": "smpl-portal",
-  "version": "87.0.0",
+  "version": "91.0.0-rc.1",
   "description": "Score Match Liga Polska (SMPL) — Oficjalny Portal Rozgrywek, Pucharów, Rankingów i Pełnej Historii Ligi",
   "private": true,
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "verify": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-all.ps1",
-    "build:zip": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-hostido-zip.ps1"
+    "build:zip": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-hostido-zip.ps1",
+    "test": "node tests/season90.cjs && node tests/elite-api.cjs"
   },
   "engines": {
     "node": ">=18.0.0"

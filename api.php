@@ -465,176 +465,63 @@ function smpl_fold_pl_name($raw) {
     return isset($aliases[$s]) ? $aliases[$s] : $s;
 }
 
-function smpl_ensure_s55_finale_settled($dbFile, $backupFile) {
-    if (!file_exists($dbFile)) return;
-    $raw = @file_get_contents($dbFile);
-    if (!$raw || strlen($raw) < 20) return;
-    if (strpos($raw, '"2026-12-05-S55-FINALE-V1"') !== false) return;
-    $db = @json_decode($raw, true);
-    if (!is_array($db) || !isset($db['players']) || !is_array($db['players'])) return;
-
-    $seasonNum = isset($db['season']) ? (int)$db['season'] : 56;
-    $hasMatches = isset($db['matches']) && is_array($db['matches']) && count($db['matches']) > 0;
-
-    $promoToL1 = array('patryk dzierza' => true, 'tomasz falat' => true, 'adrian balinski' => true);
-    $relegToL2 = array('rafal warzecha' => true, 'mateusz olczyk' => true, 'krystian rachwalski' => true);
-
-    $s55Trophies = array(
-        'patryk warzybok' => array(
-            array('id' => 'tr_s55_L1_1', 'icon' => '🏆', 'title' => 'Mistrz Ekstraklasy Score Match Liga (54 pkt)', 'season' => 'Sezon 55', 'rarity' => 'LEGENDARY')
-        ),
-        'michal wu' => array(
-            array('id' => 'tr_s55_L1_2', 'icon' => '🥈', 'title' => 'Wicemistrz Ekstraklasy Score Match Liga (53 pkt)', 'season' => 'Sezon 55', 'rarity' => 'GOLD'),
-            array('id' => 'tr_s55_golden_boot_smpl', 'icon' => '👟', 'title' => 'Złoty But SMPL & Król Strzelców Ekstraklasy (39 goli • 58,5 pkt ZB)', 'season' => 'Sezon 55', 'rarity' => 'LEGENDARY')
-        ),
-        'kacper kurczewski' => array(
-            array('id' => 'tr_s55_L1_3', 'icon' => '🥉', 'title' => '3. Miejsce Ekstraklasy Score Match Liga (52 pkt)', 'season' => 'Sezon 55', 'rarity' => 'SILVER'),
-            array('id' => 'tr_s55_bronze_boot_smpl', 'icon' => '👟', 'title' => 'Brązowy But SMPL (36 goli w Ekstraklasie • 54,0 pkt ZB)', 'season' => 'Sezon 55', 'rarity' => 'GOLD')
-        ),
-        'rafal lewandowski' => array(
-            array('id' => 'tr_s55_iron_curtain_l1', 'icon' => '🧤', 'title' => 'Złote Rękawice — Żelazna Kurtyna Ekstraklasy (12/30 CS • 40,0%)', 'season' => 'Sezon 55', 'rarity' => 'LEGENDARY'),
-            array('id' => 'tr_s55_best_defense_l1', 'icon' => '🛡️', 'title' => 'Najlepsza Defensywa Ekstraklasy (tylko 23 stracone gole w 30 m.)', 'season' => 'Sezon 55', 'rarity' => 'GOLD')
-        ),
-        'marcin chorobowicz' => array(
-            array('id' => 'tr_s55_unbeaten_streak_l1', 'icon' => '🔥', 'title' => 'Seria Niepokonanego Ekstraklasy (12 meczów z rzędu bez porażki)', 'season' => 'Sezon 55', 'rarity' => 'GOLD')
-        ),
-        'patryk dzierza' => array(
-            array('id' => 'tr_s55_L2_1', 'icon' => '🏆', 'title' => 'Mistrz 2. Ligi Score Match Liga — Awans do Ekstraklasy (70 pkt)', 'season' => 'Sezon 55', 'rarity' => 'GOLD'),
-            array('id' => 'tr_s55_iron_curtain_all', 'icon' => '🧤', 'title' => 'Złota Kurtyna SMPL — Rekord Czystych Kont (16/26 CS • 61,5% & 13 str. goli)', 'season' => 'Sezon 55', 'rarity' => 'LEGENDARY')
-        ),
-        'tomasz falat' => array(
-            array('id' => 'tr_s55_L2_2', 'icon' => '🥈', 'title' => 'Wicemistrz 2. Ligi Score Match Liga — Awans do Ekstraklasy (69 pkt)', 'season' => 'Sezon 55', 'rarity' => 'SILVER'),
-            array('id' => 'tr_s55_golden_boot_l2', 'icon' => '👟', 'title' => 'Złoty But 2. Ligi & Rekord Strzelecki Sezonu (45 goli / 37 real. • seria 12W)', 'season' => 'Sezon 55', 'rarity' => 'LEGENDARY')
-        ),
-        'adrian balinski' => array(
-            array('id' => 'tr_s55_L2_3', 'icon' => '🥉', 'title' => '3. Miejsce 2. Ligi Score Match Liga — Awans do Ekstraklasy (62 pkt)', 'season' => 'Sezon 55', 'rarity' => 'SILVER'),
-            array('id' => 'tr_s55_silver_gloves_l2', 'icon' => '🧤', 'title' => 'Srebrne Rękawice 2. Ligi (13/26 CS • 50,0% na zero)', 'season' => 'Sezon 55', 'rarity' => 'SILVER')
-        )
-    );
-
-    $bonusByFold = array(
-        'patryk warzybok' => 500,
-        'michal wu' => 500,
-        'patryk dzierza' => 450,
-        'tomasz falat' => 450,
-        'kacper kurczewski' => 350,
-        'rafal lewandowski' => 350,
-        'adrian balinski' => 300,
-        'marcin chorobowicz' => 200
-    );
-
-    if (!isset($db['competitions']) || !is_array($db['competitions'])) {
-        $db['competitions'] = array('season' => $seasonNum, 'awardedHonors' => array(), 'playerShop' => array('unlocks' => array(), 'bonusCoins' => array(), 'giftHistory' => array()));
-    }
-    if (!isset($db['competitions']['playerShop']) || !is_array($db['competitions']['playerShop'])) {
-        $db['competitions']['playerShop'] = array('unlocks' => array(), 'bonusCoins' => array(), 'giftHistory' => array());
-    }
-    if (!isset($db['competitions']['playerShop']['bonusCoins']) || !is_array($db['competitions']['playerShop']['bonusCoins'])) {
-        $db['competitions']['playerShop']['bonusCoins'] = array();
-    }
-    if (!isset($db['competitions']['awardedHonors']) || !is_array($db['competitions']['awardedHonors'])) {
-        $db['competitions']['awardedHonors'] = array();
-    }
-
-    $nowStr = date('Y-m-d H:i');
-    $movedPids = array();
-
-    foreach ($db['players'] as &$pl) {
-        if (!is_array($pl) || !empty($pl['isPlaceholder']) || !empty($pl['gdprDeleted'])) continue;
-        $fk = smpl_fold_pl_name(!empty($pl['historicalArchiveName']) ? $pl['historicalArchiveName'] : (isset($pl['name']) ? $pl['name'] : ''));
-        if ($fk === '') continue;
-
-        if ($seasonNum === 56 && !$hasMatches && (!isset($pl['active']) || $pl['active'] !== false)) {
-            if (isset($promoToL1[$fk]) && (!isset($pl['leagueId']) || $pl['leagueId'] !== 'L1')) {
-                $pl['leagueId'] = 'L1';
-                $movedPids[(string)$pl['id']] = 'L1';
-                if (!isset($pl['notifications']) || !is_array($pl['notifications'])) $pl['notifications'] = array();
-                array_unshift($pl['notifications'], array(
-                    'id' => 'NOTIF_S55_PROMO_' . $pl['id'],
-                    'time' => $nowStr,
-                    'text' => '⬆️ OFICJALNY AWANS DO EKSTRAKLASY (Sezon 56)! Gratulacje za podium 2. Ligi w zakończonym Sezonie 55!'
-                ));
-            } elseif (isset($relegToL2[$fk]) && (!isset($pl['leagueId']) || $pl['leagueId'] !== 'L2')) {
-                $pl['leagueId'] = 'L2';
-                $movedPids[(string)$pl['id']] = 'L2';
-                if (!isset($pl['notifications']) || !is_array($pl['notifications'])) $pl['notifications'] = array();
-                array_unshift($pl['notifications'], array(
-                    'id' => 'NOTIF_S55_RELEG_' . $pl['id'],
-                    'time' => $nowStr,
-                    'text' => '⬇️ Oficjalne przeniesienie z Ekstraklasy do 2. Ligi na Sezon 56 po zakończeniu Sezonu 55.'
-                ));
+// v91: a private, append-only journal. Never serialize requests, credentials or message text.
+function smpl_elite_projection($db) {
+    $out = array();
+    $fields = array('players'=>array('leagueId','active','penaltyPoints','yellowCards','redCards'),
+        'matches'=>array('status','homeScore','awayScore'), 'admins'=>array('role','status'),
+        'registrations'=>array('status'), 'passwordRequests'=>array('status'));
+    foreach ($fields as $group=>$keys) {
+        if (!is_array($db[$group] ?? null)) continue;
+        foreach ($db[$group] as $row) {
+            if (!is_array($row) || !is_scalar($row['id'] ?? null)) continue;
+            $values = array();
+            foreach ($keys as $k) {
+                if (isset($row[$k]) && is_scalar($row[$k])) $values[] = $k.'='.substr(json_encode($row[$k]),0,60);
             }
-        }
-
-        if (isset($s55Trophies[$fk])) {
-            if (!isset($pl['trophies']) || !is_array($pl['trophies'])) $pl['trophies'] = array();
-            $existingIds = array();
-            foreach ($pl['trophies'] as $et) {
-                if (is_array($et) && isset($et['id'])) $existingIds[(string)$et['id']] = true;
-            }
-            $toPrepend = array();
-            foreach ($s55Trophies[$fk] as $ntr) {
-                if (!isset($existingIds[$ntr['id']])) {
-                    $toPrepend[] = $ntr;
-                }
-            }
-            if (count($toPrepend) > 0) {
-                $pl['trophies'] = array_merge($toPrepend, $pl['trophies']);
-                if (!isset($pl['notifications']) || !is_array($pl['notifications'])) $pl['notifications'] = array();
-                array_unshift($pl['notifications'], array(
-                    'id' => 'NOTIF_S55_AWARD_' . $pl['id'],
-                    'time' => $nowStr,
-                    'text' => '🏆 Przyznano oficjalne trofea i nagrody za zakończony Sezon 55 SMPL! Sprawdź swoją Kartę UT i Gablotę Trofeów!'
-                ));
-            }
-        }
-
-        if (isset($bonusByFold[$fk]) && !empty($pl['id'])) {
-            $pidStr = (string)$pl['id'];
-            $curB = isset($db['competitions']['playerShop']['bonusCoins'][$pidStr]) ? (int)$db['competitions']['playerShop']['bonusCoins'][$pidStr] : 0;
-            $db['competitions']['playerShop']['bonusCoins'][$pidStr] = $curB + (int)$bonusByFold[$fk];
+            $out[$group.' / '.substr((string)$row['id'],0,96)] = implode(' ', $values);
         }
     }
-    unset($pl);
-
-    if (count($movedPids) > 0 && isset($db['registrations']) && is_array($db['registrations'])) {
-        foreach ($db['registrations'] as &$rg) {
-            if (!is_array($rg)) continue;
-            $rpid = isset($rg['assignedPlayerId']) ? (string)$rg['assignedPlayerId'] : '';
-            if ($rpid !== '' && isset($movedPids[$rpid])) {
-                $rg['assignedLeague'] = $movedPids[$rpid];
-            }
+    foreach (array('season','publishedRoundByLeague','portalSettings','leagues','competitions') as $k) {
+        if (isset($db[$k])) $out[$k] = $db[$k];
+    }
+    return $out;
+}
+function smpl_elite_record($dir, $actor, $action, $before=array(), $after=array(), $ok=true) {
+    if (empty($actor['adminId'])) return;
+    try {
+        $base = array('time'=>gmdate('c'), 'actor'=>(string)$actor['adminId'],
+            'action'=>$action, 'result'=>$ok?'OK':'Błąd');
+        $lines = '';
+        if ($ok) foreach (array_unique(array_merge(array_keys($before),array_keys($after))) as $key) {
+            $a = $before[$key] ?? '—'; $b = $after[$key] ?? '—';
+            if ($a === $b) continue;
+            $lines .= json_encode($base + array('target'=>$key,
+                'before'=>is_scalar($a)?$a:'konfiguracja', 'after'=>is_scalar($b)?$b:'zmieniono'),
+                JSON_INVALID_UTF8_SUBSTITUTE)."\n";
         }
-        unset($rg);
+        if (!$lines) $lines = json_encode($base + array('target'=>'SMPL','before'=>'—','after'=>'—'))."\n";
+        if (@file_put_contents($dir.'/.smpl-elite.log',$lines,FILE_APPEND | LOCK_EX) === false) error_log('SMPL journal unavailable');
+    } catch (Throwable $e) { error_log('SMPL journal unavailable'); }
+}
+function smpl_elite_events($dir) {
+    $fp = @fopen($dir.'/.smpl-elite.log','rb');
+    if (!$fp) return array();
+    $events = array();
+    if (fseek($fp,0,SEEK_END) === 0 && ftell($fp)>524288) {
+        fseek($fp,-524288,SEEK_END);
+        fgets($fp);
+    } else rewind($fp);
+    while (($line=fgets($fp))!==false) {
+        $row = json_decode($line,true);
+        if (is_array($row) && isset($row['action'])) $events[]=$row;
     }
-
-    $db['competitions']['awardedHonors']['season55Finale'] = array(
-        'completedAt' => '2026-12-05',
-        'championL1' => 'Patryk Warzybok (54 pkt)',
-        'championL2' => 'Patryk Dzierża (70 pkt)',
-        'goldenBootSmpl' => 'Michał Wu (39 goli L1 • 58,5 pkt ZB) & Tomasz Fałat (45 goli L2 / 37 real.)',
-        'ironCurtainSmpl' => 'Patryk Dzierża (16/26 CS • L2) & Rafał Lewandowski (12/30 CS • L1)',
-        'promotedToL1' => array('Patryk Dzierża', 'Tomasz Fałat', 'Adrian Baliński'),
-        'relegatedToL2' => array('Rafał Warzecha', 'Mateusz Olczyk', 'Krystian Rachwalski')
-    );
-
-    if (!isset($db['activityLog']) || !is_array($db['activityLog'])) $db['activityLog'] = array();
-    array_unshift($db['activityLog'], array(
-        'id' => 'LOG_S55_FINALE_V1',
-        'type' => 'SEASON_55_FINALIZED',
-        'time' => $nowStr,
-        'text' => '🏆 OFICJALNIE ZAKOŃCZONO SEZON 55 (L1: 240/240, L2: 182/182): Mistrz Polski Patryk Warzybok (54 pkt), Mistrz 2. Ligi Patryk Dzierża (70 pkt), Złoty But Michał Wu (39G) & Tomasz Fałat (45G), Żelazna Kurtyna Patryk Dzierża (16 CS) & Rafał Lewandowski (12 CS). Wykonano awanse L2➔L1 (Dzierża, Fałat, Baliński) oraz spadki wyłącznie L1➔L2 (Warzecha, Olczyk, Rachwalski).'
-    ));
-
-    $db['s55FinaleSettlementVersion'] = '2026-12-05-S55-FINALE-V1';
-    if (filesize($dbFile) > 100) {
-        @copy($dbFile, $backupFile);
-    }
-    @file_put_contents($dbFile, json_encode($db, JSON_UNESCAPED_UNICODE), LOCK_EX);
+    fclose($fp);
+    return array_reverse(array_slice($events,-500));
 }
 
+
 function smpl_read_db($dbFile, $backupFile) {
-    smpl_ensure_s55_finale_settled($dbFile, $backupFile);
     foreach (array($dbFile, $backupFile) as $candidate) {
         if (file_exists($candidate)) {
             $raw = @file_get_contents($candidate);
@@ -1149,6 +1036,12 @@ function smpl_validate_public_write($prevDb, $newDb) {
             return 'Inicjalizacja bazy wymaga poprawnej struktury administracji.';
         }
         return null;
+    }
+
+    // A public sync may not publish, replace or retract an editorial issue.
+    $emptyNews = array('current'=>null, 'archive'=>array());
+    if (!smpl_json_eq($prevDb['competitions']['newsletter'] ?? $emptyNews, $newDb['competitions']['newsletter'] ?? $emptyNews)) {
+        return 'Wydania ligowe wymagają zatwierdzenia przez administratora.';
     }
 
     // 1. Klucze zastrzeżone wyłącznie dla Administratora
@@ -2325,7 +2218,7 @@ function smpl_dispatch_web_push_diff($dataDir, $prevDb, $newDb, $excludeActorPla
                 $payload = array(
                     'title' => mb_substr($iconPref . (string)(isset($nn['title']) ? $nn['title'] : 'Powiadomienie SMPL'), 0, 120, 'UTF-8'),
                     'body' => mb_substr((string)(isset($nn['text']) ? $nn['text'] : ''), 0, 180, 'UTF-8'),
-                    'tag' => 'smpl-n-' . (string)$nn['id'],
+                    'eventType' => $nType, 'tag' => 'smpl-n-' . (string)$nn['id'],
                     'tab' => $tab,
                     'url' => './index.html#' . $tab
                 );
@@ -2788,6 +2681,17 @@ if ($method === 'GET') {
         exit;
     }
 
+    if ($getAction === 'elite_audit') {
+        $actor = smpl_validate_admin_token($tokenFile, smpl_read_db($dbFile, $backupFile));
+        header('Cache-Control: no-store');
+        if (!$actor) {
+            http_response_code(403);
+            echo json_encode(array('ok'=>false,'error'=>'Wymagana sesja administratora.'));
+        } else {
+            echo json_encode(array('ok'=>true,'events'=>smpl_elite_events($dataDir)));
+        }
+        exit;
+    }
     if ($getAction === 'snapshots_list') {
         $prevDb = smpl_read_db($dbFile, $backupFile);
         $adminTokenInfo = smpl_validate_admin_token($tokenFile, $prevDb);
@@ -2830,7 +2734,6 @@ if ($method === 'GET') {
         exit;
     }
 
-    smpl_ensure_s55_finale_settled($dbFile, $backupFile);
     if (file_exists($dbFile)) {
         $reqEtag = isset($_GET['etag']) ? trim((string)$_GET['etag']) : '';
         $mtime = (int)@filemtime($dbFile);
@@ -3305,6 +3208,7 @@ if ($method === 'POST') {
             exit;
         }
         $adminTokenInfo = smpl_validate_admin_token($tokenFile, $prevDb);
+        if ($adminTokenInfo) $eliteBefore = smpl_elite_projection($prevDb);
         $pTokInfo = null;
         if ($adminTokenInfo === null) {
             $pTok = smpl_get_player_token_header();
@@ -3538,7 +3442,8 @@ if ($method === 'POST') {
         if (file_exists($dbFile) && filesize($dbFile) > 100) {
             @copy($dbFile, $backupFile);
         }
-        @file_put_contents($dbFile, json_encode($prevDb, JSON_UNESCAPED_UNICODE), LOCK_EX);
+        $written = @file_put_contents($dbFile, json_encode($prevDb, JSON_UNESCAPED_UNICODE), LOCK_EX);
+        if ($adminTokenInfo) smpl_elite_record($dataDir, $adminTokenInfo, $action, $eliteBefore, smpl_elite_projection($prevDb), $written !== false);
         smpl_unlock_db($lockFp);
         echo json_encode(array(
             'ok' => true,
@@ -3820,6 +3725,7 @@ if ($method === 'POST') {
         }
         $prevDb = smpl_read_db($dbFile, $backupFile);
         $adminTokenInfo = smpl_validate_admin_token($tokenFile, $prevDb);
+        if ($adminTokenInfo) $eliteBefore = smpl_elite_projection($prevDb);
         if ($adminTokenInfo === null || !isset($adminTokenInfo['role']) || (string)$adminTokenInfo['role'] !== 'MASTER_ADMIN') {
             if ($lockFp) { @flock($lockFp, LOCK_UN); @fclose($lockFp); }
             http_response_code(403);
@@ -4057,6 +3963,7 @@ if ($method === 'POST') {
             @copy($dbFile, $backupFile);
         }
         $written = @file_put_contents($dbFile, json_encode($prevDb, JSON_UNESCAPED_UNICODE), LOCK_EX);
+        if ($adminTokenInfo) smpl_elite_record($dataDir, $adminTokenInfo, $action, $eliteBefore, smpl_elite_projection($prevDb), $written !== false);
         if ($lockFp) {
             @flock($lockFp, LOCK_UN);
             @fclose($lockFp);
@@ -4090,6 +3997,7 @@ if ($method === 'POST') {
         }
         $prevDb = smpl_read_db($dbFile, $backupFile);
         $adminTokenInfo = smpl_validate_admin_token($tokenFile, $prevDb);
+        if ($adminTokenInfo) $eliteBefore = smpl_elite_projection($prevDb);
         if ($adminTokenInfo === null) {
             if ($lockFp) { @flock($lockFp, LOCK_UN); @fclose($lockFp); }
             http_response_code(403);
@@ -4411,6 +4319,7 @@ if ($method === 'POST') {
             @copy($dbFile, $backupFile);
         }
         $written = @file_put_contents($dbFile, json_encode($prevDb, JSON_UNESCAPED_UNICODE), LOCK_EX);
+        if ($adminTokenInfo) smpl_elite_record($dataDir, $adminTokenInfo, $action, $eliteBefore, smpl_elite_projection($prevDb), $written !== false);
         if ($lockFp) {
             @flock($lockFp, LOCK_UN);
             @fclose($lockFp);
@@ -4446,6 +4355,7 @@ if ($method === 'POST') {
         }
         $prevDb = smpl_read_db($dbFile, $backupFile);
         $adminTokenInfo = smpl_validate_admin_token($tokenFile, $prevDb);
+        if ($adminTokenInfo) $eliteBefore = smpl_elite_projection($prevDb);
         if ($adminTokenInfo === null) {
             if ($lockFp) { @flock($lockFp, LOCK_UN); @fclose($lockFp); }
             http_response_code(401);
@@ -4510,6 +4420,7 @@ if ($method === 'POST') {
             @copy($dbFile, $backupFile);
         }
         $written = @file_put_contents($dbFile, json_encode($prevDb, JSON_UNESCAPED_UNICODE), LOCK_EX);
+        if ($adminTokenInfo) smpl_elite_record($dataDir, $adminTokenInfo, $action, $eliteBefore, smpl_elite_projection($prevDb), $written !== false);
         if ($lockFp) { @flock($lockFp, LOCK_UN); @fclose($lockFp); }
         if ($written === false) {
             http_response_code(500);
@@ -4536,6 +4447,7 @@ if ($method === 'POST') {
         $lockFp = smpl_lock_db($dataDir);
         $prevDb = smpl_read_db($dbFile, $backupFile);
         $adminTokenInfo = smpl_validate_admin_token($tokenFile, $prevDb);
+        if ($adminTokenInfo) $eliteBefore = smpl_elite_projection($prevDb);
         if ($adminTokenInfo === null) {
             smpl_unlock_db($lockFp);
             http_response_code(401);
@@ -4602,6 +4514,7 @@ if ($method === 'POST') {
 
         $encMaint = json_encode($prevDb, JSON_UNESCAPED_UNICODE);
         $written = @file_put_contents($dbFile, $encMaint, LOCK_EX);
+        if ($adminTokenInfo) smpl_elite_record($dataDir, $adminTokenInfo, $action, $eliteBefore, smpl_elite_projection($prevDb), $written !== false);
         if ($written !== false) {
             @file_put_contents($backupFile, $encMaint, LOCK_EX);
         }
@@ -4629,6 +4542,7 @@ if ($method === 'POST') {
         $lockFp = smpl_lock_db($dataDir);
         $prevDb = smpl_read_db($dbFile, $backupFile);
         $adminTokenInfo = smpl_validate_admin_token($tokenFile, $prevDb);
+        if ($adminTokenInfo) $eliteBefore = smpl_elite_projection($prevDb);
         if ($adminTokenInfo === null) {
             smpl_unlock_db($lockFp);
             http_response_code(401);
@@ -4681,6 +4595,7 @@ if ($method === 'POST') {
 
         $encVis = json_encode($prevDb, JSON_UNESCAPED_UNICODE);
         $written = @file_put_contents($dbFile, $encVis, LOCK_EX);
+        if ($adminTokenInfo) smpl_elite_record($dataDir, $adminTokenInfo, $action, $eliteBefore, smpl_elite_projection($prevDb), $written !== false);
         if ($written !== false) {
             @file_put_contents($backupFile, $encVis, LOCK_EX);
         }
@@ -4708,6 +4623,7 @@ if ($method === 'POST') {
         $lockFp = smpl_lock_db($dataDir);
         $prevDb = smpl_read_db($dbFile, $backupFile);
         $adminTokenInfo = smpl_validate_admin_token($tokenFile, $prevDb);
+        if ($adminTokenInfo) $eliteBefore = smpl_elite_projection($prevDb);
         if ($adminTokenInfo === null) {
             smpl_unlock_db($lockFp);
             http_response_code(401);
@@ -4847,6 +4763,7 @@ if ($method === 'POST') {
 
         $encCd = json_encode($prevDb, JSON_UNESCAPED_UNICODE);
         $written = @file_put_contents($dbFile, $encCd, LOCK_EX);
+        if ($adminTokenInfo) smpl_elite_record($dataDir, $adminTokenInfo, $action, $eliteBefore, smpl_elite_projection($prevDb), $written !== false);
         if ($written !== false) {
             @file_put_contents($backupFile, $encCd, LOCK_EX);
         }
@@ -4874,6 +4791,7 @@ if ($method === 'POST') {
         $lockFp = smpl_lock_db($dataDir);
         $prevDb = smpl_read_db($dbFile, $backupFile);
         $adminTokenInfo = smpl_validate_admin_token($tokenFile, $prevDb);
+        if ($adminTokenInfo) $eliteBefore = smpl_elite_projection($prevDb);
         if ($adminTokenInfo === null) {
             smpl_unlock_db($lockFp);
             http_response_code(401);
@@ -4935,6 +4853,7 @@ if ($method === 'POST') {
 
             $encExt = json_encode($prevDb, JSON_UNESCAPED_UNICODE);
             $written = @file_put_contents($dbFile, $encExt, LOCK_EX);
+            if ($adminTokenInfo) smpl_elite_record($dataDir, $adminTokenInfo, $action, $eliteBefore, smpl_elite_projection($prevDb), $written !== false);
             if ($written !== false) @file_put_contents($backupFile, $encExt, LOCK_EX);
             smpl_unlock_db($lockFp);
             if ($written === false) {
@@ -5093,6 +5012,7 @@ if ($method === 'POST') {
 
         $encExt = json_encode($prevDb, JSON_UNESCAPED_UNICODE);
         $written = @file_put_contents($dbFile, $encExt, LOCK_EX);
+        if ($adminTokenInfo) smpl_elite_record($dataDir, $adminTokenInfo, $action, $eliteBefore, smpl_elite_projection($prevDb), $written !== false);
         if ($written !== false) @file_put_contents($backupFile, $encExt, LOCK_EX);
         smpl_unlock_db($lockFp);
         if ($written === false) {
@@ -5120,6 +5040,7 @@ if ($method === 'POST') {
         $lockFp = smpl_lock_db($dataDir);
         $prevDb = smpl_read_db($dbFile, $backupFile);
         $adminTokenInfo = smpl_validate_admin_token($tokenFile, $prevDb);
+        if ($adminTokenInfo) $eliteBefore = smpl_elite_projection($prevDb);
         if ($adminTokenInfo === null) {
             smpl_unlock_db($lockFp);
             http_response_code(401);
@@ -5278,6 +5199,7 @@ if ($method === 'POST') {
 
         $encRel = json_encode($prevDb, JSON_UNESCAPED_UNICODE);
         $written = @file_put_contents($dbFile, $encRel, LOCK_EX);
+        if ($adminTokenInfo) smpl_elite_record($dataDir, $adminTokenInfo, $action, $eliteBefore, smpl_elite_projection($prevDb), $written !== false);
         if ($written !== false) @file_put_contents($backupFile, $encRel, LOCK_EX);
         smpl_unlock_db($lockFp);
         if ($written === false) {
@@ -5305,6 +5227,7 @@ if ($method === 'POST') {
         $lockFp = smpl_lock_db($dataDir);
         $prevDb = smpl_read_db($dbFile, $backupFile);
         $adminTokenInfo = smpl_validate_admin_token($tokenFile, $prevDb);
+        if ($adminTokenInfo) $eliteBefore = smpl_elite_projection($prevDb);
         if ($adminTokenInfo === null) {
             smpl_unlock_db($lockFp);
             http_response_code(401);
@@ -5450,6 +5373,7 @@ if ($method === 'POST') {
 
         $encRes = json_encode($prevDb, JSON_UNESCAPED_UNICODE);
         $written = @file_put_contents($dbFile, $encRes, LOCK_EX);
+        if ($adminTokenInfo) smpl_elite_record($dataDir, $adminTokenInfo, $action, $eliteBefore, smpl_elite_projection($prevDb), $written !== false);
         if ($written !== false) @file_put_contents($backupFile, $encRes, LOCK_EX);
         smpl_unlock_db($lockFp);
         if ($written === false) {
@@ -5479,6 +5403,7 @@ if ($method === 'POST') {
         }
         $prevDb = smpl_read_db($dbFile, $backupFile);
         $adminTokenInfo = smpl_validate_admin_token($tokenFile, $prevDb);
+        if ($adminTokenInfo) $eliteBefore = smpl_elite_projection($prevDb);
         if ($adminTokenInfo === null) {
             if ($lockFp) { @flock($lockFp, LOCK_UN); @fclose($lockFp); }
             http_response_code(401);
@@ -5592,6 +5517,7 @@ if ($method === 'POST') {
             @copy($dbFile, $backupFile);
         }
         $written = @file_put_contents($dbFile, json_encode($prevDb, JSON_UNESCAPED_UNICODE), LOCK_EX);
+        if ($adminTokenInfo) smpl_elite_record($dataDir, $adminTokenInfo, $action, $eliteBefore, smpl_elite_projection($prevDb), $written !== false);
         if ($lockFp) { @flock($lockFp, LOCK_UN); @fclose($lockFp); }
         if ($written === false) {
             http_response_code(500);
@@ -5620,6 +5546,7 @@ if ($method === 'POST') {
             exit;
         }
         $adminTokenInfo = smpl_validate_admin_token($tokenFile, $prevDb);
+        if ($adminTokenInfo) $eliteBefore = smpl_elite_projection($prevDb);
         $pTokInfo = null;
         if ($adminTokenInfo === null) {
             $pTok = smpl_get_player_token_header();
@@ -6657,7 +6584,8 @@ if ($method === 'POST') {
             @copy($dbFile, $backupFile);
         }
         $encComp = json_encode($prevDb, JSON_UNESCAPED_UNICODE);
-        @file_put_contents($dbFile, $encComp, LOCK_EX);
+        $written = @file_put_contents($dbFile, $encComp, LOCK_EX);
+        if ($adminTokenInfo) smpl_elite_record($dataDir, $adminTokenInfo, $action, $eliteBefore, smpl_elite_projection($prevDb), $written !== false);
         smpl_unlock_db($lockFp);
         smpl_save_daily_snapshot($dataDir, $encComp);
         smpl_dispatch_web_push_diff($dataDir, $origDbBeforeComp, $prevDb, $actorPlayerId);
@@ -6713,6 +6641,7 @@ if ($method === 'POST') {
             $cfg['updatedAt'] = date('Y-m-d H:i:s');
             $cfg['updatedBy'] = isset($adminTokenInfo['adminName']) ? (string)$adminTokenInfo['adminName'] : 'Admin';
             smpl_save_webhooks_config($dataDir, $cfg);
+            smpl_elite_record($dataDir, $adminTokenInfo, $action);
             echo json_encode(array('ok' => true, 'enabled' => $cfg['enabled'], 'hasDiscordPublic' => ($cfg['discordPublicUrl'] !== ''), 'hasDiscordAdmin' => ($cfg['discordAdminUrl'] !== ''), 'hasTelegram' => ($cfg['telegramBotToken'] !== '' && $cfg['telegramChatId'] !== ''), 'events' => $cfg['events'], 'updatedAt' => $cfg['updatedAt']));
             exit;
         }
@@ -6947,6 +6876,7 @@ if ($method === 'POST') {
         $lockFp = smpl_lock_db($dataDir);
         $prevDb = smpl_read_db($dbFile, $backupFile);
         $adminTokenInfo = smpl_validate_admin_token($tokenFile, $prevDb);
+        if ($adminTokenInfo) $eliteBefore = smpl_elite_projection($prevDb);
         if ($adminTokenInfo === null || !isset($adminTokenInfo['role']) || (string)$adminTokenInfo['role'] !== 'MASTER_ADMIN') {
             smpl_unlock_db($lockFp);
             http_response_code(403);
@@ -6978,7 +6908,8 @@ if ($method === 'POST') {
         }
         $decSnap['updatedAt'] = (int)(microtime(true) * 1000);
         $restoredJson = json_encode($decSnap, JSON_UNESCAPED_UNICODE);
-        @file_put_contents($dbFile, $restoredJson, LOCK_EX);
+        $written = @file_put_contents($dbFile, $restoredJson, LOCK_EX);
+        if ($adminTokenInfo) smpl_elite_record($dataDir, $adminTokenInfo, $action, $eliteBefore, smpl_elite_projection($decSnap), $written !== false);
         @file_put_contents($backupFile, $restoredJson, LOCK_EX);
         smpl_unlock_db($lockFp);
         echo json_encode(array('ok' => true, 'restored' => $snapName, 'updatedAt' => $decSnap['updatedAt'], 'state' => $decSnap), JSON_UNESCAPED_UNICODE);
@@ -7109,6 +7040,7 @@ if ($method === 'POST') {
         $auditLogFile = $dataDir . DIRECTORY_SEPARATOR . 'audit.log';
         $clientIp = smpl_get_real_client_ip();
         @file_put_contents($auditLogFile, date('Y-m-d H:i:s') . " | ADMIN:" . $adminTokenInfo['adminId'] . " | IP: " . $clientIp . " | AI_CONFIG_SAVE model=" . $cfg['model'] . " enabled=" . ($cfg['enabled'] ? '1' : '0') . "\n", FILE_APPEND | LOCK_EX);
+        smpl_elite_record($dataDir, $adminTokenInfo, $action);
 
         $resolved = smpl_resolve_gemini_api_key($cfg);
         echo json_encode(array(
@@ -7592,6 +7524,8 @@ if ($method === 'POST') {
         if (file_exists($tmpDbFile)) @unlink($tmpDbFile);
         $written = @file_put_contents($dbFile, $cleanInputToWrite, LOCK_EX);
     }
+    if ($adminTokenInfo) smpl_elite_record($dataDir, $adminTokenInfo, 'sync',
+        smpl_elite_projection($prevDb), smpl_elite_projection($decoded), $written === strlen($cleanInputToWrite));
     if ($lockFp) {
         @flock($lockFp, LOCK_UN);
         @fclose($lockFp);

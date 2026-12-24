@@ -131,11 +131,11 @@ test('all four entry pages load the same UI and offline assets',()=>{
     assert(sw.includes("'./"+url+"'"),url);
     assert(fs.existsSync(url.split('?')[0]),url);
   }
-  assert(index.indexOf('js/desk.js?v=90')<index.indexOf('js/app.js?v=90'));
+  assert(index.indexOf('js/desk.js?v=91')<index.indexOf('js/app.js?v=91'));
 });
 test('offline update skips a missing optional image and keeps notification preferences',async()=>{
   const events={},removed=[];
-  const cache={addAll:async urls=>assert(urls.includes('./js/season.js?v=90')),add:async url=>{
+  const cache={addAll:async urls=>assert(urls.includes('./js/season.js?v=91')),add:async url=>{
     if(url.endsWith('favicon.ico')) throw Error('missing');
   }};
   let activated=false;
@@ -143,5 +143,62 @@ test('offline update skips a missing optional image and keeps notification prefe
   vm.runInNewContext(read('sw.js'),{self,caches:{open:async()=>cache,keys:async()=>['smpl-prefs-v1','smpl-pwa-v89','smpl-pwa-v90','smpl-pwa-v901','unrelated'],delete:name=>removed.push(name)}});
   for(const k of ['install','activate']) await new Promise((ok,fail)=>events[k]({waitUntil:p=>p.then(ok,fail)}));
   assert(activated);
-  assert.deepEqual(removed,['smpl-pwa-v89','smpl-pwa-v90']);
+  assert.deepEqual(removed,['smpl-pwa-v89','smpl-pwa-v90','smpl-pwa-v901']);
 });
+
+global.self=global
+for (const file of ['elite-stats','elite-alerts','elite']) vm.runInThisContext(read('js/'+file+'.js'),{filename:file})
+const E=SMPL_ELITE_STATS
+test('Elite — corrections replace the same bulletin and withdrawal removes it',()=>{
+ const state=data()
+ const get=()=>E.news(S.competition(state,'L1'))
+ assert.deepEqual(get().map(m=>m.id),['5','4','3','2','1'])
+ state.matches[0].homeScore=1
+ assert.equal(get().at(-1).homeScore,1)
+ state.matches[0].status='SCHEDULED'
+ assert(!get().some(m=>m.id==='1'))
+ assert.equal(new Set(get().map(m=>m.id)).size,get().length)
+})
+test('Arena, career, bulletin and season checks never write data or reveal pending scores',()=>{
+ const state=data()
+ state.portalSettings.seasonCountdown={targetDate:'2026-12-23',enabled:true}
+ const before=JSON.stringify(state)
+ const html=SMPL_ELITE.arena(state,player,'L1')+SMPL_ELITE.career(state,player)
+ assert(html.includes('Poziom'.toUpperCase()))
+ assert(!html.includes('81:83')&&!html.includes('81 : 83'))
+ assert(!SMPL_ELITE.arena(state,guest,'L1').includes('data-elite="studio"'))
+ assert.equal(SMPL_ELITE.career(state,guest),'')
+ assert(E.readiness(state).percent<100)
+ assert(SMPL_ELITE.desk(state,'L1').includes('Gotowość sezonu'))
+ assert.equal(JSON.stringify(state),before)
+})
+test('Elite — two opposite legs required, no WO or pending badge, no XP award',()=>{
+ const state=data()
+ state.matches=[match('h',1,'a','b',2,0),match('r',2,'b','a',0,2,'WALKOVER')]
+ const readProfile=()=>E.profile(state,state.players[0])
+ assert(!readProfile().awards[5].earned)
+ state.matches[1].status='PENDING'
+ assert(!readProfile().awards[5].earned)
+ state.matches[1].status='APPROVED'
+ const xp=SMPL_RANKS.getPlayerXp(state.players[0],state)
+ assert(readProfile().awards[5].earned)
+ assert.equal(readProfile().tier.xp,xp)
+ assert.deepEqual(E.timeline(state,readProfile().model,'a').map(t=>t.points),[3,6])
+})
+test('Elite — analytics honor last 10 results, podium and no private guest answer',()=>{
+ const state=data()
+ state.matches=Array.from({length:11},(_,i)=>match('m'+i,i+1,'a','b',i?2:0,1))
+ assert.match(S.analyse('Moja forma z 10 meczów',state,player).answer,/30\/30/)
+ assert.match(S.analyse('Ile punktów brakuje mi do podium?',state,player).answer,/na podium/)
+ assert.match(S.analyse('Najgorszy bilans',state,player).answer,/Iga/)
+ assert.match(S.analyse('Najgorszy bilans',state,guest).answer,/zalogowaniu/)
+})
+test('Elite — overnight quiet hours, categories, duplicates, unread priority',()=>{
+ const pref={quiet:true,from:'22:00',to:'07:00',chat:false}
+ const check=(h,t='MATCH_APPROVED')=>SMPL_ALERTS.allows(t,pref,new Date(2026,1,1,h))
+ assert(!check(22)&&!check(6)&&check(7)&&check(21))
+ assert(!check(12,'DM'))
+ const events=[{id:'a',type:'MATCH_APPROVED'},{id:'b',type:'DISPUTE'},{id:'a'},{id:'c',type:'DISPUTE',read:true}]
+ assert.deepEqual(SMPL_ALERTS.prioritize(events).map(e=>e.id),['b','a','c'])
+ assert.equal(events.length,4)
+})

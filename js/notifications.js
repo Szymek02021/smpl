@@ -906,6 +906,7 @@ window.SMPL_NOTIF = (function () {
 
   // Uniwersalne powiadomienie konta gracza (mecz, akceptacja, nagroda, prezent, trofeum)
   function notifyPlayerEvent(notifObj) {
+    if (!window.SMPL_ALERTS.allows(notifObj?.type)) return false;
     if (!notificationsEnabled || !notifObj) return false;
     const t = String(notifObj.type || 'INFO').toUpperCase();
     const isCelebration = ['PRIZE', 'TROPHY', 'MATCH_APPROVED', 'SHOP_GIFT', 'SHOP_QUEST', 'TOTW', 'PLAYOFF_RES', 'ACCOUNT_APPROVED'].indexOf(t) !== -1;
@@ -921,7 +922,7 @@ window.SMPL_NOTIF = (function () {
     const toastType = isCelebration ? 'success' : (isWarning ? 'warning' : 'info');
     const delivered = sendLocalNotification(title, {
       body: shortBody,
-      tag: 'smpl-ev-' + (notifObj.id || Date.now()),
+      tag: 'smpl-n-' + (notifObj.id || Date.now()),
       toastType: toastType,
       renotify: true
     });
@@ -931,6 +932,7 @@ window.SMPL_NOTIF = (function () {
 
   // Powiadomienie: Puszczenie nowej kolejki przez Admina
   function notifyRoundReleased(roundNumber, weekNumber) {
+    if (!window.SMPL_ALERTS.allows('ROUND')) return false;
     if (!notificationsEnabled) return false;
     playWhistleSound();
     const title = `⚽ Kolejka #${roundNumber} (Tydzień #${weekNumber}) wystartowała!`;
@@ -947,6 +949,7 @@ window.SMPL_NOTIF = (function () {
 
   // Powiadomienie: Nowa wiadomość na czacie ligowym / offtopic
   function notifyChatMessage(senderName, channelName, text) {
+    if (!window.SMPL_ALERTS.allows('CHAT')) return false;
     if (!notificationsEnabled) return false;
     playChatChime();
     const title = `💬 [${channelName}] ${senderName}`;
@@ -961,6 +964,7 @@ window.SMPL_NOTIF = (function () {
 
   // Powiadomienie: Nowa wiadomość prywatna (Priv / DM)
   function notifyDirectMessage(senderName, text) {
+    if (!window.SMPL_ALERTS.allows('DM')) return false;
     if (!notificationsEnabled) return false;
     playChatChime();
     const title = `✉️ Nowa wiadomość Priv od ${senderName}`;
@@ -976,6 +980,7 @@ window.SMPL_NOTIF = (function () {
 
   // Powiadomienie: Wyrok Trybunału Dyscyplinarnego
   function notifyTribunalVerdict(playerName, penaltyText) {
+    if (!window.SMPL_ALERTS.allows('TRIBUNAL')) return false;
     if (!notificationsEnabled) return false;
     playGavelSound();
     const title = `⚖️ Decyzja Dyscyplinarna: ${playerName}`;
@@ -991,6 +996,7 @@ window.SMPL_NOTIF = (function () {
 
   // Powiadomienie: Wzmianka / Oznaczenie gracza (@nick)
   function notifyMention(senderName, channelName, text) {
+    if (!window.SMPL_ALERTS.allows('MENTION')) return false;
     if (!notificationsEnabled) return false;
     playChatChime();
     const title = `📣 ${senderName} oznaczył Cię na kanale [${channelName}]!`;

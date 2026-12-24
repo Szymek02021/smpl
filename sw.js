@@ -3,7 +3,7 @@
  * Obsługuje: Instalację na telefonie (PWA), tryb offline oraz powiadomienia Push
  */
 
-const CACHE_NAME = 'smpl-pwa-v901';
+const CACHE_NAME = 'smpl-pwa-v91';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -11,13 +11,13 @@ const ASSETS_TO_CACHE = [
   './PANEL-ADMINA.html',
   './REJESTRACJA.html',
   './manifest.json',
-  './manifest.json?v=87',
+  './manifest.json?v=91',
   './favicon.ico',
   './css/styles.css',
-  './css/styles.css?v=87',
-  './css/smpl-wow-overhaul.css?v=87',
+  './css/styles.css?v=91',
+  './css/smpl-wow-overhaul.css?v=91',
   './css/security-center.css',
-  './css/security-center.css?v=87',
+  './css/security-center.css?v=91',
   './css/favicon-16x16.png',
   './css/favicon-32x32.png',
   './css/apple-touch-icon.png',
@@ -89,33 +89,39 @@ const ASSETS_TO_CACHE = [
   './img/trophies/ballon-dor.webp',
   './img/trophies/invincible-shield-1x.webp',
   './img/trophies/invincible-shield.webp',
-  './js/seed-data.js?v=87',
-  './js/archive-data.js?v=87',
-  './js/crests-and-media.js?v=87',
+  './js/seed-data.js?v=91',
+  './js/archive-data.js?v=91',
+  './js/crests-and-media.js?v=91',
   './js/security-center.js',
-  './js/security-center.js?v=90',
-  './js/engine.js?v=87',
-  './js/expansion-studio.js?v=90',
+  './js/security-center.js?v=91',
+  './js/engine.js?v=91',
+  './js/expansion-studio.js?v=91',
   './js/ranks.js',
-  './js/ranks.js?v=87',
-  './js/api-client.js?v=87',
-  './js/ui-views.js?v=901',
-  './js/ui-forms-admin.js?v=90',
+  './js/ranks.js?v=91',
+  './js/api-client.js?v=91',
+  './js/ui-views.js?v=91',
+  './js/ui-forms-admin.js?v=91',
   './js/notifications.js',
-  './js/notifications.js?v=87',
-  './js/ai-assistant.js?v=90',
-  './js/wow-overhaul.js?v=87',
+  './js/notifications.js?v=91',
+  './js/ai-assistant.js?v=91',
+  './js/wow-overhaul.js?v=91',
   './img/arena89.webp',
   './img/ball89.webp',
-  './css/portal.css?v=89',
-  './js/portal.js?v=90',
-  './js/league-stats.js?v=901',
-  './js/season.js?v=90',
-  './js/desk.js?v=90',
-  './css/season.css?v=90',
+  './css/portal.css?v=91',
+  './js/portal.js?v=91',
+  './js/league-stats.js?v=91',
+  './js/season.js?v=91',
+  './js/desk.js?v=91',
+  './css/season.css?v=91',
   './img/magazyn90.webp',
   './img/galeria90.webp',
-  './js/app.js?v=90'
+  './img/elite91.svg',
+  './js/elite-alerts.js?v=91',
+  './js/elite-stats.js?v=91',
+  './js/elite-studio.js?v=91',
+  './js/elite.js?v=91',
+  './css/elite.css?v=91',
+  './js/app.js?v=91'
 ];
 
 self.addEventListener('install', event => {
@@ -193,6 +199,7 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
+if (typeof importScripts === 'function') importScripts('./js/elite-alerts.js?v=91');
 let swNotificationsMuted = false;
 
 self.addEventListener('message', (event) => {
@@ -240,7 +247,8 @@ self.addEventListener('push', (event) => {
       .then((cache) => cache.match('./__smpl_notif_pref'))
       .then((resp) => (resp ? resp.text() : 'on'))
       .catch(() => 'on')
-      .then((pref) => {
+      .then(async (pref) => {
+        if (!await self.SMPL_ALERTS.pushAllowed(data.eventType || data.tag || targetTab)) return;
         if (swNotificationsMuted || pref === 'off') return;
         const notifyClients = clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
           windowClients.forEach((client) => {

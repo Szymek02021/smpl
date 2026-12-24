@@ -7,3 +7,8 @@ window.SMPL_ARCHIVE_DATA.careerRanking = window.SMPL_ARCHIVE_DATA.CAREER_RANKING
 window.SMPL_ARCHIVE_DATA.generalRanking = window.SMPL_ARCHIVE_DATA.GENERAL_RANKING;
 window.SMPL_ARCHIVE_DATA.fiveSeasonRanking = window.SMPL_ARCHIVE_DATA.FIVE_SEASON_RANKING;
 window.SMPL_ARCHIVE_DATA.seasons = window.SMPL_ARCHIVE_DATA.HISTORICAL_SEASONS;
+
+// Release notes only. Historical tables remain unchanged.
+window.SMPL_ARCHIVE_DATA.ADMIN_CHANGELOG_SIMPLE =
+  'v91 ELITE EDITION — Przegląd: kontrola gotowości, historia działań, studio i zatwierdzanie raportów. Wyniki w aktualnościach po zatwierdzeniu meczu.\n\n' +
+  window.SMPL_ARCHIVE_DATA.ADMIN_CHANGELOG_SIMPLE;

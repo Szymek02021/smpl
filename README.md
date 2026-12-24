@@ -1,4 +1,7 @@
-# Score Match Liga Polska (SMPL) — Portal Rozgrywek (v56)
+# Score Match Liga Polska (SMPL) — Portal Rozgrywek (v91 ELITE EDITION · RC)
+
+[Instrukcja i procedura odbioru v91](V91-ELITE.md) · Wydanie oczekuje na zgodę właściciela.
+
 
 Oficjalne, prywatne repozytorium kodu źródłowego portalu **Score Match Liga Polska (SMPL)**.
 Dzięki temu repozytorium możesz wygodnie edytować portal z **dowolnego komputera** przez **GitHub Desktop + Antigravity**, testować go lokalnie na **PHP 8.3 (Laragon)** i jednym kliknięciem budować bezpieczną paczkę aktualizacyjną na serwer **Hostido.pl**.

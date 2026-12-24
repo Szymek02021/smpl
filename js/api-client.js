@@ -1328,49 +1328,6 @@ window.SMPL_DB = (function () {
     return null;
   }
 
-  function applySeason55FinaleSettlementClient(targetState) {
-    if (!targetState || !Array.isArray(targetState.players)) return;
-    if (targetState.s55FinaleSettlementVersion === '2026-12-05-S55-FINALE-V1') return;
-    const seasonNum = Number(targetState.season || 56);
-    const hasMatches = Array.isArray(targetState.matches) && targetState.matches.length > 0;
-    const movedPids = {};
-    if (seasonNum === 56 && !hasMatches) {
-      targetState.players.forEach(function (pl) {
-        if (!pl || pl.isPlaceholder || pl.gdprDeleted || pl.active === false) return;
-        const info = getRecommendedS56DivisionInfo(pl);
-        if (!info) return;
-        if (info.moveType === 'PROMOTION' && pl.leagueId !== 'L1') {
-          pl.leagueId = 'L1';
-          movedPids[String(pl.id)] = 'L1';
-          if (!Array.isArray(pl.notifications)) pl.notifications = [];
-          pl.notifications.unshift({
-            id: 'NOTIF_S55_PROMO_' + pl.id,
-            time: nowFormatted(),
-            text: '⬆️ OFICJALNY AWANS DO EKSTRAKLASY (Sezon 56)! Gratulacje za podium 2. Ligi w zakończonym Sezonie 55!'
-          });
-        } else if (info.moveType === 'RELEGATION' && pl.leagueId !== 'L2') {
-          pl.leagueId = 'L2';
-          movedPids[String(pl.id)] = 'L2';
-          if (!Array.isArray(pl.notifications)) pl.notifications = [];
-          pl.notifications.unshift({
-            id: 'NOTIF_S55_RELEG_' + pl.id,
-            time: nowFormatted(),
-            text: '⬇️ Oficjalne przeniesienie z Ekstraklasy do 2. Ligi na Sezon 56 po zakończeniu Sezonu 55.'
-          });
-        }
-      });
-      if (Object.keys(movedPids).length > 0 && Array.isArray(targetState.registrations)) {
-        targetState.registrations.forEach(function (rg) {
-          if (rg && rg.assignedPlayerId && movedPids[String(rg.assignedPlayerId)]) {
-            rg.assignedLeague = movedPids[String(rg.assignedPlayerId)];
-          }
-        });
-      }
-    }
-    syncAllPlayersHistoricalStatsInMemory(targetState, true);
-    targetState.s55FinaleSettlementVersion = '2026-12-05-S55-FINALE-V1';
-  }
-
   function reconcileHistoricalStateInternal(targetState, options) {
     if (!targetState) return { updatedPlayers: 0 };
     const opts = options && typeof options === 'object' ? options : {};
@@ -1448,7 +1405,6 @@ window.SMPL_DB = (function () {
       updatedPlayers = syncAllPlayersHistoricalStatsInMemory(targetState, true);
       targetState.archiveRecalcVersion = archVer;
     }
-    applySeason55FinaleSettlementClient(targetState);
 
     const s55LinkedCount = (targetState.players || []).filter(function (pl) {
       return pl && !pl.isPlaceholder && Boolean(findPlayerS55Record(targetState, pl));
@@ -2754,7 +2710,8 @@ state = enrichFromArchive(data.state);
         type: 'MATCH_SUBMITTED',
         icon: '📤',
         title: submitTitle,
-        text: submitBody
+        text: submitBody,
+        meta: { matchId: match.id }
       });
     });
 
@@ -2852,7 +2809,8 @@ state = enrichFromArchive(data.state);
         type: 'MATCH_SUBMITTED',
         icon: '📤',
         title: `Rywal wstawił dwumecz (Kol. ${m1.round})`,
-        text: dblBody
+        text: dblBody,
+        meta: { matchId: m1.id }
       });
     });
 
@@ -2889,7 +2847,8 @@ state = enrichFromArchive(data.state);
         type: 'MATCH_APPROVED',
         icon: '✅',
         title: `Admin zatwierdził wynik (Kol. ${match.round})`,
-        text: appText
+        text: appText,
+        meta: { matchId: match.id }
       });
     });
 
@@ -2932,7 +2891,8 @@ state = enrichFromArchive(data.state);
         type: 'MATCH_APPROVED',
         icon: '✅',
         title: `Admin zatwierdził dwumecz (Kol. ${m1.round})`,
-        text: dblAppText
+        text: dblAppText,
+        meta: { matchId: m1.id }
       });
     });
 
@@ -3027,7 +2987,8 @@ state = enrichFromArchive(data.state);
         type: 'MATCH_REJECTED',
         icon: '❌',
         title: `Odrzucono wynik meczu (Kol. ${match.round})`,
-        text: rejText
+        text: rejText,
+        meta: { matchId: match.id }
       });
     });
 
@@ -3080,7 +3041,8 @@ state = enrichFromArchive(data.state);
         type: 'WALKOVER',
         icon: '⚠️',
         title: `Walkower w Kolejce ${match.round}`,
-        text: woText
+        text: woText,
+        meta: { matchId: match.id }
       });
     });
 
@@ -11250,6 +11212,7 @@ state = enrichFromArchive(data.state);
         if (!p.notifications) p.notifications = [];
         p.notifications.unshift({
           id: 'NOTIF_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+          type: 'ROUND_RELEASED',
           title: `⚽ Kolejka #${r} wystartowała! (Tydzień #${w})`,
           text: 'Administratorzy puszczają kolejkę. Zaloguj się i rozegraj swoje spotkanie ligowe!',
           createdAt: nowFormatted(),
@@ -12662,6 +12625,7 @@ state = enrichFromArchive(data.state);
     saveWebhooksConfig,
     testWebhooks,
     broadcastWebhook,
+    fetchEliteAudit: () => callAdminServerGet('elite_audit'),
     fetchSnapshotsList,
     restoreServerSnapshot,
     verifyMatchScreenshotAI,

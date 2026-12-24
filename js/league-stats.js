@@ -144,7 +144,9 @@ window.SMPL_STATS = (() => {
 
   function analyse(question,state,session) {
     const q = fold(question);
-    const type = /moj(?:a|ej|e|ą)? (?:ostatni\w* )?form|jak (?:mi idzie|gram)|analizuj.*form|jaka mam forme/.test(q) ? 'form'
+    const type = /podium/.test(q) && /punkt|braku|strat/.test(q) ? 'podium'
+      : /najgorsz.*bilans|najtrudniejsz.*rywal/.test(q) ? 'worst'
+      : /moj(?:a|ej|e|ą)? (?:ostatni\w* )?form|jak (?:mi idzie|gram)|analizuj.*form|jaka mam forme/.test(q) ? 'form'
       : /moj\w* rekord|rekordy osobiste|moj\w* seri/.test(q) ? 'records'
       : /moj\w* (?:najblizsz\w* |nastepn\w* )?(?:rywal|przeciwnik)|z kim gram|kto jest moim rywalem|analizuj.*rywal/.test(q) ? 'rival' : '';
     if (!type) return null;
@@ -153,9 +155,23 @@ window.SMPL_STATS = (() => {
     if (!player?.leagueId) return reply('Twoje statystyki','Analiza jest dostępna po zalogowaniu na konto zawodnika przypisanego do ligi.');
     const model = competition(state,player.leagueId);
     const stats = record(model.matches,player.id);
-    const recent = stats.recent;
+    const n = /20|dwudziest/.test(q) ? 20 : /10|dziesi/.test(q) ? 10 : 5;
+    const recent = stats.games.slice(-n);
     const line = recent.map(g=>g.result).join(' · ');
     const title = `${player.nick || player.name} · sezon ${state.season}`;
+    if (type === 'podium') {
+      const me=model.rows.get(player.id), third=model.standings[2];
+      if (!third || !me?.M) return reply(title,'Brak danych do porównania z podium.');
+      return reply(title,me.position<=3 ? 'Jesteś na podium!' : 'Do wyniku trzeciego miejsca brakuje Ci '+Math.max(0,third.PKT-me.PKT)+' pkt. Przy remisie decydują zasady klasyfikacji.');
+    }
+    if (type === 'worst' && recent.length) {
+      const rivals = [...new Set(stats.games.map(g=>g.other))].map(id=>{
+        const games=stats.games.filter(g=>g.other===id);
+        return {id,balance:games.filter(g=>g.result==='Z').length-games.filter(g=>g.result==='P').length};
+      }).sort((a,b)=>a.balance-b.balance);
+      const tied = rivals.filter(x=>x.balance===rivals[0].balance);
+      return reply(title,'Najniższy bilans w tym sezonie (wygrane minus porażki): '+tied.map(x=>model.players.get(x.id).name).join(', ')+' · '+tied[0].balance+'. Archiwum tabel nie daje pełnej historii spotkań.');
+    }
     if (type === 'rival') {
       const next = model.matches.find(m=>m.status === 'SCHEDULED' && pair(m,player.id));
       if (!next) return reply(title,'W terminarzu nie ma teraz kolejnego spotkania do rozegrania.');
@@ -171,7 +187,7 @@ window.SMPL_STATS = (() => {
       (stats.biggest ? `\nNajwyższa wygrana: ${stats.biggest.gf}:${stats.biggest.ga} z ${model.players.get(stats.biggest.other).name} (kolejka ${stats.biggest.m.round}).` : ''));
     const gf = recent.reduce((a,g)=>a+g.gf,0), ga = recent.reduce((a,g)=>a+g.ga,0);
     const hint = !ga ? 'W tym okresie nie tracisz bramek.' : gf < ga ? 'Tracisz więcej goli, niż strzelasz. Przyjrzyj się stratom piłki po własnych atakach.' : 'Bilans bramek jest na plusie lub równy. Porównaj też formę kolejnego rywala.';
-    return reply(title,`Ostatnie mecze według kolejki: ${line}. Punkty z gry: ${stats.points}/${recent.length*3}. Bramki: ${gf}:${ga}.\n${hint}`);
+    return reply(title,`Ostatnie mecze według kolejki: ${line}. Punkty z gry: ${recent.reduce((sum,g)=>sum+(g.result==='Z'?3:g.result==='R'?1:0),0)}/${recent.length*3}. Bramki: ${gf}:${ga}.\n${hint}`);
   }
   // The old S56 countdown and the spreadsheet estimate were superseded by
   // the postponement. Keep the saved settings intact for the organizers.

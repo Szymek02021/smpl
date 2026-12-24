@@ -404,120 +404,57 @@ function foldPlServerName(raw) {
   return aliases[s] || s;
 }
 
-function ensureS55FinaleSettledOnDisk() {
-  if (!fs.existsSync(DB_FILE)) return;
-  let raw = '';
-  try { raw = fs.readFileSync(DB_FILE, 'utf8'); } catch (e) { return; }
-  if (!raw || raw.length < 20 || raw.indexOf('"2026-12-05-S55-FINALE-V1"') !== -1) return;
-  let db = null;
-  try { db = JSON.parse(raw); } catch (e) { return; }
-  if (!db || !Array.isArray(db.players)) return;
-
-  const seasonNum = Number(db.season || 56);
-  const hasMatches = Array.isArray(db.matches) && db.matches.length > 0;
-  const promoToL1 = { 'patryk dzierza': true, 'tomasz falat': true, 'adrian balinski': true };
-  const relegToL2 = { 'rafal warzecha': true, 'mateusz olczyk': true, 'krystian rachwalski': true };
-  const s55Trophies = {
-    'patryk warzybok': [
-      { id: 'tr_s55_L1_1', icon: '🏆', title: 'Mistrz Ekstraklasy Score Match Liga (54 pkt)', season: 'Sezon 55', rarity: 'LEGENDARY' }
-    ],
-    'michal wu': [
-      { id: 'tr_s55_L1_2', icon: '🥈', title: 'Wicemistrz Ekstraklasy Score Match Liga (53 pkt)', season: 'Sezon 55', rarity: 'GOLD' },
-      { id: 'tr_s55_golden_boot_smpl', icon: '👟', title: 'Złoty But SMPL & Król Strzelców Ekstraklasy (39 goli • 58,5 pkt ZB)', season: 'Sezon 55', rarity: 'LEGENDARY' }
-    ],
-    'kacper kurczewski': [
-      { id: 'tr_s55_L1_3', icon: '🥉', title: '3. Miejsce Ekstraklasy Score Match Liga (52 pkt)', season: 'Sezon 55', rarity: 'SILVER' },
-      { id: 'tr_s55_bronze_boot_smpl', icon: '👟', title: 'Brązowy But SMPL (36 goli w Ekstraklasie • 54,0 pkt ZB)', season: 'Sezon 55', rarity: 'GOLD' }
-    ],
-    'rafal lewandowski': [
-      { id: 'tr_s55_iron_curtain_l1', icon: '🧤', title: 'Złote Rękawice — Żelazna Kurtyna Ekstraklasy (12/30 CS • 40,0%)', season: 'Sezon 55', rarity: 'LEGENDARY' },
-      { id: 'tr_s55_best_defense_l1', icon: '🛡️', title: 'Najlepsza Defensywa Ekstraklasy (tylko 23 stracone gole w 30 m.)', season: 'Sezon 55', rarity: 'GOLD' }
-    ],
-    'marcin chorobowicz': [
-      { id: 'tr_s55_unbeaten_streak_l1', icon: '🔥', title: 'Seria Niepokonanego Ekstraklasy (12 meczów z rzędu bez porażki)', season: 'Sezon 55', rarity: 'GOLD' }
-    ],
-    'patryk dzierza': [
-      { id: 'tr_s55_L2_1', icon: '🏆', title: 'Mistrz 2. Ligi Score Match Liga — Awans do Ekstraklasy (70 pkt)', season: 'Sezon 55', rarity: 'GOLD' },
-      { id: 'tr_s55_iron_curtain_all', icon: '🧤', title: 'Złota Kurtyna SMPL — Rekord Czystych Kont (16/26 CS • 61,5% & 13 str. goli)', season: 'Sezon 55', rarity: 'LEGENDARY' }
-    ],
-    'tomasz falat': [
-      { id: 'tr_s55_L2_2', icon: '🥈', title: 'Wicemistrz 2. Ligi Score Match Liga — Awans do Ekstraklasy (69 pkt)', season: 'Sezon 55', rarity: 'SILVER' },
-      { id: 'tr_s55_golden_boot_l2', icon: '👟', title: 'Złoty But 2. Ligi & Rekord Strzelecki Sezonu (45 goli / 37 real. • seria 12W)', season: 'Sezon 55', rarity: 'LEGENDARY' }
-    ],
-    'adrian balinski': [
-      { id: 'tr_s55_L2_3', icon: '🥉', title: '3. Miejsce 2. Ligi Score Match Liga — Awans do Ekstraklasy (62 pkt)', season: 'Sezon 55', rarity: 'SILVER' },
-      { id: 'tr_s55_silver_gloves_l2', icon: '🧤', title: 'Srebrne Rękawice 2. Ligi (13/26 CS • 50,0% na zero)', season: 'Sezon 55', rarity: 'SILVER' }
-    ]
+// Matches the PHP projection. Only selected, non-private fields go to the journal.
+const eliteJournal = path.join(DATA_DIR,'.smpl-elite.log');
+function eliteProjection(db){
+  const out = new Map();
+  const fields = {
+    players:['leagueId','active','penaltyPoints','yellowCards','redCards'],
+    matches:['status','homeScore','awayScore'], admins:['role','status'],
+    registrations:['status'], passwordRequests:['status']
   };
-  const bonusByFold = {
-    'patryk warzybok': 500, 'michal wu': 500, 'patryk dzierza': 450, 'tomasz falat': 450,
-    'kacper kurczewski': 350, 'rafal lewandowski': 350, 'adrian balinski': 300, 'marcin chorobowicz': 200
-  };
-  if (!db.competitions || typeof db.competitions !== 'object') {
-    db.competitions = { season: seasonNum, awardedHonors: {}, playerShop: { unlocks: {}, bonusCoins: {}, giftHistory: [] } };
-  }
-  if (!db.competitions.playerShop) db.competitions.playerShop = { unlocks: {}, bonusCoins: {}, giftHistory: [] };
-  if (!db.competitions.playerShop.bonusCoins) db.competitions.playerShop.bonusCoins = {};
-  if (!db.competitions.awardedHonors) db.competitions.awardedHonors = {};
-
-  const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
-  const movedPids = {};
-  for (const pl of db.players) {
-    if (!pl || pl.isPlaceholder || pl.gdprDeleted) continue;
-    const fk = foldPlServerName(pl.historicalArchiveName || pl.name || '');
-    if (!fk) continue;
-    if (seasonNum === 56 && !hasMatches && pl.active !== false) {
-      if (promoToL1[fk] && pl.leagueId !== 'L1') {
-        pl.leagueId = 'L1';
-        movedPids[String(pl.id)] = 'L1';
-        if (!Array.isArray(pl.notifications)) pl.notifications = [];
-        pl.notifications.unshift({ id: 'NOTIF_S55_PROMO_' + pl.id, time: nowStr, text: '⬆️ OFICJALNY AWANS DO EKSTRAKLASY (Sezon 56)! Gratulacje za podium 2. Ligi w zakończonym Sezonie 55!' });
-      } else if (relegToL2[fk] && pl.leagueId !== 'L2') {
-        pl.leagueId = 'L2';
-        movedPids[String(pl.id)] = 'L2';
-        if (!Array.isArray(pl.notifications)) pl.notifications = [];
-        pl.notifications.unshift({ id: 'NOTIF_S55_RELEG_' + pl.id, time: nowStr, text: '⬇️ Oficjalne przeniesienie z Ekstraklasy do 2. Ligi na Sezon 56 po zakończeniu Sezonu 55.' });
-      }
-    }
-    if (s55Trophies[fk]) {
-      if (!Array.isArray(pl.trophies)) pl.trophies = [];
-      const exIds = {};
-      pl.trophies.forEach((t) => { if (t && t.id) exIds[String(t.id)] = true; });
-      const addList = s55Trophies[fk].filter((t) => !exIds[t.id]);
-      if (addList.length > 0) {
-        pl.trophies = addList.concat(pl.trophies);
-      }
-    }
-    if (bonusByFold[fk] && pl.id) {
-      const pid = String(pl.id);
-      db.competitions.playerShop.bonusCoins[pid] = Number(db.competitions.playerShop.bonusCoins[pid] || 0) + bonusByFold[fk];
+  for (const [group,keys] of Object.entries(fields)) {
+    if (!Array.isArray(db?.[group])) continue;
+    for (const row of db[group]) {
+      if (row?.id == null) continue;
+      const values = keys.filter(k=>row[k]!=null && typeof row[k]!=='object')
+        .map(k=>k+'='+JSON.stringify(row[k]).slice(0,60));
+      out.set(group+' / '+String(row.id).slice(0,96), values.join(' '));
     }
   }
-  if (Object.keys(movedPids).length > 0 && Array.isArray(db.registrations)) {
-    for (const rg of db.registrations) {
-      if (rg && rg.assignedPlayerId && movedPids[String(rg.assignedPlayerId)]) {
-        rg.assignedLeague = movedPids[String(rg.assignedPlayerId)];
-      }
-    }
+  for(const key of ['season','publishedRoundByLeague','portalSettings','leagues','competitions']){
+    if(db?.[key]!=null)out.set(key,db[key]);
   }
-  db.competitions.awardedHonors.season55Finale = {
-    completedAt: '2026-12-05',
-    championL1: 'Patryk Warzybok (54 pkt)',
-    championL2: 'Patryk Dzierża (70 pkt)',
-    goldenBootSmpl: 'Michał Wu (39 goli L1 • 58,5 pkt ZB) & Tomasz Fałat (45 goli L2 / 37 real.)',
-    ironCurtainSmpl: 'Patryk Dzierża (16/26 CS • L2) & Rafał Lewandowski (12/30 CS • L1)',
-    promotedToL1: ['Patryk Dzierża', 'Tomasz Fałat', 'Adrian Baliński'],
-    relegatedToL2: ['Rafał Warzecha', 'Mateusz Olczyk', 'Krystian Rachwalski']
-  };
-  db.s55FinaleSettlementVersion = '2026-12-05-S55-FINALE-V1';
+  return out;
+}
+function eliteRecord(actor,action,before=new Map(),after=new Map(),ok=true){
+  if (!actor?.adminId) return;
   try {
-    if (fs.statSync(DB_FILE).size > 100) fs.copyFileSync(DB_FILE, BACKUP_FILE);
-    fs.writeFileSync(DB_FILE, JSON.stringify(db), 'utf8');
-  } catch (e) {}
+    const base={time:new Date().toISOString(),actor:String(actor.adminId),action,result:ok?'OK':'Błąd'};
+    const rows=[];
+    if(ok)for(const target of new Set([...before.keys(),...after.keys()])){
+      const a=before.get(target)??'—',b=after.get(target)??'—';
+      if(JSON.stringify(a)===JSON.stringify(b))continue;
+      rows.push({...base,target,before:typeof a==='object'?'konfiguracja':a,after:typeof b==='object'?'zmieniono':b});
+    }
+    if(!rows.length)rows.push({...base,target:'SMPL',before:'—',after:'—'});
+    fs.appendFileSync(eliteJournal,rows.map(r=>JSON.stringify(r)+'\n').join(''));
+  } catch { console.warn('SMPL journal unavailable'); }
+}
+function eliteEvents(){
+  if(!fs.existsSync(eliteJournal))return [];
+  const fd=fs.openSync(eliteJournal,'r');
+  try {
+    const length=fs.fstatSync(fd).size,bytes=Buffer.alloc(Math.min(length,524288));
+    fs.readSync(fd,bytes,0,bytes.length,length-bytes.length);
+    return bytes.toString().split('\n').slice(length>bytes.length?1:0).flatMap(line=>{
+      try {const row=JSON.parse(line);return row?.action?[row]:[]}catch{return []}
+    }).slice(-500).reverse();
+  } finally {fs.closeSync(fd);}
 }
 
+
 function readDbJson() {
-  ensureS55FinaleSettledOnDisk();
   for (const cand of [DB_FILE, BACKUP_FILE]) {
     if (fs.existsSync(cand)) {
       try {
@@ -1431,7 +1368,7 @@ function dispatchWebPushDiffLocal(prevDb, newDb, excludeActorPlayerId = '') {
           : (nt === 'MATCH_REJECTED' ? 'submit'
           : (['MATCH_SUBMITTED', 'MATCH_APPROVED', 'MATCH_EDITED', 'WALKOVER', 'MATCH_PROPOSAL', 'DISPUTE', 'ROUND_EXTENDED', 'ROUND_RELEASED'].includes(nt) ? 'schedule' : 'profile'));
         const ic = nn.icon && String(nn.title || '').indexOf(nn.icon) !== 0 ? (nn.icon + ' ') : '';
-        const payload = { title: (ic + (nn.title || 'Powiadomienie SMPL')).slice(0, 120), body: String(nn.text || '').slice(0, 180), tag: 'smpl-n-' + nn.id, tab, url: './index.html#' + tab };
+        const payload = { title: (ic + (nn.title || 'Powiadomienie SMPL')).slice(0, 120), body: String(nn.text || '').slice(0, 180), eventType: nn.type, tag: 'smpl-n-' + nn.id, tab, url: './index.html#' + tab };
         Object.keys(byPlayer[pid]).forEach((hKey) => {
           const dk = hKey + '|' + payload.tag;
           if (!seenKey[dk]) {
@@ -1731,6 +1668,14 @@ const server = http.createServer((req, res) => {
         });
       }
 
+      if (action === 'elite_audit') {
+        res.setHeader('Cache-Control', 'no-store');
+        if (!validateAdminTokenHeader(req, readDbJson())) {
+          return sendJson(res, 403, { ok:false, error:'Wymagana sesja administratora.' });
+        }
+        try { return sendJson(res, 200, { ok:true, events:eliteEvents() }); }
+        catch { return sendJson(res, 500, { ok:false }); }
+      }
       if (action === 'snapshots_list') {
         const db = readDbJson();
         if (!validateAdminTokenHeader(req, db)) {
@@ -1749,7 +1694,6 @@ const server = http.createServer((req, res) => {
         return sendJson(res, 200, { ok: true, snapshots: items });
       }
 
-      ensureS55FinaleSettledOnDisk();
       if (fs.existsSync(DB_FILE)) {
         try {
           const st = fs.statSync(DB_FILE);
@@ -2166,6 +2110,7 @@ const server = http.createServer((req, res) => {
           }
           const prevDb = readDbJson();
           const adminTokenInfo = validateAdminTokenHeader(req, prevDb, payload);
+          const eliteBefore = adminTokenInfo && eliteProjection(prevDb);
           const callerAdmObj = (adminTokenInfo && prevDb && Array.isArray(prevDb.admins))
             ? prevDb.admins.find((a) => a && String(a.id) === String(adminTokenInfo.adminId))
             : null;
@@ -2320,6 +2265,7 @@ const server = http.createServer((req, res) => {
             try { fs.copyFileSync(DB_FILE, BACKUP_FILE); } catch (e) {}
           }
           fs.writeFileSync(DB_FILE, JSON.stringify(prevDb), 'utf8');
+          eliteRecord(adminTokenInfo, action, eliteBefore, eliteProjection(prevDb));
           return sendJson(res, 200, { ok: true, admin: admRecord, linkedPlayerId, updatedAt: tsMs, state: prevDb });
         }
 
@@ -2330,6 +2276,7 @@ const server = http.createServer((req, res) => {
           }
           const prevDb = readDbJson();
           const adminTokenInfo = validateAdminTokenHeader(req, prevDb, payload);
+          const eliteBefore = adminTokenInfo && eliteProjection(prevDb);
           if (!adminTokenInfo) {
             return sendJson(res, 403, { ok: false, error: 'Odmowa dostępu: ręczne tworzenie kont wymaga ważnej sesji Administratora.' });
           }
@@ -2537,6 +2484,7 @@ const server = http.createServer((req, res) => {
             try { fs.copyFileSync(DB_FILE, BACKUP_FILE); } catch (e) {}
           }
           fs.writeFileSync(DB_FILE, JSON.stringify(prevDb), 'utf8');
+          eliteRecord(adminTokenInfo, action, eliteBefore, eliteProjection(prevDb));
           return sendJson(res, 200, { ok: true, mode: targetMode, player: outPlayer, registration: outReg, clan: clanRes.createdClan, updatedAt: tsMs, state: prevDb });
         }
 
@@ -2545,6 +2493,7 @@ const server = http.createServer((req, res) => {
           try { payload = JSON.parse(body || '{}') || {}; } catch (e) { payload = {}; }
           const prevDb = readDbJson();
           const adminTokenInfo = validateAdminTokenHeader(req, prevDb, payload);
+          const eliteBefore = adminTokenInfo && eliteProjection(prevDb);
           if (!adminTokenInfo) {
             return sendJson(res, 401, {
               ok: false,
@@ -2592,6 +2541,7 @@ const server = http.createServer((req, res) => {
             try { fs.copyFileSync(DB_FILE, BACKUP_FILE); } catch (e) {}
           }
           fs.writeFileSync(DB_FILE, JSON.stringify(prevDb), 'utf8');
+          eliteRecord(adminTokenInfo, action, eliteBefore, eliteProjection(prevDb));
           return sendJson(res, 200, {
             ok: true,
             seasonJoinOpen: isOpen,
@@ -2607,6 +2557,7 @@ const server = http.createServer((req, res) => {
           try { payload = JSON.parse(body || '{}') || {}; } catch (e) { payload = {}; }
           const prevDb = readDbJson();
           const adminTokenInfo = validateAdminTokenHeader(req, prevDb, payload);
+          const eliteBefore = adminTokenInfo && eliteProjection(prevDb);
           if (!adminTokenInfo) {
             return sendJson(res, 401, {
               ok: false,
@@ -2650,6 +2601,7 @@ const server = http.createServer((req, res) => {
           if (prevDb.logs.length > 300) prevDb.logs = prevDb.logs.slice(0, 300);
           const enc = JSON.stringify(prevDb);
           fs.writeFileSync(DB_FILE, enc, 'utf8');
+          eliteRecord(adminTokenInfo, action, eliteBefore, eliteProjection(prevDb));
           try { fs.writeFileSync(BACKUP_FILE, enc, 'utf8'); } catch (e) {}
           return sendJson(res, 200, {
             ok: true,
@@ -2664,6 +2616,7 @@ const server = http.createServer((req, res) => {
           try { payload = JSON.parse(body || '{}') || {}; } catch (e) { payload = {}; }
           const prevDb = readDbJson();
           const adminTokenInfo = validateAdminTokenHeader(req, prevDb, payload);
+          const eliteBefore = adminTokenInfo && eliteProjection(prevDb);
           if (!adminTokenInfo) {
             return sendJson(res, 401, {
               ok: false,
@@ -2699,6 +2652,7 @@ const server = http.createServer((req, res) => {
           if (prevDb.logs.length > 300) prevDb.logs = prevDb.logs.slice(0, 300);
           const encVis = JSON.stringify(prevDb);
           fs.writeFileSync(DB_FILE, encVis, 'utf8');
+          eliteRecord(adminTokenInfo, action, eliteBefore, eliteProjection(prevDb));
           try { fs.writeFileSync(BACKUP_FILE, encVis, 'utf8'); } catch (e) {}
           return sendJson(res, 200, {
             ok: true,
@@ -2713,6 +2667,7 @@ const server = http.createServer((req, res) => {
           try { payload = JSON.parse(body || '{}') || {}; } catch (e) { payload = {}; }
           const prevDb = readDbJson();
           const adminTokenInfo = validateAdminTokenHeader(req, prevDb, payload);
+          const eliteBefore = adminTokenInfo && eliteProjection(prevDb);
           if (!adminTokenInfo) {
             return sendJson(res, 401, {
               ok: false,
@@ -2826,6 +2781,7 @@ const server = http.createServer((req, res) => {
 
           const enc = JSON.stringify(prevDb);
           fs.writeFileSync(DB_FILE, enc, 'utf8');
+          eliteRecord(adminTokenInfo, action, eliteBefore, eliteProjection(prevDb));
           try { fs.writeFileSync(BACKUP_FILE, enc, 'utf8'); } catch (e) {}
           return sendJson(res, 200, {
             ok: true,
@@ -2840,6 +2796,7 @@ const server = http.createServer((req, res) => {
           try { payload = JSON.parse(body || '{}') || {}; } catch (e) { payload = {}; }
           const prevDb = readDbJson();
           const adminTokenInfo = validateAdminTokenHeader(req, prevDb, payload);
+          const eliteBefore = adminTokenInfo && eliteProjection(prevDb);
           if (!adminTokenInfo) {
             return sendJson(res, 401, {
               ok: false,
@@ -2891,6 +2848,7 @@ const server = http.createServer((req, res) => {
 
             const enc = JSON.stringify(prevDb);
             fs.writeFileSync(DB_FILE, enc, 'utf8');
+            eliteRecord(adminTokenInfo, action, eliteBefore, eliteProjection(prevDb));
             try { fs.writeFileSync(BACKUP_FILE, enc, 'utf8'); } catch (e) {}
             return sendJson(res, 200, {
               ok: true,
@@ -3016,6 +2974,7 @@ const server = http.createServer((req, res) => {
 
           const enc = JSON.stringify(prevDb);
           fs.writeFileSync(DB_FILE, enc, 'utf8');
+          eliteRecord(adminTokenInfo, action, eliteBefore, eliteProjection(prevDb));
           try { fs.writeFileSync(BACKUP_FILE, enc, 'utf8'); } catch (e) {}
           return sendJson(res, 200, {
             ok: true,
@@ -3032,6 +2991,7 @@ const server = http.createServer((req, res) => {
           try { payload = JSON.parse(body || '{}') || {}; } catch (e) { payload = {}; }
           const prevDb = readDbJson();
           const adminTokenInfo = validateAdminTokenHeader(req, prevDb, payload);
+          const eliteBefore = adminTokenInfo && eliteProjection(prevDb);
           if (!adminTokenInfo) {
             return sendJson(res, 401, {
               ok: false,
@@ -3156,6 +3116,7 @@ const server = http.createServer((req, res) => {
 
           const enc = JSON.stringify(prevDb);
           fs.writeFileSync(DB_FILE, enc, 'utf8');
+          eliteRecord(adminTokenInfo, action, eliteBefore, eliteProjection(prevDb));
           try { fs.writeFileSync(BACKUP_FILE, enc, 'utf8'); } catch (e) {}
           return sendJson(res, 200, {
             ok: true,
@@ -3172,6 +3133,7 @@ const server = http.createServer((req, res) => {
           try { payload = JSON.parse(body || '{}') || {}; } catch (e) { payload = {}; }
           const prevDb = readDbJson();
           const adminTokenInfo = validateAdminTokenHeader(req, prevDb, payload);
+          const eliteBefore = adminTokenInfo && eliteProjection(prevDb);
           if (!adminTokenInfo) {
             return sendJson(res, 401, {
               ok: false,
@@ -3286,6 +3248,7 @@ const server = http.createServer((req, res) => {
 
           const enc = JSON.stringify(prevDb);
           fs.writeFileSync(DB_FILE, enc, 'utf8');
+          eliteRecord(adminTokenInfo, action, eliteBefore, eliteProjection(prevDb));
           try { fs.writeFileSync(BACKUP_FILE, enc, 'utf8'); } catch (e) {}
           return sendJson(res, 200, {
             ok: true,
@@ -3300,6 +3263,7 @@ const server = http.createServer((req, res) => {
           try { payload = JSON.parse(body || '{}') || {}; } catch (e) { payload = {}; }
           const prevDb = readDbJson();
           const adminTokenInfo = validateAdminTokenHeader(req, prevDb, payload);
+          const eliteBefore = adminTokenInfo && eliteProjection(prevDb);
           if (!adminTokenInfo) {
             return sendJson(res, 401, {
               ok: false,
@@ -3370,6 +3334,7 @@ const server = http.createServer((req, res) => {
             try { fs.copyFileSync(DB_FILE, BACKUP_FILE); } catch (e) {}
           }
           fs.writeFileSync(DB_FILE, JSON.stringify(prevDb), 'utf8');
+          eliteRecord(adminTokenInfo, action, eliteBefore, eliteProjection(prevDb));
           return sendJson(res, 200, {
             ok: true,
             approvedCount: approvedList.length,
@@ -3554,6 +3519,7 @@ const server = http.createServer((req, res) => {
             try { fs.copyFileSync(DB_FILE, BACKUP_FILE); } catch (e) {}
           }
           fs.writeFileSync(DB_FILE, JSON.stringify(db), 'utf8');
+          eliteRecord(admInfo, action);
           return sendJson(res, 200, {
             ok: true,
             targetKind,
@@ -4118,6 +4084,7 @@ const server = http.createServer((req, res) => {
           }
           const compOutStr = JSON.stringify(db);
           fs.writeFileSync(DB_FILE, compOutStr, 'utf8');
+          if (adm) eliteRecord(adm, action, eliteProjection(prevDbSnapForPush), eliteProjection(db));
           saveDailySnapshotLocal(compOutStr);
           dispatchWebPushDiffLocal(prevDbSnapForPush, db, actorPlayerId);
           return sendJson(res, 200, { ok: true, op, competitions: db.competitions, goldenBall: db.goldenBall, state: db });
@@ -4237,6 +4204,7 @@ const server = http.createServer((req, res) => {
             cfg.updatedAt = new Date().toISOString().slice(0, 19).replace('T', ' ');
             cfg.updatedBy = adm.adminName || 'Admin';
             saveWebhooksConfigLocal(cfg);
+            eliteRecord(adm, action);
             return sendJson(res, 200, { ok: true, enabled: cfg.enabled, hasDiscordPublic: Boolean(cfg.discordPublicUrl), hasDiscordAdmin: Boolean(cfg.discordAdminUrl), hasTelegram: Boolean(cfg.telegramBotToken && cfg.telegramChatId), events: cfg.events, updatedAt: cfg.updatedAt });
           }
           if (action === 'webhooks_test') {
@@ -4302,6 +4270,7 @@ const server = http.createServer((req, res) => {
           dec.updatedAt = Date.now();
           const restoredStr = JSON.stringify(dec);
           fs.writeFileSync(DB_FILE, restoredStr, 'utf8');
+          eliteRecord(adm, action, eliteProjection(db), eliteProjection(dec));
           try { fs.writeFileSync(BACKUP_FILE, restoredStr, 'utf8'); } catch (e) {}
           return sendJson(res, 200, { ok: true, restored: snapName, updatedAt: dec.updatedAt, state: dec });
         }
@@ -4361,6 +4330,7 @@ const server = http.createServer((req, res) => {
           cfg.updatedAt = new Date().toISOString();
           cfg.updatedBy = adm.adminName || 'Admin';
           saveAiSecrets(cfg);
+          eliteRecord(adm, action);
           const resolved = resolveGeminiKey(cfg);
           return sendJson(res, 200, {
             ok: true,
@@ -4586,6 +4556,12 @@ const server = http.createServer((req, res) => {
             delete parsed._playerToken;
             bodyToWrite = JSON.stringify(parsed);
           }
+          if (!admInfo && prevDb) {
+            const emptyNews = { current:null, archive:[] };
+            if (JSON.stringify(prevDb.competitions?.newsletter ?? emptyNews) !== JSON.stringify(parsed.competitions?.newsletter ?? emptyNews)) {
+              return sendJson(res, 403, { ok:false, error:'Wydania ligowe wymagają zatwierdzenia przez administratora.' });
+            }
+          }
           if (admInfo && prevDb) {
             const callerAdm = (prevDb.admins || []).find((a) => a && String(a.id) === String(admInfo.adminId));
             const effRole = callerAdm && callerAdm.role ? String(callerAdm.role) : String(admInfo.role || '');
@@ -4603,8 +4579,7 @@ const server = http.createServer((req, res) => {
               return sendJson(res, 403, { ok: false, error: '🚧 ' + (prevDb.portalSettings.maintenanceMode.message || 'Trwa przerwa techniczna — wysyłanie wyników chwilowo wstrzymane.') });
             }
           }
-          ensureS55FinaleSettledOnDisk();
-      if (fs.existsSync(DB_FILE)) {
+          if (fs.existsSync(DB_FILE)) {
             try {
               fs.copyFileSync(DB_FILE, BACKUP_FILE);
             } catch (e) {}
@@ -4684,6 +4659,7 @@ const server = http.createServer((req, res) => {
           }
           bodyToWrite = JSON.stringify(parsed);
           fs.writeFileSync(DB_FILE, bodyToWrite, 'utf8');
+          if (admInfo) eliteRecord(admInfo, 'sync', eliteProjection(prevDb), eliteProjection(parsed));
           saveDailySnapshotLocal(bodyToWrite);
           dispatchWebPushDiffLocal(prevDb, parsed);
           return sendJson(res, 200, { ok: true, updatedAt: new Date().toISOString() });

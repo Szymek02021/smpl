@@ -1,3 +1,11 @@
+## v91 ELITE EDITION · wersja testowa
+
+W zakładce **Przegląd** sprawdź gotowość sezonu, historię operacji, studio i raport kolejki. Generator gazety otwiera edytowalny szkic. Publikacja wymaga zatwierdzenia. Automatyczne wyniki w Arenie odpowiadają zatwierdzonym spotkaniom i oficjalnym walkowerom. Nie powtarzamy automatycznie rozliczenia sezonu 55.
+
+[Instrukcja v91, testy i procedura wydania](V91-ELITE.md)
+
+---
+
 # 📋 KOMPLETNY CHANGELOG DLA ADMINISTRACJI — SCORE MATCH LIGA (WSZYSTKIE SEZONY S1–S56)
 *(Napisany prostym, zrozumiałym językiem krok po kroku — gotowy do skopiowania i wysłania pozostałym Administratorom)*
 

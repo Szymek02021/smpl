@@ -1464,7 +1464,7 @@ window.SMPL_FORMS_ADMIN = (function () {
 
       ${
         currentTab === 'overview'
-          ? renderOverviewSubTab(state, activeLeagueId, session, pendingMatches, pendingRegs, pendingPwdReqs, activeAdminLeagues)
+          ? window.SMPL_ELITE.desk(state,activeLeagueId) + renderOverviewSubTab(state, activeLeagueId, session, pendingMatches, pendingRegs, pendingPwdReqs, activeAdminLeagues)
           : ''
       }
 
