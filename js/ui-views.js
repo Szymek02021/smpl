@@ -752,6 +752,7 @@ window.SMPL_VIEWS = (function () {
 
     return `
       ${matchCentre(state, leagueId, standings, leagueMatches, myRegularPlayer?.id || myAdminPlayer?.id)}
+      ${window.SMPL_SEASON.shortcuts()}
       ${seasonActionStripHtml}
       <!-- GŁÓWNA TABELA LIGOWA -->
       <div class="glass-panel rounded-3xl overflow-hidden border border-white/15">
@@ -4269,6 +4270,7 @@ window.SMPL_VIEWS = (function () {
           <button type="button" data-open-card="${escapeHtml(String(own.id))}">Moja karta UT</button>
           <button type="button" onclick="SMPL_APP.openEditOwnProfileModal()">Edytuj profil</button>
         </div></section>` : ''}
+      ${own ? window.SMPL_SEASON.career(state,session) : ''}
       ${ownPoolBannerHtml}
       <div id="smpl-ut-revealed-profile-mount">
         ${renderUtRevealedMountHtml(state, st, session, false)}

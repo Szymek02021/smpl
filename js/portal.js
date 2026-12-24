@@ -51,6 +51,7 @@
   const list = dialog.querySelector('.menu-list');
   const empty = dialog.querySelector('[role="status"]');
   const aliases = {
+    magazine: 'podsumowanie kolejka prasa hit sezon', legends: 'mistrzowie tytuły historia',
     schedule: 'mecze kolejki wyniki', standings: 'punkty ranking', profile: 'trofea gracz',
     cleansheets: 'żelazna kurtyna bramkarze', archive: 'historia sezony all-time',
     register: 'rejestracja', submit: 'zgłoś wynik wyniki', goldenball: 'głosowanie',

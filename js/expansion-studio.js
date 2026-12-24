@@ -3567,6 +3567,22 @@ window.SMPL_STUDIO = (function () {
    */
   var BUILTIN_PLAYER_UPDATES = [
     {
+      id: 'BUILTIN_V2_30',
+      version: 'V2.30',
+      date: '2026-12-24',
+      category: 'ULEPSZENIE',
+      title: 'Magazyn ligowy, twoja kariera i galeria sław',
+      summary: 'Wybierz kolejkę, porównaj rywali i sprawdź, kto sięgał po puchar w poprzednich sezonach.',
+      highlights: [
+        'Magazyn. Wybierz ligę i kolejkę, aby zobaczyć zapowiedź lub skopiować podsumowanie z zatwierdzonymi wynikami.',
+        'Moja kariera. W profilu sprawdzisz rekordy sezonu i odtworzysz swoje osiągnięcia. Zapytaj Vanessę o formę albo kolejnego rywala.',
+        'Galeria sław. Wyszukaj mistrza po nazwisku lub numerze sezonu. Dotknij karty, żeby poznać historię zawodnika.',
+        'Otwarcie. Pod centrum meczowym znajdziesz prezentację sezonu. Możesz ją obejrzeć w dowolnej chwili.'
+      ],
+      author: 'Zespół SMPL',
+      isBuiltin: true
+    },
+    {
       id: 'BUILTIN_V2_29',
       version: 'V2.29',
       date: '2026-12-07',

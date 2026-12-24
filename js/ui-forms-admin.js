@@ -958,10 +958,10 @@ window.SMPL_FORMS_ADMIN = (function () {
           <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-white/10">
             <div>
               <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[11px] font-display font-bold uppercase tracking-wider">
-                🟢 KROK 1: ZAŁÓŻ KONTO GRACZA ➔ KROK 2: ADMIN DOPISUJE CIĘ DO LIGI
+                Załóż konto i poczekaj na przyjęcie do ligi
               </span>
               <h2 class="font-display font-black text-xl sm:text-2xl text-white mt-1.5 uppercase">
-                Rejestracja Konta i Zgłoszenie na Listę do Ligi
+                Zgłoszenie do ligi
               </h2>
               <p class="text-xs text-slate-300 mt-0.5">
                 <strong>Jak to działa:</strong> Najpierw zakładasz swoje konto gracza i wybierasz preferowaną ligę. Jeśli grałeś już wcześniej w SMPL (S1–S55), zaznacz opcję powracającego gracza i wybierz swoje nazwisko z listy. Twoje zgłoszenie trafia na <strong>📋 Listę Oczekujących do Dodania do Ligi</strong>, a Administracja jednym kliknięciem dopisuje Cię do odpowiedniej aktywnej dywizji (${escapeHtml(getLeaguesSafe(state, false).map((lg) => lg.id).join(' / '))}) wraz z historią!
@@ -1455,171 +1455,12 @@ window.SMPL_FORMS_ADMIN = (function () {
       window.location.protocol.startsWith('http') &&
       typeof fetch === 'function';
 
-    const tabBtnClass = (tabId, activeCls, idleCls) =>
-      `px-3 py-2 rounded-xl text-xs font-display font-bold uppercase transition flex items-center gap-1.5 ${
-        currentTab === tabId ? (activeCls || 'btn-league shadow-md') : (idleCls || 'bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-white/15')
-      }`;
-
-    const urgentItems = [];
-    if (overdueUnplayedCount > 0) {
-      urgentItems.push(
-        `<button type="button" onclick="SMPL_APP.setAdminSubTab('moderation')" class="px-2.5 py-1 rounded-lg bg-rose-500/25 hover:bg-rose-500/40 text-rose-200 border border-rose-400/60 text-[11px] font-display font-black animate-pulse transition">🚨 ${overdueUnplayedCount} nierozegranych po terminie (podejmij działanie) →</button>`
-      );
-    }
-    if (pendingMatches.length > 0) {
-      urgentItems.push(
-        `<button type="button" onclick="SMPL_APP.setAdminSubTab('moderation')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/50 text-[11px] font-display font-bold transition">⏳ ${pendingMatches.length} meczów do weryfikacji →</button>`
-      );
-    }
-    if (pendingRegs.length > 0) {
-      urgentItems.push(
-        `<button type="button" onclick="SMPL_APP.setAdminSubTab('recruitment');SMPL_APP.setAdminRecruitmentSubTab('pending')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/50 text-[11px] font-display font-bold transition">📝 ${pendingRegs.length} nowych zapisów →</button>`
-      );
-    }
-    if (pendingPwdReqs.length > 0) {
-      urgentItems.push(
-        `<button type="button" onclick="SMPL_APP.setAdminSubTab('recruitment');SMPL_APP.setAdminRecruitmentSubTab('passwords')" class="px-2.5 py-1 rounded-lg bg-blue-500/20 hover:bg-blue-500/35 text-blue-200 border border-blue-400/50 text-[11px] font-display font-bold transition">🔑 ${pendingPwdReqs.length} próśb o hasło →</button>`
-      );
-    }
-    if (pendingDisputesCount > 0) {
-      urgentItems.push(
-        `<button type="button" onclick="SMPL_APP.setAdminSubTab('tribunal')" class="px-2.5 py-1 rounded-lg bg-rose-500/25 hover:bg-rose-500/40 text-rose-200 border border-rose-400/50 text-[11px] font-display font-bold transition">⚖️ ${pendingDisputesCount} sporów VAR →</button>`
-      );
-    }
-    if (pendingAiQuestions.length > 0) {
-      urgentItems.push(
-        `<button type="button" onclick="SMPL_APP.setAdminSubTab('ai_vanessa')" class="px-2.5 py-1 rounded-lg bg-pink-500/20 hover:bg-pink-500/35 text-pink-200 border border-pink-400/50 text-[11px] font-display font-bold transition">💋 ${pendingAiQuestions.length} pytań AI →</button>`
-      );
-    }
-    if (isMasterOwner && pendingAdminReqs.length > 0) {
-      urgentItems.push(
-        `<button type="button" onclick="SMPL_APP.setAdminSubTab('admins_approval')" class="px-2.5 py-1 rounded-lg bg-amber-400/25 hover:bg-amber-400/40 text-amber-200 border border-amber-400/60 text-[11px] font-display font-black transition">🛡️ ${pendingAdminReqs.length} wniosków Admina →</button>`
-      );
-    }
-
-    const adminHeroCls = isMasterOwner ? 'master-showcase-banner' : 'matchday-showcase-banner';
     return `
-      <!-- Nagłówek i Nawigacja Panelu Administratora -->
-      <div class="${adminHeroCls} rounded-3xl p-4 sm:p-6 mb-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div class="flex items-center gap-3.5 min-w-0">
-            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-400/20 border-2 border-amber-400 flex items-center justify-center text-2xl shadow-lg flex-shrink-0">
-              ${isMasterOwner ? '👑' : '🛡️'}
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[11px] font-display font-bold">
-                  ${isMasterOwner ? '👑 MASTER ADMIN: SZYMON KOMENDA' : `🛡️ ADMIN: ${escapeHtml(session.adminName)}`}
-                </span>
-                <span class="px-2 py-0.5 rounded-full bg-slate-900/80 text-slate-300 border border-white/15 text-[10px] font-display font-bold uppercase">
-                  Sezon ${(state && state.season) || 56} • Tydz. ${(state.weeklyConfig && state.weeklyConfig.currentWeek) || 2}
-                </span>
-              </div>
-              <h2 class="font-display font-black text-lg sm:text-2xl text-white uppercase mt-1 truncate">
-                ${isMasterOwner ? 'Centrum Kontroli Master Admina' : 'Centrum Zarządzania — Score Match Liga'}
-              </h2>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2 flex-shrink-0">
-            <button type="button" onclick="SMPL_APP.handleAdminLogout()" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/40 text-rose-200 border border-rose-500/40 text-xs font-display font-bold uppercase transition">
-              🚪 Wyloguj
-            </button>
-          </div>
-        </div>
-
-        ${
-          urgentItems.length > 0 || (isHttpHost && !hasAdminSrvToken)
-            ? `<div class="p-2.5 rounded-2xl bg-slate-950/80 border border-white/10 space-y-2">
-                 ${
-                   urgentItems.length > 0
-                     ? `<div class="flex flex-wrap items-center gap-1.5">
-                          <span class="text-[10px] font-display font-black uppercase text-slate-400 mr-1">🔔 Pilne:</span>
-                          ${urgentItems.join('')}
-                        </div>`
-                     : ''
-                 }
-                 ${
-                   isHttpHost && !hasAdminSrvToken
-                     ? `<div class="text-[11px] text-rose-200 font-semibold">
-                          ⚠️ Brak aktywnego tokena zapisu na serwerze — wyloguj się i zaloguj ponownie hasłem Admina, aby zapisywać zmiany na serwerze.
-                        </div>`
-                     : ''
-                 }
-               </div>`
-            : ''
-        }
-
-        <!-- RZĄD 1: ZAKŁADKI ADMINISTRACYJNE -->
-        <div class="space-y-2 pt-2 border-t border-white/10">
-          <div class="text-[10px] font-display font-black uppercase tracking-wider text-slate-400">
-            Zarządzanie ligą
-          </div>
-          <div class="admin-section-links">
-            <button type="button" onclick="SMPL_APP.setAdminSubTab('overview')" class="${tabBtnClass('overview')}">
-              <span>🧭 Pulpit</span>
-            </button>
-            <button type="button" onclick="SMPL_APP.setAdminSubTab('moderation')" class="${tabBtnClass('moderation')}">
-              <span>✅ Wyniki</span>
-              <span class="px-1.5 py-0.2 rounded-full ${overdueUnplayedCount > 0 ? 'bg-rose-500 text-white animate-pulse' : 'bg-amber-500 text-slate-950'} font-black">${pendingMatches.length + overdueUnplayedCount}</span>
-            </button>
-            <button type="button" onclick="SMPL_APP.setAdminSubTab('recruitment')" class="${tabBtnClass('recruitment')}">
-              <span>👥 Kadra i zapisy</span>
-              <span class="px-1.5 py-0.2 rounded-full bg-emerald-400 text-slate-950 font-black">${pendingRegs.length + pendingPwdReqs.length}</span>
-            </button>
-            <button type="button" onclick="SMPL_APP.setAdminSubTab('schedule')" class="${tabBtnClass('schedule')}">
-              <span>🗓️ Terminarz</span>
-              ${overdueUnplayedCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white font-black">${overdueUnplayedCount}</span>` : ''}
-            </button>
-            <button type="button" onclick="SMPL_APP.setAdminSubTab('tribunal')" class="${tabBtnClass('tribunal')}">
-              <span>⚖️ Trybunał i VAR</span>
-              ${pendingDisputesCount > 0 ? `<span class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white font-black animate-pulse">${pendingDisputesCount}</span>` : ''}
-            </button>
-            <button type="button" onclick="SMPL_APP.setAdminSubTab('blacklist')" class="${tabBtnClass('blacklist', 'bg-rose-600 text-white font-black shadow-lg shadow-rose-900/50', 'bg-rose-950/40 hover:bg-rose-950/70 text-rose-300 border border-rose-500/40')}">
-              <span>💀 Czarna Lista</span>
-              <span class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white font-black">${(state.blacklist || []).length}</span>
-            </button>
-            <button type="button" onclick="SMPL_APP.setAdminSubTab('ai_vanessa')" class="${tabBtnClass('ai_vanessa', '', 'bg-pink-500/15 hover:bg-pink-500/25 text-pink-200 border border-pink-400/40')}">
-              <span>💋 AI Vanessa</span>
-              ${pendingAiQuestions.length > 0 ? `<span class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white font-black animate-pulse">${pendingAiQuestions.length}</span>` : ''}
-            </button>
-            <button type="button" onclick="SMPL_APP.setAdminSubTab('changelog')" class="${tabBtnClass('changelog', '', 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/40')}">
-              <span>📋 Ściąga</span>
-            </button>
-            <button type="button" onclick="SMPL_APP.setAdminSubTab('settings')" class="${tabBtnClass('settings')}">
-              <span>⚙️ Ustawienia</span>
-            </button>
-          </div>
-        </div>
-
-        ${
-          isMasterOwner
-            ? `<div class="space-y-2 pt-2 border-t border-amber-400/25">
-                 <div class="text-[10px] font-display font-black uppercase tracking-wider text-amber-300">
-                   Narzędzia właściciela
-                 </div>
-                 <div class="admin-section-links">
-                   <button type="button" onclick="SMPL_APP.setAdminSubTab('master_studio')" class="${tabBtnClass('master_studio', 'btn-league shadow-lg', 'bg-amber-500/15 hover:bg-amber-500/30 text-amber-200 border border-amber-400/45')}">
-                     <span>👑 Portal &amp; Konkursy</span>
-                   </button>
-                   <button type="button" onclick="SMPL_APP.setAdminSubTab('master_ranks')" class="${tabBtnClass('master_ranks', 'btn-league shadow-lg', 'bg-amber-500/15 hover:bg-amber-500/30 text-amber-200 border border-amber-400/45')}">
-                     <span>🎖️ Kreator Rang</span>
-                   </button>
-                   <button type="button" onclick="SMPL_APP.setAdminSubTab('admins_approval')" class="${tabBtnClass('admins_approval', 'btn-league shadow-lg', 'bg-amber-500/15 hover:bg-amber-500/30 text-amber-200 border border-amber-400/45')}">
-                     <span>🛡️ Admini &amp; Dostęp</span>
-                     <span class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white font-black">${pendingAdminReqs.length}</span>
-                   </button>
-                   <button type="button" onclick="SMPL_APP.setAdminSubTab('master_leagues')" class="${tabBtnClass('master_leagues', 'btn-league shadow-lg', 'bg-amber-500/15 hover:bg-amber-500/30 text-amber-200 border border-amber-400/45')}">
-                     <span>🏟️ Ligi &amp; Klany</span>
-                   </button>
-                   <button type="button" onclick="SMPL_APP.setAdminSubTab('master_backup')" class="${tabBtnClass('master_backup', 'btn-league shadow-lg', 'bg-amber-500/15 hover:bg-amber-500/30 text-amber-200 border border-amber-400/45')}">
-                     <span>💾 Kopie &amp; Baza</span>
-                   </button>
-                 </div>
-               </div>`
-            : ''
-        }
-      </div>
+      ${window.SMPL_DESK.header(state,session,isMasterOwner,currentTab,isHttpHost && !hasAdminSrvToken,{
+        overdue:overdueUnplayedCount, matches:pendingMatches.length, regs:pendingRegs.length,
+        passwords:pendingPwdReqs.length, admins:pendingAdminReqs.length,
+        disputes:pendingDisputesCount, questions:pendingAiQuestions.length
+      })}
 
       ${
         currentTab === 'overview'
@@ -1868,7 +1709,7 @@ window.SMPL_FORMS_ADMIN = (function () {
                 </div>
                 ${
                   pendingMatches.length > 1
-                    ? `<button onclick="SMPL_APP.approveAllPendingMatches()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-xs uppercase shadow-lg">
+                    ? `<button type="button" id="queue-bulk" onclick="SMPL_APP.approveAllPendingMatches()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-xs uppercase shadow-lg">
                          ✅ Zatwierdź wszystkie ze screenem (SS)
                        </button>`
                     : ''
@@ -1897,7 +1738,7 @@ window.SMPL_FORMS_ADMIN = (function () {
                        <div class="font-display font-bold text-white text-base">Kolejka Moderacji jest pusta!</div>
                        <div class="text-xs text-slate-400 mt-1">Wszystkie zgłoszone przez graczy mecze zostały już zweryfikowane i przeliczone w tabeli.</div>
                      </div>`
-                  : `<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                  : `${window.SMPL_DESK.filters()}<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                        ${(() => {
                          const handledIds = {};
                          const cardsHtml = [];
@@ -1969,7 +1810,7 @@ window.SMPL_FORMS_ADMIN = (function () {
                              const secondLeg = firstLeg.id === m.id ? compPending : m;
                              const bothSS = Boolean(firstLeg.screenshot && secondLeg.screenshot);
                              cardsHtml.push(`
-                               <div class="lg:col-span-2 rounded-2xl bg-slate-950/90 border-2 ${bothSS ? 'border-emerald-500/50' : 'border-amber-500/50'} p-5 shadow-xl space-y-4">
+                               <div ${window.SMPL_DESK.attrs(m,compM,playersMap,lName)} class="lg:col-span-2 rounded-2xl bg-slate-950/90 border-2 ${bothSS ? 'border-emerald-500/50' : 'border-amber-500/50'} p-5 shadow-xl space-y-4">
                                  <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
                                    <div class="flex items-center gap-2">
                                      <span class="px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-display font-black text-xs uppercase">🤝 DWUMECZ KOMPLETNY (2/2)</span>
@@ -1999,7 +1840,7 @@ window.SMPL_FORMS_ADMIN = (function () {
                            const hasSS = Boolean(m.screenshot && String(m.screenshot).trim().length >= 20);
                            const compWaiting = compM && compM.status === 'SCHEDULED';
                            cardsHtml.push(`
-                             <div class="rounded-2xl bg-slate-950/90 border-2 ${compWaiting ? 'border-amber-500/50' : 'border-emerald-500/40'} p-5 flex flex-col justify-between shadow-xl">
+                             <div ${window.SMPL_DESK.attrs(m,compM,playersMap,lName)} class="rounded-2xl bg-slate-950/90 border-2 ${compWaiting ? 'border-amber-500/50' : 'border-emerald-500/40'} p-5 flex flex-col justify-between shadow-xl">
                                <div>
                                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-3 pb-2.5 border-b border-white/10">
                                    <span class="px-2.5 py-1 rounded-md bg-amber-500/20 text-amber-300 font-display font-bold">
@@ -2472,7 +2313,7 @@ window.SMPL_FORMS_ADMIN = (function () {
               window.SMPL_DB && typeof window.SMPL_DB.getSeasonCountdownConfig === 'function'
                 ? window.SMPL_DB.getSeasonCountdownConfig(state)
                 : (state && state.portalSettings && state.portalSettings.seasonCountdown) || null;
-            if (!cdCfg || !cdCfg.enabled) return '';
+            if (!cdCfg || !cdCfg.enabled || !window.SMPL_STATS.publishedDate(state,cdCfg)) return '';
             return `
               <div id="smpl-auth-gate-countdown" class="smpl-cd-gate-strip mt-3 max-w-xl mx-auto rounded-2xl px-3.5 py-2.5 text-left">
                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2553,20 +2394,20 @@ window.SMPL_FORMS_ADMIN = (function () {
                   </div>
                   <div class="min-w-0">
                     <h3 class="font-display font-black text-base sm:text-lg text-white uppercase leading-tight">Zaloguj się do ligi</h3>
-                    <p class="text-[11px] sm:text-xs text-slate-300">Wpisz swój login, nick lub imię i nazwisko:</p>
+                    <p class="text-[11px] sm:text-xs text-slate-300">Możesz też użyć imienia i nazwiska.</p>
                   </div>
                 </div>
 
                 <div class="space-y-3.5 mb-4">
                   <div>
-                    <label class="block text-[11px] font-display uppercase text-slate-300 font-bold mb-1">
-                      👤 Twój Login lub Nick w grze *
+                    <label for="gate-login-id" class="block text-[11px] font-display uppercase text-slate-300 font-bold mb-1">
+                      Login lub nick
                     </label>
                     <input
                       id="gate-login-id"
                       type="text"
                       autocomplete="username"
-                      placeholder="Wpisz swój indywidualny login lub nick..."
+                      placeholder="Login, nick lub imię i nazwisko"
                       class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/20 text-sm text-white font-semibold focus:outline-none focus:border-league"
                       onkeydown="if(event.key==='Enter') SMPL_APP.handleGateLoginSubmit()"
                     />
@@ -2574,8 +2415,8 @@ window.SMPL_FORMS_ADMIN = (function () {
 
                   <div>
                     <div class="flex items-center justify-between gap-2 mb-1">
-                      <label class="block text-[11px] font-display uppercase text-slate-300 font-bold">
-                        🔒 Hasło do konta *
+                      <label for="gate-login-pass" class="block text-[11px] font-display uppercase text-slate-300 font-bold">
+                        Hasło
                       </label>
                       <button type="button" onclick="SMPL_APP.openPasswordReminderModal()" class="smpl-inline-touch-link text-xs text-amber-300 hover:underline font-semibold">
                         Zapomniałeś hasła?
@@ -2585,7 +2426,7 @@ window.SMPL_FORMS_ADMIN = (function () {
                       id="gate-login-pass"
                       type="password"
                       autocomplete="current-password"
-                      placeholder="Wpisz swoje prywatne hasło..."
+                      placeholder="Wpisz hasło"
                       class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/20 text-sm text-white font-semibold focus:outline-none focus:border-league"
                       onkeydown="if(event.key==='Enter') SMPL_APP.handleGateLoginSubmit()"
                     />
@@ -2597,16 +2438,16 @@ window.SMPL_FORMS_ADMIN = (function () {
                   onclick="SMPL_APP.handleGateLoginSubmit()"
                   class="btn-league w-full py-3.5 px-5 rounded-2xl font-display font-black text-xs sm:text-sm uppercase tracking-wider shadow-2xl flex items-center justify-center gap-2 transition"
                 >
-                  <span>🚀 Zaloguj się i Przejdź do Portalu</span>
+                  <span>Zaloguj się</span>
                 </button>
                 ${window.SMPL_SECURITY && typeof window.SMPL_SECURITY.renderLoginTrustCapsuleHtml === 'function' ? window.SMPL_SECURITY.renderLoginTrustCapsuleHtml() : ''}
 
                 <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-3 mt-3.5 border-t border-white/10">
                   <button type="button" onclick="SMPL_APP.setGateMode('register')" class="smpl-inline-touch-link text-emerald-400 hover:text-white font-bold">
-                    📝 Nie masz konta? Załóż w 1 min
+                    Załóż konto
                   </button>
                   <button type="button" onclick="SMPL_APP.handleGateGuestEnter()" class="smpl-inline-touch-link text-blue-300 hover:text-white font-bold">
-                    👁️ Wejdź jako Gość →
+                    Wejdź jako gość →
                   </button>
                 </div>
               </div>
@@ -2625,7 +2466,7 @@ window.SMPL_FORMS_ADMIN = (function () {
                       📝
                     </div>
                     <div>
-                      <h3 class="font-display font-black text-base sm:text-lg text-white uppercase">Rejestracja Konta Gracza — Score Match Liga</h3>
+                      <h3 class="font-display font-black text-base sm:text-lg text-white uppercase">Załóż konto gracza</h3>
                       <p class="text-xs text-slate-200">${isClansUiEnabledSafe(state) ? 'Dołącz do ligi, wybierz lub dodaj swój klan z własnym logo i ustaw prywatne hasło:' : 'Dołącz do ligi, uzupełnij swój profil gracza i ustaw prywatne hasło:'}</p>
                     </div>
                   </div>
@@ -2636,7 +2477,7 @@ window.SMPL_FORMS_ADMIN = (function () {
                 <div class="space-y-4 mb-6">
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label class="block text-xs font-display uppercase text-slate-300 font-bold mb-1">
+                      <label for="gate-reg-name" class="block text-xs font-display uppercase text-slate-300 font-bold mb-1">
                         Imię i Nazwisko *
                       </label>
                       <input
@@ -2649,7 +2490,7 @@ window.SMPL_FORMS_ADMIN = (function () {
                       />
                     </div>
                     <div>
-                      <label class="block text-xs font-display uppercase text-slate-300 font-bold mb-1">
+                      <label for="gate-reg-nick" class="block text-xs font-display uppercase text-slate-300 font-bold mb-1">
                         Nick w grze Score! Match *
                       </label>
                       <input
@@ -2665,19 +2506,19 @@ window.SMPL_FORMS_ADMIN = (function () {
 
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label class="block text-xs font-display uppercase text-slate-300 font-bold mb-1">
+                      <label for="gate-reg-league" class="block text-xs font-display uppercase text-slate-300 font-bold mb-1">
                         Preferowana Liga
                       </label>
                       <select id="gate-reg-league" onchange="SMPL_APP.updateGateField('leagueId', this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-sm text-white font-bold">
                         ${activeGateLeagues
                           .map(
-                            (lg) => `<option value="${escapeHtml(lg.id)}" ${(gateRegState.leagueId || 'L2') === lg.id ? 'selected' : ''}>${escapeHtml(lg.name)} (${escapeHtml(lg.id)})</option>`
+                            (lg) => `<option value="${escapeHtml(lg.id)}" ${(gateRegState.leagueId || 'L2') === lg.id ? 'selected' : ''}>${escapeHtml(lg.shortName || lg.name || lg.id)}</option>`
                           )
                           .join('')}
                       </select>
                     </div>
                     <div>
-                      <label class="block text-xs font-display uppercase text-slate-300 font-bold mb-1">
+                      <label for="gate-reg-pass" class="block text-xs font-display uppercase text-slate-300 font-bold mb-1">
                         Ustaw prywatne hasło (min. 4 znaki) *
                       </label>
                       <input
@@ -2693,7 +2534,7 @@ window.SMPL_FORMS_ADMIN = (function () {
                   </div>
 
                   <div>
-                    <label class="block text-xs font-display uppercase text-slate-300 font-bold mb-1">
+                    <label for="gate-reg-fb" class="block text-xs font-display uppercase text-slate-300 font-bold mb-1">
                       Link do profilu Messenger / Facebook (do kontaktu z rywalami) *
                     </label>
                     <input

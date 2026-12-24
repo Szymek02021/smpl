@@ -807,6 +807,12 @@ window.SMPL_APP = (function () {
     const state = window.SMPL_DB.getState();
     const session = window.SMPL_DB.getSession();
 
+    const viewer = session?.isPlayerAuthenticated && !session.isGuest ? session.activePlayerId : null;
+    if (aiWidgetState.personalViewer !== viewer) {
+      aiWidgetState.messages = aiWidgetState.messages.filter(m => !m.personal);
+      aiWidgetState.personalViewer = viewer;
+      document.querySelector('dialog.s90-show')?.remove();
+    }
     const gateContainer = document.getElementById('fullscreen-auth-gate');
     const mainContainer = document.getElementById('main-portal-container');
     const topBarEl = document.getElementById('top-auth-bar');
@@ -1135,7 +1141,7 @@ window.SMPL_APP = (function () {
     let identityChipHtml = '';
     if (isPublic) {
       identityChipHtml = isGuest
-        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-200 border border-blue-400/40 text-[10px] font-bold whitespace-nowrap flex-shrink-0" style="--smpl-nav-accent:#60a5fa">${topUiIco('ui-eye', 12)}<span>Gość</span></span>`
+        ? `<span class="s90-guest inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-200 border border-blue-400/40 text-[10px] font-bold whitespace-nowrap flex-shrink-0" style="--smpl-nav-accent:#60a5fa">${topUiIco('ui-eye', 12)}<span>Gość</span></span>`
         : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/35 text-[10px] font-bold max-w-[116px] sm:max-w-[230px]" title="${esc(displayName)}">
              ${displayAvatar ? `<img src="${displayAvatar}" class="w-4 h-4 rounded-full object-cover flex-shrink-0" alt=""/>` : topUiIco('ui-user', 12)}
              <span class="truncate">${esc(displayName)}</span>
@@ -1311,8 +1317,8 @@ window.SMPL_APP = (function () {
                 </button>
               </div>
               <button type="button" onclick="SMPL_APP.closeSettingsDrawer(); if (window.openSecurityCenter) window.openSecurityCenter();" class="smpl-drawer-action-row border border-emerald-400/45 bg-emerald-950/35 text-emerald-200">
-                <span class="flex items-center gap-1.5"><img src="img/security/shield-mini.svg" alt="" width="15" height="15" /> <strong>Certyfikat Bezpieczeństwa</strong></span>
-                <span class="px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 text-[10px] font-black">0/94</span>
+                <span class="flex items-center gap-1.5"><img src="img/security/shield-mini.svg" alt="" width="15" height="15" /> <strong>Połączenie i raporty</strong></span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 text-[10px] font-black">↗</span>
               </button>
               ${
                 isAuthenticated || !isPublic
@@ -1617,6 +1623,8 @@ window.SMPL_APP = (function () {
       { id: 'standings', label: 'Tabela', accent: '#fbbf24' },
       { id: 'cleansheets', label: 'Czyste konta', accent: '#34d399' },
       { id: 'schedule', label: 'Terminarz', accent: '#38bdf8' },
+      { id: 'magazine', label: 'Magazyn', accent: '#7dd3fc' },
+      { id: 'legends', label: 'Galeria sław', accent: '#ffd364' },
       { id: 'profile', label: 'Profil i karta UT', accent: '#fde047' },
       { id: 'blacklist', label: 'Czarna lista', badge: (state.blacklist || []).length, accent: '#fb7185' },
       { id: 'goldenball', label: 'Złota Piłka', accent: '#f59e0b' },
@@ -1627,7 +1635,7 @@ window.SMPL_APP = (function () {
       { id: 'register', label: 'Konto i zapisy', badge: pendingRegsCount, accent: '#34d399' },
       { id: 'updates', label: 'Update ' + latestUpdVer, badge: hasUnseenUpdate ? 'NOWE' : '', accent: '#fde047' },
       ...(supportCfgNav.enabled !== false ? [{ id: 'support', label: 'Wesprzyj Ligę', highlightClass: 'smpl-support-tab-pill', accent: '#fbbf24' }] : []),
-      { id: 'security_cert', label: 'Certyfikat Bezpieczeństwa', badge: '0/94', badgeClass: 'bg-emerald-400 text-slate-950', highlightClass: 'smpl-sec-nav-pill', isSecurityModal: true, accent: '#34d399' },
+      { id: 'security_cert', label: 'Połączenie i raporty', badgeClass: 'bg-emerald-400 text-slate-950', highlightClass: 'smpl-sec-nav-pill', isSecurityModal: true, accent: '#34d399' },
       { id: 'legal', label: 'Regulamin i prawo', accent: '#cbd5e1' }
     ];
 
@@ -1662,7 +1670,7 @@ window.SMPL_APP = (function () {
                     : (t.highlightClass ? t.highlightClass + ' border' : 'bg-slate-900/85 hover:bg-slate-800 text-slate-200 border border-white/10')
                 }"
               >
-                ${navVecSvg(t.id, 15)}
+                ${t.id === 'magazine' ? window.SMPL_SEASON.icon('press') : t.id === 'legends' ? window.SMPL_SEASON.icon('cup') : navVecSvg(t.id, 15)}
                 <span>${t.label}</span>
                 ${
                   t.badge
@@ -1711,7 +1719,9 @@ window.SMPL_APP = (function () {
       { id: 'profile', label: 'Profil', inactiveClass: 'text-amber-200', accent: '#fde047' },
       showAdmin
         ? { id: 'admin', label: 'Admin', inactiveClass: 'text-amber-200', accent: '#fde047', badgeDot: adminDot }
-        : { id: 'register', label: 'Zapisy', inactiveClass: 'text-emerald-200', accent: '#34d399' }
+        : session?.isPlayerAuthenticated && !session.isGuest
+          ? { id: 'magazine', label: 'Magazyn', inactiveClass: 'text-sky-200', accent: '#7dd3fc' }
+          : { id: 'register', label: 'Zapisy', inactiveClass: 'text-emerald-200', accent: '#34d399' }
     ];
 
     mobEl.innerHTML = mobileItems
@@ -1728,7 +1738,7 @@ window.SMPL_APP = (function () {
               isAct ? 'mob-tab-active btn-league shadow-lg' : item.inactiveClass + ' bg-slate-900/60 hover:bg-white/10'
             }"
           >
-            <span class="smpl-mob-nav-ico-wrap">${mobNavVecSvg(item.id, 18)}</span>
+            <span class="smpl-mob-nav-ico-wrap">${item.id === 'magazine' ? window.SMPL_SEASON.icon('press') : mobNavVecSvg(item.id, 18)}</span>
             <span class="leading-tight">${item.label}</span>
             ${item.badgeDot ? '<span class="absolute top-1 right-2 w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>' : ''}
           </button>
@@ -1747,6 +1757,11 @@ window.SMPL_APP = (function () {
 
     if (activeTab === 'standings') {
       mainEl.innerHTML = window.SMPL_VIEWS.renderStandingsView(state, activeLeague);
+      window.SMPL_SEASON.celebrate(state, session);
+    } else if (activeTab === 'magazine') {
+      mainEl.innerHTML = window.SMPL_SEASON.magazine(state, activeLeague);
+    } else if (activeTab === 'legends') {
+      mainEl.innerHTML = window.SMPL_SEASON.legends(state);
     } else if (activeTab === 'cleansheets') {
       mainEl.innerHTML = window.SMPL_VIEWS.renderCleanSheetsView(state, activeLeague);
     } else if (activeTab === 'schedule') {
@@ -7256,7 +7271,10 @@ window.SMPL_APP = (function () {
       ? (state.aiUnansweredQueue || []).filter((q) => q && q.status === 'PENDING').length
       : 0;
     const learnedCount = (state.aiKnowledge || []).length;
-    const quickPrompts = window.SMPL_AI.getQuickPrompts(state);
+    const quickPrompts = [...window.SMPL_AI.getQuickPrompts(state)];
+    if (window.SMPL_STATS.ownPlayer(state,session)) {
+      quickPrompts.unshift(...['Moja forma','Moje rekordy','Mój rywal'].map(query => ({label:query,query})));
+    }
     const onboardingActions = typeof window.SMPL_AI.getOnboardingActions === 'function'
       ? window.SMPL_AI.getOnboardingActions(state, session)
       : [];
@@ -7627,7 +7645,7 @@ window.SMPL_APP = (function () {
     aiWidgetState.isOpen = true;
 
     const history = aiWidgetState.messages
-      .filter((m) => m && m.id !== 'AI_WELCOME_1' && m.text)
+      .filter((m) => m && !m.personal && m.id !== 'AI_WELCOME_1' && m.text)
       .slice(-8)
       .map((m) => ({
         role: m.role === 'USER' ? 'user' : 'model',
@@ -7642,6 +7660,16 @@ window.SMPL_APP = (function () {
 
     const state = window.SMPL_DB.getState();
     const session = window.SMPL_DB.getSession();
+    const personal = window.SMPL_STATS.analyse(cleanQ,state,session);
+    if (personal) {
+      aiWidgetState.messages[aiWidgetState.messages.length-1].personal = true;
+      aiWidgetState.messages.push({
+        id: 'AISTATS_' + Date.now(), role: 'BOT', provider: 'local', personal: true,
+        title: personal.title, text: personal.answer, contextNote: 'Zatwierdzone mecze i terminarz ligi'
+      });
+      renderAiAssistantWidget();
+      return;
+    }
     const localRes = window.SMPL_AI.ask(cleanQ, state, session);
 
     const cachedAi = (window.SMPL_DB && typeof window.SMPL_DB.getAiStatusCached === 'function')
@@ -11493,7 +11521,7 @@ window.SMPL_APP = (function () {
         ? window.SMPL_DB.getSeasonCountdownConfig(state)
         : null;
     let cdEl = document.getElementById('smpl-season-countdown-banner');
-    if (!cdCfg || !cdCfg.enabled) {
+    if (!cdCfg || !cdCfg.enabled || !window.SMPL_STATS.publishedDate(state,cdCfg)) {
       if (cdEl && cdEl.parentNode) cdEl.parentNode.removeChild(cdEl);
       _cdLastBannerSig = '';
       return;

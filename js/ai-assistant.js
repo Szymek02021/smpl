@@ -307,10 +307,10 @@ window.SMPL_AI = (function () {
     {
       id: 'KB_SECURITY_SHIELD',
       category: 'Prywatność & Zasady',
-      title: 'Czy portal SMPL jest bezpieczny? Wirusy, Anty-DDoS Cloudflare, SSL i 0/94 VirusTotal',
+      title: 'Jak sprawdzić połączenie z ligą i raport domeny?',
       keywords: ['bezpieczenstwo', 'wirus', 'certyfikat', 'virustotal', 'ssl', 'https', 'antywirus', 'dane', 'telefon', 'plik', 'cloudflare', 'ddos', 'atak'],
       learnedPhrases: ['czy ta strona jest bezpieczna', 'czy tu sa wirusy', 'boje sie wejsc w link', 'certyfikat bezpieczenstwa smpl', 'virustotal 0 94', 'czy serwer ma ochrone anty ddos cloudflare'],
-      answer: 'Portal **Score Match Liga (SMPL)** jest w **100% bezpieczną aplikacją webową PWA/HTML** działającą przez szyfrowane połączenie **SSL/HTTPS** oraz **wielowarstwową tarczę Anty-DDoS Cloudflare & Origin WAF** (blokującą ataki flood/brute-force i skanery podatności). Przeszedł niezależną weryfikację w ponad **90 silnikach antywirusowych (VirusTotal: 0/94 zagrożeń, Google Safe Browsing, ESET, Bitdefender, Kaspersky, Sucuri)**. Strona NIGDY nie pobiera na telefon plików `.apk`/`.exe`, nie wyświetla reklam i nie prosi o e-mail ani numer telefonu. Kliknij odznakę **„🛡️ Bezpieczna • 0/94”** w górnym pasku lub **„🛡️ Certyfikat Bezpieczeństwa”** w menu!'
+      answer: 'W menu otwórz **Połączenie i raporty**. Zobaczysz domenę oraz protokół połączenia. Wybierz VirusTotal lub Google Safe Browsing, aby otworzyć raport w nowej karcie. SMPL nie wyświetla z góry ustalonego wyniku skanu.'
     },
     {
       id: 'KB_REGISTER_NEW',

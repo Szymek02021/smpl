@@ -3,7 +3,7 @@
  * Obsługuje: Instalację na telefonie (PWA), tryb offline oraz powiadomienia Push
  */
 
-const CACHE_NAME = 'smpl-pwa-v89';
+const CACHE_NAME = 'smpl-pwa-v90';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -93,34 +93,43 @@ const ASSETS_TO_CACHE = [
   './js/archive-data.js?v=87',
   './js/crests-and-media.js?v=87',
   './js/security-center.js',
-  './js/security-center.js?v=87',
+  './js/security-center.js?v=90',
   './js/engine.js?v=87',
-  './js/expansion-studio.js?v=87',
+  './js/expansion-studio.js?v=90',
   './js/ranks.js',
   './js/ranks.js?v=87',
   './js/api-client.js?v=87',
-  './js/ui-views.js?v=89',
-  './js/ui-forms-admin.js?v=89',
+  './js/ui-views.js?v=90',
+  './js/ui-forms-admin.js?v=90',
   './js/notifications.js',
   './js/notifications.js?v=87',
-  './js/ai-assistant.js?v=87',
+  './js/ai-assistant.js?v=90',
   './js/wow-overhaul.js?v=87',
   './img/arena89.webp',
   './img/ball89.webp',
   './css/portal.css?v=89',
-  './js/portal.js?v=89',
-  './js/app.js?v=89'
+  './js/portal.js?v=90',
+  './js/league-stats.js?v=90',
+  './js/season.js?v=90',
+  './js/desk.js?v=90',
+  './css/season.css?v=90',
+  './img/magazyn90.webp',
+  './img/galeria90.webp',
+  './js/app.js?v=90'
 ];
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE).catch((err) => {
-        console.warn('PWA Cache prefetch skipped some items:', err);
-      });
-    })
-  );
-  self.skipWaiting();
+self.addEventListener('install', event => {
+  // A missing optional badge or poster must not discard the entire offline app.
+  const essential = url => url === './index.html' || /\.(?:js|css)\?v=\d+$/.test(url);
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll(ASSETS_TO_CACHE.filter(essential));
+    const extra = ASSETS_TO_CACHE.filter(url => !essential(url));
+    for (let i = 0; i < extra.length; i += 10) {
+      await Promise.allSettled(extra.slice(i, i + 10).map(url => cache.add(url)));
+    }
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (event) => {
@@ -128,7 +137,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) => {
       return Promise.all(
         keys.map((k) => {
-          if (k !== CACHE_NAME) return caches.delete(k);
+          if (/^smpl-pwa-v\d+$/.test(k) && k !== CACHE_NAME) return caches.delete(k);
         })
       );
     })
